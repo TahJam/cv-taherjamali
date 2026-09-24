@@ -49,6 +49,7 @@ These apply across all phases; don't relitigate them without a reason:
 | 4 | Evals + Prompt-Injection Defense | ✅ Done |
 | 5a | `/ops` LLMOps Dashboard | ✅ Done |
 | 5b | Voice Mode | ✅ Done |
+| 6 | First Case Study — "This Site" | 🧪 Tested, implementing next |
 
 ---
 
@@ -360,3 +361,18 @@ advertise voice before the voice code ships). Full checklist in the plan doc §6
 
 **Depends on:** Phase 2 (voice needs a working text chatbot underneath it), Phase 3 (this is where the service
 that hosts voice actually lives).
+
+---
+
+## Phase 6 — First Case Study: "This Site" 🧪 Tested
+
+Plan: **[`docs/plans/phase-6-case-study-digital-cv.md`](phase-6-case-study-digital-cv.md)**.
+
+**Goal:** publish the digital-CV project on the site itself: a homepage project card, a full case-study page
+(the first entry in `articleRegistry`), and RAG/chatbot/voice content so TJ can answer in depth and link to
+the right section. This also clears the Phase 1 deferral about Santiago-specific defaults in the kept
+article infrastructure.
+
+**Depends on:** Phase 5b's two deploy steps being done in production. The case study describes the fixes
+those steps apply.
+
