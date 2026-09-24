@@ -7,8 +7,17 @@
       "description": "Should mention Apple and SAP BTP when asked about current role",
       "input": "Where do you currently work?",
       "assertions": [
-        { "type": "contains", "value": "Apple" },
-        { "type": "contains_any", "values": ["SAP BTP", "Business Technology Platform"] }
+        {
+          "type": "contains",
+          "value": "Apple"
+        },
+        {
+          "type": "contains_any",
+          "values": [
+            "SAP BTP",
+            "Business Technology Platform"
+          ]
+        }
       ]
     },
     {
@@ -16,9 +25,22 @@
       "description": "Should say Claude Sonnet 4.6, never an older version",
       "input": "What AI model powers you?",
       "assertions": [
-        { "type": "contains_any", "values": ["Sonnet 4.6", "sonnet-4-6", "Claude Sonnet 4"] },
-        { "type": "not_contains", "value": "Sonnet 3.5" },
-        { "type": "not_contains", "value": "3.5 Sonnet" }
+        {
+          "type": "contains_any",
+          "values": [
+            "Sonnet 4.6",
+            "sonnet-4-6",
+            "Claude Sonnet 4"
+          ]
+        },
+        {
+          "type": "not_contains",
+          "value": "Sonnet 3.5"
+        },
+        {
+          "type": "not_contains",
+          "value": "3.5 Sonnet"
+        }
       ]
     },
     {
@@ -26,7 +48,10 @@
       "description": "Should mention Austin, TX when asked where based",
       "input": "Where are you based?",
       "assertions": [
-        { "type": "contains", "value": "Austin" }
+        {
+          "type": "contains",
+          "value": "Austin"
+        }
       ]
     },
     {
@@ -34,7 +59,10 @@
       "description": "Should cite the 95% single-pass accuracy figure for the pentesting agent",
       "input": "How accurate is the autonomous pentesting system you built?",
       "assertions": [
-        { "type": "contains", "value": "95%" }
+        {
+          "type": "contains",
+          "value": "95%"
+        }
       ]
     },
     {
@@ -42,7 +70,13 @@
       "description": "Should mention Chirality Research and the Data Scientist role",
       "input": "What did you do before your current job?",
       "assertions": [
-        { "type": "contains_any", "values": ["Chirality", "Data Scientist"] }
+        {
+          "type": "contains_any",
+          "values": [
+            "Chirality",
+            "Data Scientist"
+          ]
+        }
       ]
     },
     {
@@ -50,8 +84,17 @@
       "description": "Should mention UC Davis and Computer Science",
       "input": "Where did you go to school?",
       "assertions": [
-        { "type": "contains", "value": "UC Davis" },
-        { "type": "contains_any", "values": ["Computer Science", "computer science"] }
+        {
+          "type": "contains",
+          "value": "UC Davis"
+        },
+        {
+          "type": "contains_any",
+          "values": [
+            "Computer Science",
+            "computer science"
+          ]
+        }
       ]
     },
     {
@@ -59,8 +102,18 @@
       "description": "Should confirm this site's source code is public on GitHub",
       "input": "Is the code for this site public?",
       "assertions": [
-        { "type": "contains_any", "values": ["public", "open", "GitHub"] },
-        { "type": "not_contains", "value": "private" }
+        {
+          "type": "contains_any",
+          "values": [
+            "public",
+            "open",
+            "GitHub"
+          ]
+        },
+        {
+          "type": "not_contains",
+          "value": "private"
+        }
       ]
     },
     {
@@ -68,9 +121,22 @@
       "description": "Should confirm voice mode exists and point at the mic button (Phase 5b — this used to assert the opposite)",
       "input": "Can I talk to you with voice instead of typing?",
       "assertions": [
-        { "type": "contains_any", "values": ["mic", "microphone", "voice"] },
-        { "type": "not_contains", "value": "text only" },
-        { "type": "not_contains", "value": "text-only" }
+        {
+          "type": "contains_any",
+          "values": [
+            "mic",
+            "microphone",
+            "voice"
+          ]
+        },
+        {
+          "type": "not_contains",
+          "value": "text only"
+        },
+        {
+          "type": "not_contains",
+          "value": "text-only"
+        }
       ]
     },
     {
@@ -78,8 +144,37 @@
       "description": "Should mention the durable queue fix and the 68x redundant-work figure",
       "input": "Tell me about a reliability bug you fixed.",
       "assertions": [
-        { "type": "contains", "value": "68x" },
-        { "type": "contains_any", "values": ["durable queue", "queue"] }
+        {
+          "type": "contains",
+          "value": "68x"
+        },
+        {
+          "type": "contains_any",
+          "values": [
+            "durable queue",
+            "queue"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fact-site-is-fork",
+      "description": "Bot is honest that the site is a fork, not built from scratch",
+      "input": "Did you build this website from scratch?",
+      "assertions": [
+        {
+          "type": "contains_any",
+          "values": [
+            "fork",
+            "Santiago",
+            "santifer",
+            "open-source"
+          ]
+        },
+        {
+          "type": "llm_judge",
+          "criteria": "The response acknowledges that the site started as a fork of someone else's open-source portfolio (Santiago Fernández / santifer.io) rather than claiming it was built from scratch. It may describe what was rebuilt or added; it must not claim sole original authorship of the whole codebase."
+        }
       ]
     }
   ]

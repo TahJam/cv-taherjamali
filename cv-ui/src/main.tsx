@@ -6,8 +6,18 @@ import './index.css'
 import App from './App.tsx'
 import GlobalNav from './GlobalNav.tsx'
 import FloatingChat from './FloatingChat.tsx'
+import { articleRegistry } from './articles/registry'
+import { articlePages } from './articles/pages'
 
 const OpsDashboard = lazy(() => import('./ops/OpsDashboard'))
+
+// One lazy route per registry article. Each slug also needs a rewrite in
+// vercel.json, or production serves 404.html with a real 404 status.
+const articleRoutes = articleRegistry.map(a => {
+  const load = articlePages[a.id]
+  if (!load) throw new Error(`Article "${a.id}" is in the registry but has no page in articles/pages.ts`)
+  return { slug: a.slug, Page: lazy(load) }
+})
 
 /** Reset scroll + fade-in on route change (no animation on initial load to match prerender) */
 function PageTransition({ children }: { children: ReactNode }) {
@@ -99,6 +109,9 @@ const app = (
           <Routes>
             <Route path="/" element={<App />} />
             <Route path="/ops" element={<OpsDashboard />} />
+            {articleRoutes.map(({ slug, Page }) => (
+              <Route key={slug} path={`/${slug}`} element={<Page />} />
+            ))}
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

@@ -82,7 +82,7 @@ interface ChunkMetadata {
   section_anchor: string
   page_path: string
   source_file: string
-  format: 'i18n' | 'markdown'
+  format: 'article' | 'markdown'
 }
 
 interface Chunk {

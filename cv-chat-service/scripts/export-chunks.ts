@@ -2,8 +2,8 @@
  * Export content into normalized JSON chunks for RAG indexing.
  *
  * Supports multiple input formats via pluggable parsers:
- *   - i18n TypeScript objects (case-study articles, once written)
- *   - Markdown (llms.txt today; any future markdown source)
+ *   - Article content objects (case studies — the registry's `contentFile`)
+ *   - Markdown (llms.txt; any future markdown source)
  *
  * Output: scripts/chunks/{source}.json
  *
@@ -21,7 +21,7 @@
 
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { articleRegistry } from '../../cv-ui/src/articles/registry.ts'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -40,7 +40,7 @@ interface ChunkMetadata {
   section_anchor: string
   page_path: string
   source_file: string
-  format: 'i18n' | 'markdown'
+  format: 'article' | 'markdown'
 }
 
 interface Chunk {
@@ -49,7 +49,7 @@ interface Chunk {
 }
 
 // ---------------------------------------------------------------------------
-// Keys to EXCLUDE when traversing i18n objects (metadata, navigation, images)
+// Keys to EXCLUDE when traversing article content (metadata, navigation, images)
 // ---------------------------------------------------------------------------
 
 const EXCLUDE_KEYS = new Set([
@@ -70,7 +70,7 @@ function stripHtml(text: string): string {
 }
 
 // ---------------------------------------------------------------------------
-// Recursive text extraction from nested i18n objects
+// Recursive text extraction from nested article content
 // ---------------------------------------------------------------------------
 
 function extractText(obj: unknown, depth = 0): string {
@@ -98,44 +98,61 @@ function extractText(obj: unknown, depth = 0): string {
 }
 
 // ---------------------------------------------------------------------------
-// Parser 1: i18n TypeScript objects (case-study articles)
+// Parser 1: article content objects (case studies)
 // ---------------------------------------------------------------------------
 
-interface I18nSource {
+interface ArticleSource {
   articleId: string
   content: Record<string, unknown>
   sourceFile: string
 }
 
-async function loadI18nSources(): Promise<I18nSource[]> {
-  const sources: I18nSource[] = []
+export async function loadArticleSources(): Promise<ArticleSource[]> {
+  const sources: ArticleSource[] = []
 
   for (const article of articleRegistry) {
-    if (!article.ragReady || !article.i18nFile) continue
+    if (!article.ragReady || !article.contentFile) continue
 
-    const modulePath = resolve(root, article.i18nFile)
+    const modulePath = resolve(root, article.contentFile)
     try {
       const mod = await import(modulePath)
-      // Find the *Content export that is an object (e.g. jacoboContent, chatbotContent)
+      // Find the *Content export that is an object (e.g. digitalCvContent)
       const contentKey = Object.keys(mod).find(k => k.endsWith('Content') && typeof mod[k] === 'object' && mod[k] !== null)
       if (!contentKey) {
-        console.warn(`  ⚠ ${article.id}: no *Content export found in ${article.i18nFile}, skipping`)
+        console.warn(`  ⚠ ${article.id}: no *Content export found in ${article.contentFile}, skipping`)
         continue
       }
       sources.push({
         articleId: article.id,
         content: mod[contentKey] as Record<string, unknown>,
-        sourceFile: article.i18nFile,
+        sourceFile: article.contentFile,
       })
     } catch (err) {
-      console.warn(`  ⚠ ${article.id}: failed to import ${article.i18nFile} — ${err}`)
+      console.warn(`  ⚠ ${article.id}: failed to import ${article.contentFile} — ${err}`)
     }
   }
 
   return sources
 }
 
-function parseI18n(source: I18nSource): Chunk[] {
+/**
+ * Hero metrics are {value, label, detail} objects, and `value` is in
+ * EXCLUDE_KEYS (it's also used for non-content values elsewhere), so plain
+ * extraction would index "Eval cases" without the "56". Flatten each metric
+ * into a sentence first so the numbers survive.
+ */
+function metricsText(metrics: unknown): string {
+  if (!Array.isArray(metrics)) return extractText(metrics)
+  return metrics
+    .map(m => {
+      const { value, label, detail } = (m ?? {}) as { value?: string; label?: string; detail?: string }
+      return [value, label].filter(Boolean).join(' ') + (detail ? ` (${detail})` : '')
+    })
+    .filter(Boolean)
+    .join('\n')
+}
+
+export function parseArticle(source: ArticleSource): Chunk[] {
   const article = articleRegistry.find(a => a.id === source.articleId)
   if (!article) {
     console.warn(`  ⚠ Article ${source.articleId} not found in registry, skipping`)
@@ -149,7 +166,7 @@ function parseI18n(source: I18nSource): Chunk[] {
     article_slug: `/${article.slug}`,
     page_path: `/${article.slug}`,
     source_file: source.sourceFile,
-    format: 'i18n',
+    format: 'article',
   }
 
   const chunks: Chunk[] = []
@@ -157,7 +174,7 @@ function parseI18n(source: I18nSource): Chunk[] {
   // Build anchor lookup from registry sectionLabels (source of truth for HTML IDs)
   const registryAnchors = new Set(Object.keys(article.sectionLabels))
 
-  // Helper: resolve the correct HTML anchor for a given i18n key
+  // Helper: resolve the correct HTML anchor for a given content key
   const resolveAnchor = (key: string): string => {
     // Direct match in registry (most sections)
     if (registryAnchors.has(key)) return `#${key}`
@@ -183,10 +200,10 @@ function parseI18n(source: I18nSource): Chunk[] {
 
   // Extract heroMetrics
   if (content.heroMetrics) {
-    const metricsText = extractText(content.heroMetrics)
-    if (metricsText.trim()) {
+    const text = metricsText(content.heroMetrics)
+    if (text.trim()) {
       chunks.push({
-        content: metricsText.trim(),
+        content: text.trim(),
         metadata: { ...baseMetadata, section_id: 'metrics', section_anchor: '' },
       })
     }
@@ -197,7 +214,11 @@ function parseI18n(source: I18nSource): Chunk[] {
   if (sections && typeof sections === 'object') {
     for (const [sectionKey, sectionValue] of Object.entries(sections)) {
       const anchor = resolveAnchor(sectionKey)
-      if (!anchor) continue // skip sections without a navigable anchor
+      if (!anchor) {
+        // Without an anchor the section never reaches RAG, so TJ can't cite it.
+        console.warn(`  ⚠ ${source.articleId}: section "${sectionKey}" has no sectionLabels entry — skipped, not indexed`)
+        continue
+      }
       const text = extractText(sectionValue)
       if (!text.trim()) continue
 
@@ -242,13 +263,13 @@ function parseI18n(source: I18nSource): Chunk[] {
  * Maps a markdown ## section heading (kebab-cased) to the real HTML anchor on
  * the homepage it corresponds to, so RAG source badges link somewhere real.
  * See src/App.tsx for the actual section ids. Sections with no direct
- * homepage counterpart (summary, featured-project) fall back to the closest
+ * homepage counterpart (summary, featured-projects) fall back to the closest
  * relevant section rather than a dead anchor.
  */
 const LLMS_TXT_SECTION_ANCHORS: Record<string, string> = {
   'current-role': '#experience',
   'prior-experience': '#experience',
-  'featured-project': '#projects',
+  'featured-projects': '#projects',
   'skills': '#tech',
   'education': '#education',
   'contact': '#contact',
@@ -315,8 +336,7 @@ async function main() {
 
   let totalChunks = 0
 
-  // Source 1: llms.txt (bootstrapped content — no case-study articles exist
-  // yet, per docs/plans/phase-2-chatbot-rag.md's staged content decision).
+  // Source 1: llms.txt — the homepage's content (article_id: home).
   // Read from cv-ui/public/ — that's its canonical home (it's served to
   // crawlers from there); see the file-header comment for why this
   // cross-workspace read is intentional.
@@ -329,12 +349,12 @@ async function main() {
     totalChunks += llmsChunks.length
   }
 
-  // Source 2: i18n case-study articles (none yet — populated as they're written)
-  const i18nSources = await loadI18nSources()
-  for (const source of i18nSources) {
+  // Source 2: case-study articles (registry entries with ragReady + contentFile)
+  const articleSources = await loadArticleSources()
+  for (const source of articleSources) {
     const article = articleRegistry.find(a => a.id === source.articleId)!
 
-    const chunks = parseI18n(source)
+    const chunks = parseArticle(source)
     if (chunks.length === 0) continue
 
     // Validate: every non-empty section_anchor must exist in registry sectionLabels
@@ -358,4 +378,5 @@ async function main() {
   console.log(`\n✅ Total: ${totalChunks} chunks exported to scripts/chunks/`)
 }
 
-main()
+// Run only when executed directly, so tests can import the parsers.
+if (import.meta.url === pathToFileURL(process.argv[1]).href) main()

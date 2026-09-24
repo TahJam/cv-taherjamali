@@ -1,7 +1,7 @@
 # Phase 6 — First Case Study: "This Site" (AI-Powered Digital CV)
 
-**Status:** Test stage done (2026-09-24). All six checks resolved; results and plan revisions in §3.1.
-Implement not started.
+**Status:** Implemented (2026-09-24), not yet deployed. Evals against the new content are blocked on the
+Supabase project being un-paused (§4.1). Test-stage results in §3.1, implementation notes in §4.1.
 **Goal:** publish the digital-CV project on the site itself, at the same depth as the entry just added to
 the resume source doc (`project_portfolio 2.md`, "AI-Powered Digital CV"). That means a homepage project
 card, a full case-study page, and RAG/chatbot content, so TJ can answer detailed questions about how the
@@ -212,8 +212,56 @@ Commit order follows the numbering below. Each step leaves the site working.
      canary marker; T1/T2 → every content section has an anchor and metrics keep their numbers; T6 →
      every registry slug has a `vercel.json` rewrite. T4 stays a manually run script (it costs API calls),
      run before each `rag:sync` that adds an article.
-7. **Docs**: roadmap (add Phase 6 row + section), CLAUDE.md ("no case studies exist yet" statements in
-   the `registry.ts`, `rag.js` and evals paragraphs), README project structure.
+7. **Docs**: CLAUDE.md ("no case studies exist yet" statements in the `registry.ts`, `rag.js` and evals
+   paragraphs), README project structure. (The roadmap is *not* updated: per 2026-09-24 decision it covers
+   only the Phase 1–5b adaptation.)
+
+### 4.1 Implementation notes (2026-09-24)
+
+**Where the build departed from the plan:**
+- **Page components moved out of the registry** into `cv-ui/src/articles/pages.ts`. Step 2 put a lazy
+  `component: () => import('../DigitalCvCaseStudy.tsx')` in `registry.ts`, as the original did. That made
+  `cv-chat-service`'s typecheck follow the import into `cv-ui`'s JSX/DOM code (it imports the registry for RAG).
+  Enabling JSX there pulled in ~60 DOM-type errors instead, so the registry is now pure data and `main.tsx`
+  maps id → page, throwing at startup if an article has no page. CLAUDE.md records the rule.
+- **Latent `santifer.io` canonical bug fixed.** `useHomeSeo` (homepage) set `link[rel=canonical]` to
+  `https://santifer.io/` whenever the tag existed. `index.html` has none, so it was a no-op until an article
+  page created one. Now every canonical/OG/JSON-LD URL derives from `SITE_URL` in `cv-data.ts`.
+- **Homepage JSON-LD is restored on leaving an article.** The original removed `index.html`'s static JSON-LD
+  permanently on article mount (it relied on prerendered pages). `useArticleSeo` now puts it back on unmount.
+- **Screenshot/Audio components de-bilingualized too** (`ScreenshotGrid` lost its ES→EN hover overlay and
+  `/jacobo/screenshots` default; `AudioPlayer` lost `transcriptOriginal`). Not used by this page, but they
+  branched on `lang`, which no longer exists anywhere in `articles/`.
+- **New asset:** `public/headshot-sm.webp` (96 px, 2.5 KB, + PNG). The only existing headshot is 1.4 MB.
+- **Content correction during writing:** a draft "lesson" counted the CSP change as a shipped bug. It was a
+  change caught before it broke, so the text says so.
+
+**Results:**
+- `npm run test:articles` (new, `node:test`): 7/7. Negative control: injecting `cache_control` into the
+  content, dropping a `sectionLabels` entry and deleting the rewrite failed exactly those 3 tests.
+- T4 retrieval balance re-run on the **real** exported chunks (10 home + 18 article): 12/12. The intro chunk
+  no longer reaches the top 3 for "What do you do at Apple?".
+- Browser walkthrough (`process/scratch/phase-6/impl-walkthrough.mjs`): 20/20. Card link → article,
+  canonical/OG/title/JSON-LD on both routes and after navigating back, chat badge → `#voice`, breadcrumb,
+  9 section headings + TOC, diagram present, phone width (no horizontal scroll, breadcrumb clears the TOC
+  button), zero console errors. Visual review of both themes and phone layout is being done by hand.
+- Typecheck: `cv-ui` clean. `cv-chat-service` has no errors in touched files (46 pre-existing lines of `tsc`
+  output, down from 54 on `HEAD`). Lint: no new findings in any touched file (per-file before/after
+  comparison against `HEAD`).
+
+**Blocked — evals:** the full suite ran 50/62, but the Supabase project is **paused** (its hostname returns
+NXDOMAIN), so every retrieval failed: the 6 new `digital-cv` cases, 5/6 voice cases and a few `home`
+retrieval cases fell back to prompt-only answers. That run says nothing about this change. Re-run after the
+project is restored, then regenerate the `/ops` Evals snapshot (`npx tsx scripts/embed-evals.ts`). Note: the
+live chatbot's RAG has been degraded for as long as the project has been paused, not just locally.
+
+**Found, deliberately out of scope:**
+- `npm run lint` fails on `main` (23 errors in untouched files).
+- `cv-ui`'s `validate-llms-txt` script is Santiago's and fails on `HEAD` (checks for his project names).
+- `PROMPT_FINGERPRINTS` has one stale entry (`'maximum 150 words per response'`) that no longer appears in
+  the prompt. Harmless but inert.
+- Santiago asset folders remain in `cv-ui/public/` (`jacobo/`, `pseo/`, `press-logos/`, `logos/`,
+  `career-ops-logo.*`, `zinkee-logo.*`, `bmc-logo.svg`), plus the `bmc` CTA variant in `FloatingToc`.
 
 ## 5. Verification
 

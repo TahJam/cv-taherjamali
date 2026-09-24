@@ -6,6 +6,9 @@
  * project memory "goal-fork-cv-santiago" for the exact line.
  */
 
+/** Canonical origin for canonical/OG URLs and JSON-LD ids. Change here if a custom domain is added. */
+export const SITE_URL = 'https://taherjamali.vercel.app'
+
 export const PROFILE = {
   name: 'Taher Jamali',
   title: 'Software Engineer — Machine Learning & Platform Security',
@@ -96,9 +99,18 @@ export interface ProjectEntry {
   title: string
   description: string
   tech: string[]
+  /** Internal route to the project's case study, if it has one */
+  href?: string
 }
 
 export const PROJECTS: ProjectEntry[] = [
+  {
+    title: 'This Site — AI-Powered Digital CV',
+    description:
+      'A production LLM app behind my CV: a two-service architecture, agentic RAG on Supabase pgvector, a 56-case eval suite (98% pass), six-layer prompt-injection defense, an LLMOps dashboard, and real-time voice on the Gemini Live API. Forked from an open-source portfolio and rebuilt phase by phase.',
+    tech: ['React', 'TypeScript', 'Vercel', 'Claude', 'Gemini Live', 'Supabase pgvector', 'Langfuse'],
+    href: '/building-this-site',
+  },
   {
     title: 'LangChain RAG Agent',
     description:

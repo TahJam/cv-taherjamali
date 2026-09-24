@@ -229,10 +229,17 @@ export function extractSources(chunks) {
 }
 
 // Keywords that signal the response actually references a given case-study
-// article. Empty for now — no case studies are published yet (Phase 2 ships
-// on public/llms.txt content only, see docs/plans/phase-2-chatbot-rag.md).
-// Populate per-article as real case studies get written.
-export const ARTICLE_KEYWORDS = {}
+// article (lowercase, matched as substrings of the response). Keep them
+// specific to the article: a generic term like "rag" would also match answers
+// about other projects and badge the wrong page. Key = registry article id.
+export const ARTICLE_KEYWORDS = {
+  'digital-cv': [
+    'this site', 'this website', 'this chatbot', 'building this site', 'cv-chat-service',
+    'two-service', 'two services', 'gemini live', 'voice mode', 'pgvector', 'langfuse',
+    'llmops', '/ops', 'prompt injection', 'prompt-injection', 'eval suite', '56 eval',
+    '56-case', 'santifer', 'forked',
+  ],
+}
 
 /** Filter RAG sources to only articles actually mentioned in the response, max 3 */
 export function filterSourcesByResponse(sources, responseText) {
@@ -246,8 +253,10 @@ export function filterSourcesByResponse(sources, responseText) {
 }
 
 // Static article routes — used to generate badges from keywords regardless of
-// RAG. Empty for now, same reason as ARTICLE_KEYWORDS above.
-export const ARTICLE_ROUTES = {}
+// RAG. Must match the registry slug in cv-ui/src/articles/registry.ts.
+export const ARTICLE_ROUTES = {
+  'digital-cv': { page_path: '/building-this-site' },
+}
 
 // Home fallback
 export const HOME_SOURCE = {

@@ -1,13 +1,17 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Sun, Moon } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
+import { Sun, Moon, House, ChevronRight } from 'lucide-react'
+import { getPageTitles } from './articles/registry'
+import { PROFILE } from './cv-data'
 
 /**
- * GlobalNav — currently just the theme toggle.
- *
- * There are no inner pages routed yet (case studies / about / privacy are
- * deferred to later phases — see reference/santiago-original/GlobalNav.tsx
- * for the breadcrumb + language-toggle version to draw from once they exist).
+ * GlobalNav — theme toggle everywhere, plus a Home › Page breadcrumb on
+ * article pages. Deliberately smaller than the original's sticky bar
+ * (reference/santiago-original/GlobalNav.tsx): no language toggle, no
+ * scroll-spy section label — add those back only if a page needs them.
  */
+
+const PAGE_TITLE = getPageTitles()
 
 function useTheme() {
   const [isDark, setIsDark] = useState(true)
@@ -57,11 +61,30 @@ function useTheme() {
 
 export default function GlobalNav() {
   const { isDark, toggleTheme } = useTheme()
+  const { pathname } = useLocation()
   const [hydrated, setHydrated] = useState(false)
   useEffect(() => setHydrated(true), [])
   if (!hydrated) return null
 
+  const pageTitle = pathname !== '/' ? PAGE_TITLE[pathname] : undefined
+
   return (
+    <>
+    {pageTitle && (
+      // left-16 on mobile leaves room for FloatingToc's fixed hamburger (left-4)
+      <nav
+        aria-label="Breadcrumb"
+        className="fixed top-4 left-16 xl:left-6 z-50 max-w-[calc(100vw-9rem)] inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-card/90 backdrop-blur-md border border-border shadow-lg text-sm"
+      >
+        <Link to="/" className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors shrink-0">
+          <House className="w-4 h-4" aria-hidden="true" />
+          <span className="hidden sm:inline">{PROFILE.name}</span>
+          <span className="sm:hidden">Home</span>
+        </Link>
+        <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/50 shrink-0" aria-hidden="true" />
+        <span className="text-foreground font-medium truncate" aria-current="page">{pageTitle}</span>
+      </nav>
+    )}
     <div className="fixed top-4 right-6 z-50">
       <button
         onClick={toggleTheme}
@@ -71,5 +94,6 @@ export default function GlobalNav() {
         {isDark ? <Sun className="w-5 h-5 text-primary" /> : <Moon className="w-5 h-5 text-primary" />}
       </button>
     </div>
+    </>
   )
 }

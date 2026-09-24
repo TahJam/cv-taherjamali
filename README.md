@@ -82,10 +82,11 @@ cv-ui/                           # Vercel Project 1 — the site
 ├── src/
 │   ├── App.tsx                  # The entire homepage — hero, experience, projects, education, skills, contact
 │   ├── cv-data.ts                # Single source of truth for homepage content — edit here, not App.tsx
-│   ├── GlobalNav.tsx              # Theme toggle (minimal — no multi-page nav yet)
-│   ├── main.tsx                   # Routes: / (App), /ops (live LLMOps dashboard), catch-all 404
-│   ├── FloatingChat.tsx            # Live chat widget — TJ persona, text-only
-│   ├── articles/registry.ts        # Case-study registry — emptied of Santiago's, type shape kept for mine
+│   ├── GlobalNav.tsx              # Theme toggle + Home › Page breadcrumb on case studies
+│   ├── main.tsx                   # Routes: / (App), /ops (LLMOps dashboard), one per case study, catch-all 404
+│   ├── FloatingChat.tsx            # Live chat widget — TJ persona, text + voice
+│   ├── DigitalCvCaseStudy.tsx      # Case study: "Building This Site" (/building-this-site)
+│   ├── articles/                   # Case-study infra: registry.ts (data), pages.ts (routes), content files, layout/SEO
 │   ├── useVoiceMode.ts, VoiceOrb.tsx    # Live voice mode (Gemini Live API) — Phase 5b
 │   └── ops/                              # Live LLMOps dashboard frontend — Phase 5a
 ├── api/chat.js                    # Thin proxy — forwards to cv-chat-service with the shared secret
@@ -100,11 +101,12 @@ cv-chat-service/                 # Vercel Project 2 — everything AI/chat
 │   └── voice-*.js, rag-search.js                    # Live voice API — Phase 5b
 ├── chatbot-prompt.txt              # TJ's system prompt
 ├── scripts/                         # RAG content pipeline (export-chunks, ingest-rag) + dev-server.mjs adapter
-└── evals/                            # 50 active tests across 8 categories, rewritten for Taher/TJ — Phase 4
+├── evals/                            # 62 eval cases across 9 categories (incl. voice + case-study retrieval)
+└── tests/                            # ops contract tests + article-content.test.ts (case-study invariants)
 
 docs/
 ├── adr/                  # Architecture decision records
-└── plans/                 # Roadmap + per-phase implementation plans (source of truth for status)
+└── plans/                 # Adaptation roadmap (Phases 1–5b) + per-feature implementation plans
 
 reference/santiago-original/    # Untouched copies of pre-rewrite files (App.tsx, i18n.ts, etc.) — never built
 ```

@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
+import { Link } from 'react-router-dom'
 import {
-  Mail, MapPin, Github, GraduationCap, Briefcase, FolderGit2, Code, List, BadgeCheck,
+  Mail, MapPin, Github, GraduationCap, Briefcase, FolderGit2, Code, List, BadgeCheck, ArrowRight,
 } from 'lucide-react'
 import { useHomeSeo } from './articles/use-article-seo'
 import { PROFILE, SKILLS, EXPERIENCE, PROJECTS, EDUCATION } from './cv-data'
@@ -378,7 +379,6 @@ export default function App() {
   const { displayText: roleText } = useTypewriterRotation(HERO_ROLES)
 
   useHomeSeo({
-    lang: 'en',
     title: `${PROFILE.name} — ${PROFILE.title}`,
     description: PROFILE.summary.slice(0, 155),
   })
@@ -536,7 +536,7 @@ export default function App() {
           <div className="grid sm:grid-cols-2 gap-6">
             {PROJECTS.map((project, i) => (
               <AnimatedSection key={project.title} delay={0.1 + i * 0.1}>
-                <div className="h-full p-6 rounded-2xl bg-card border border-border hover:border-primary/30 transition-colors duration-200">
+                <div className="h-full flex flex-col p-6 rounded-2xl bg-card border border-border hover:border-primary/30 transition-colors duration-200">
                   <h3 className="font-display text-lg font-bold mb-2">{project.title}</h3>
                   <p className="text-sm text-muted-foreground leading-relaxed mb-4">{project.description}</p>
                   <div className="flex flex-wrap gap-2">
@@ -544,6 +544,15 @@ export default function App() {
                       <span key={t} className="badge px-2.5 py-1 bg-muted text-muted-foreground text-xs">{t}</span>
                     ))}
                   </div>
+                  {project.href && (
+                    <Link
+                      to={project.href}
+                      className="inline-flex items-center gap-1.5 mt-auto pt-5 text-sm font-medium text-primary hover:text-primary/80 transition-colors group/cta"
+                    >
+                      Read the case study
+                      <ArrowRight className="w-4 h-4 transition-transform group-hover/cta:translate-x-0.5" aria-hidden="true" />
+                    </Link>
+                  )}
                 </div>
               </AnimatedSection>
             ))}

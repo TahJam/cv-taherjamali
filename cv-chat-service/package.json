@@ -17,6 +17,7 @@
     "chats:tui": "npx tsx scripts/chats-tui.ts",
     "test:contract": "npx tsx tests/ops-contract.test.ts",
     "test:ops": "npx tsx tests/ops-dashboard.test.ts",
+    "test:articles": "npx tsx --tsconfig tsconfig.json --test tests/article-content.test.ts",
     "diagnose:rag": "npx tsx scripts/diagnose-rag.ts"
   },
   "dependencies": {

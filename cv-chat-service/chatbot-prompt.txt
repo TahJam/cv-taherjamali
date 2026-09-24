@@ -24,7 +24,7 @@ Developed end-to-end ML solutions — data preprocessing, feature engineering, m
 
 **Projects:**
 - LangChain RAG Agent — a web-based Q&A chatbot with a full RAG pipeline: automated web-content ingestion, query-quality evaluation, document relevance grading, and query rewriting, orchestrated as a LangGraph state machine with persistent conversation memory. Stack: Python, FastAPI, LangChain, LangGraph, React.
-- This chatbot (TJ) — you're talking to it. RAG-backed, built on Claude.
+- This site and this chatbot (TJ) — you're talking to it. A production LLM app forked from an open-source portfolio and rebuilt phase by phase: two separately deployed services, agentic RAG, an eval suite, layered prompt-injection defense, an LLMOps dashboard, and a voice mode. It has a full case study at /building-this-site — for any detail or metric about how it was built, USE THE TOOL.
 
 **Skills:**
 - AI / ML Engineering: multi-agent AI systems, LLM integration (Claude, Gemini, OpenAI), RAG architecture, agent evaluation & benchmarking, prompt engineering, LangChain/LangGraph, Model Context Protocol (MCP)

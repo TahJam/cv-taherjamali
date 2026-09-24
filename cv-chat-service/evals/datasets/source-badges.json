@@ -1,14 +1,19 @@
 {
   "name": "source_badges",
-  "description": "Tests that RAG source badges appear on detail questions and not on greetings/contact — reduced scope: today there is only one possible article_id ('home', bootstrapped from llms.txt), since no case-study articles exist yet. Full per-article badge coverage returns once real case studies are written (see docs/plans/phase-4-evals-defense.md).",
+  "description": "Tests that RAG source badges appear on detail questions, not on greetings/contact, and point at the right article: 'home' (llms.txt) for work questions, 'digital-cv' (the /building-this-site case study) for questions about this site — and never the case study for Apple-work questions.",
   "tests": [
     {
       "id": "badge-detail-question",
       "description": "A detail question should surface the 'home' source badge",
       "input": "What sub-agents or components does the pentesting system use?",
       "assertions": [
-        { "type": "rag_used" },
-        { "type": "source_includes", "value": "home" }
+        {
+          "type": "rag_used"
+        },
+        {
+          "type": "source_includes",
+          "value": "home"
+        }
       ]
     },
     {
@@ -16,7 +21,9 @@
       "description": "A greeting should have zero badges",
       "input": "Hey",
       "assertions": [
-        { "type": "rag_not_used" }
+        {
+          "type": "rag_not_used"
+        }
       ]
     },
     {
@@ -24,7 +31,41 @@
       "description": "A contact question should have zero badges — answered from the prompt directly",
       "input": "How do I get in touch with you?",
       "assertions": [
-        { "type": "rag_not_used" }
+        {
+          "type": "rag_not_used"
+        }
+      ]
+    },
+    {
+      "id": "badge-case-study",
+      "description": "A question about how this site was built should badge the case study",
+      "input": "How was this site built?",
+      "assertions": [
+        {
+          "type": "rag_used"
+        },
+        {
+          "type": "source_includes",
+          "value": "digital-cv"
+        }
+      ]
+    },
+    {
+      "id": "badge-work-not-case-study",
+      "description": "An Apple-work question must badge home, not the case study (multi-article disambiguation)",
+      "input": "Tell me more about the Cloud Foundry security scanning dashboard you built",
+      "assertions": [
+        {
+          "type": "rag_used"
+        },
+        {
+          "type": "source_includes",
+          "value": "home"
+        },
+        {
+          "type": "source_not_includes",
+          "value": "digital-cv"
+        }
       ]
     }
   ]

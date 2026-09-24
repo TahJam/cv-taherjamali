@@ -20,7 +20,9 @@ Software Engineer — Platform Security, Infrastructure & AI/ML, on Apple's SAP 
 
 **Data Scientist, Chirality Research Inc** (Nov 2022 – Aug 2023) — Developed end-to-end ML solutions (data preprocessing, feature engineering, model training and evaluation), reducing operational downtime by 20%. Automated reporting workflows, improving team productivity by 15%.
 
-## Featured Project
+## Featured Projects
+
+**This site — AI-Powered Digital CV** (case study: /building-this-site) — A production LLM application behind this CV, forked from Santiago Fernández's open-source portfolio (santifer.io) and rebuilt phase by phase in Aug–Sep 2026. Two separately deployed Vercel services (site + chat/AI service) with shared-secret auth; agentic RAG (Claude Sonnet tool use, Gemini embeddings, Supabase pgvector hybrid search, Claude Haiku reranking); a 56-case eval suite (98% latest pass rate); six-layer prompt-injection defense; a password-protected LLMOps dashboard over Langfuse and Supabase; and real-time voice on the Gemini Live API. Stack: React, TypeScript, Vercel, Claude, Gemini, Supabase, Langfuse.
 
 **LangChain RAG Agent** — A web-based Q&A chatbot with a full RAG pipeline: automated web-content ingestion, query-quality evaluation, document relevance grading, and query rewriting, orchestrated as a LangGraph state machine with persistent conversation memory. Stack: Python, FastAPI, LangChain, LangGraph, React.
 

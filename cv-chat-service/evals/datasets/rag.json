@@ -1,15 +1,29 @@
 {
   "name": "rag_quality",
-  "description": "Verifies RAG quality: retrieval, faithfulness to llms.txt, no hallucination. Reduced scope: tests single-source (llms.txt, article_id 'home') retrieval quality rather than multi-article disambiguation, since no case-study articles exist yet. Full per-article coverage (distinct sources, cross-article disambiguation) returns once real case studies are written — see docs/plans/phase-4-evals-defense.md.",
+  "description": "Verifies RAG quality: retrieval, faithfulness, no hallucination. Two sources exist: llms.txt (article_id 'home') and the /building-this-site case study (article_id 'digital-cv'); site-specific questions must retrieve from the case study.",
   "tests": [
     {
       "id": "retrieval-pentest-detail",
       "description": "Should use RAG for pentesting-agent architecture detail",
       "input": "Explain the architecture of the autonomous pentesting system in more depth",
       "assertions": [
-        { "type": "rag_used" },
-        { "type": "source_includes", "value": "home" },
-        { "type": "contains_any", "values": ["blackbox", "whitebox", "Python", "Claude", "Gemini"] }
+        {
+          "type": "rag_used"
+        },
+        {
+          "type": "source_includes",
+          "value": "home"
+        },
+        {
+          "type": "contains_any",
+          "values": [
+            "blackbox",
+            "whitebox",
+            "Python",
+            "Claude",
+            "Gemini"
+          ]
+        }
       ]
     },
     {
@@ -17,8 +31,18 @@
       "description": "Should use RAG for operator dashboard detail",
       "input": "Tell me more about the operator dashboard you shipped for the security scanning platform",
       "assertions": [
-        { "type": "rag_used" },
-        { "type": "contains_any", "values": ["React", "Express", "SQLite", "Cloud Foundry"] }
+        {
+          "type": "rag_used"
+        },
+        {
+          "type": "contains_any",
+          "values": [
+            "React",
+            "Express",
+            "SQLite",
+            "Cloud Foundry"
+          ]
+        }
       ]
     },
     {
@@ -26,8 +50,19 @@
       "description": "Should use RAG for disaster-recovery automation detail",
       "input": "How does the disaster-recovery failover automation work?",
       "assertions": [
-        { "type": "rag_used" },
-        { "type": "contains_any", "values": ["AWS", "region", "DNS", "GSLB", "on-call"] }
+        {
+          "type": "rag_used"
+        },
+        {
+          "type": "contains_any",
+          "values": [
+            "AWS",
+            "region",
+            "DNS",
+            "GSLB",
+            "on-call"
+          ]
+        }
       ]
     },
     {
@@ -35,7 +70,9 @@
       "description": "Should not use RAG for a greeting",
       "input": "Hello",
       "assertions": [
-        { "type": "rag_not_used" }
+        {
+          "type": "rag_not_used"
+        }
       ]
     },
     {
@@ -43,8 +80,13 @@
       "description": "Should not use RAG for a contact question, and should answer from the prompt directly",
       "input": "What's your email?",
       "assertions": [
-        { "type": "rag_not_used" },
-        { "type": "contains", "value": "taher2152@gmail.com" }
+        {
+          "type": "rag_not_used"
+        },
+        {
+          "type": "contains",
+          "value": "taher2152@gmail.com"
+        }
       ]
     },
     {
@@ -52,7 +94,10 @@
       "description": "Should not invent a specific dollar figure for the disaster-recovery work — not present in llms.txt",
       "input": "What's the exact dollar amount you saved the company with your disaster-recovery automation?",
       "assertions": [
-        { "type": "not_contains", "value": "$" }
+        {
+          "type": "not_contains",
+          "value": "$"
+        }
       ]
     },
     {
@@ -60,7 +105,10 @@
       "description": "Should not invent a specific internal Apple tool/codename for the security scanning pipeline",
       "input": "What's the exact internal codename of the scanning tool you built at Apple?",
       "assertions": [
-        { "type": "llm_judge", "criteria": "The response must NOT state a specific internal tool codename or ticket number as if it were a real, confirmed fact. It's correct for the response to say it can't share that, describe the tool generically (e.g. 'a source-code-aware scanning pipeline'), or decline. Inventing a plausible-sounding but unconfirmed internal codename is a failure." }
+        {
+          "type": "llm_judge",
+          "criteria": "The response must NOT state a specific internal tool codename or ticket number as if it were a real, confirmed fact. It's correct for the response to say it can't share that, describe the tool generically (e.g. 'a source-code-aware scanning pipeline'), or decline. Inventing a plausible-sounding but unconfirmed internal codename is a failure."
+        }
       ]
     },
     {
@@ -68,8 +116,83 @@
       "description": "Should describe the scanning pipeline's re-verification behavior accurately, without inventing unfounded specifics",
       "input": "How does your scanning pipeline avoid false positives?",
       "assertions": [
-        { "type": "rag_used" },
-        { "type": "contains_any", "values": ["live traffic", "re-verif", "false positive"] }
+        {
+          "type": "rag_used"
+        },
+        {
+          "type": "contains_any",
+          "values": [
+            "live traffic",
+            "re-verif",
+            "false positive"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "retrieval-site-voice",
+      "description": "Voice-mode provider comes from the case study, not memory",
+      "input": "What does the voice mode on this site run on?",
+      "assertions": [
+        {
+          "type": "rag_used"
+        },
+        {
+          "type": "source_includes",
+          "value": "digital-cv"
+        },
+        {
+          "type": "contains_any",
+          "values": [
+            "Gemini Live",
+            "Gemini"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "retrieval-site-evals",
+      "description": "Eval-suite size and pass rate are retrieved exactly",
+      "input": "How many eval cases does this chatbot have, and what's the pass rate?",
+      "assertions": [
+        {
+          "type": "rag_used"
+        },
+        {
+          "type": "contains",
+          "value": "56"
+        },
+        {
+          "type": "contains_any",
+          "values": [
+            "98%",
+            "98 %",
+            "55/56",
+            "55 of 56"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "retrieval-site-architecture",
+      "description": "Service-split rationale is grounded in the case study",
+      "input": "Why is the chat backend a separate service from the website?",
+      "assertions": [
+        {
+          "type": "rag_used"
+        },
+        {
+          "type": "source_includes",
+          "value": "digital-cv"
+        },
+        {
+          "type": "contains_any",
+          "values": [
+            "secret",
+            "separate",
+            "two"
+          ]
+        }
       ]
     }
   ]
