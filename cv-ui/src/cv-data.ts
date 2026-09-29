@@ -112,6 +112,13 @@ export const PROJECTS: ProjectEntry[] = [
     href: '/building-this-site',
   },
   {
+    title: 'career-ops Fork — Making an Open-Source Tool My Own',
+    description:
+      'A fork of an open-source, Claude Code-driven job-search pipeline, re-engineered for daily use: a zero-dependency Google Sheets sync plugin, two silent data-loss bugs found and fixed, and an updater rebuilt on git merge so the fork keeps pulling upstream without losing its changes.',
+    tech: ['Node.js', 'Go', 'Google Sheets API', 'OAuth 2.0', 'git', 'Claude Code'],
+    href: '/career-ops-fork',
+  },
+  {
     title: 'LangChain RAG Agent',
     description:
       'A web-based Q&A chatbot with a full RAG pipeline: automated web-content ingestion, query-quality evaluation, document relevance grading, and query rewriting, orchestrated as a LangGraph state machine with persistent conversation memory.',
