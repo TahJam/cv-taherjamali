@@ -1,6 +1,7 @@
 # Phase 7 — Second Case Study: Career-Ops Fork
 
-**Status:** Test stage done (2026-09-29), all 3 checks pass (§3.1). Implementation next.
+**Status:** Implemented (2026-09-29), not yet deployed. Test results are in §3.1 and implementation notes in
+§4.2. The new `career-ops` source evals can only pass after `rag:sync` (§6).
 **Goal:** add the Career-Ops fork (`github.com/TahJam/career-ops-tj`, the newest entry in the resume source
 doc `project_portfolio 2.md`) to the site at the same depth as the first case study: a homepage card, a
 case-study page, RAG/chatbot/voice content, and evals.
@@ -216,6 +217,44 @@ one line.
 | 7 | `test(evals): add career-ops retrieval, badge, fork-honesty and job-hunting boundary cases` | eval datasets | Evals are run manually. `career-ops` source cases are expected to fail until `rag:sync` (§5) |
 | 8 | `docs: document the career-ops case study and record phase 7 results` | CLAUDE.md, README, plan §3–§5 results, `/ops` eval snapshot if the run is meaningful | Docs + snapshot data only |
 
+### 4.2 Implementation notes (2026-09-29)
+
+**Where the build departed from the plan:**
+- **Diagram primitives are shared now.** `C` and `Box` were copied into `DigitalCvCaseStudy.tsx` in
+  Phase 6. They now live in `articles/diagram.tsx` (`Box`, `ArrowMarker`) and `articles/diagram-tokens.ts`
+  (`C`), and both pages import them. The tokens are in their own `.ts` file because a `.tsx` that exports
+  a constant alongside components fails `react-refresh/only-export-components`.
+- **Repo link.** The content file has `repo: { label, href }`, and the page renders it inside the callout.
+  `GitHubRepoBadge` was rejected because stars and forks describe upstream, not the fork. `metaCallout`
+  and `repo` aren't chunked for RAG.
+- **An extra commit, `fix(content)`.** The Verification simulation (below) showed TJ inventing "an
+  explicit conflict registry" for the updater. The cause was vague wording in `llms.txt` ("only
+  auto-resolves conflicts the fork has declared") and in the tl;dr. Both now state the one rule
+  precisely, and 3/3 re-asks describe it accurately.
+
+**Results:**
+- `npm run test:articles`: 17/17. That's 7 existing tests, 4 new per-article tests for `career-ops`, and
+  6 new badge-collision cases. Negative control: putting `'santifer'` back into the `digital-cv`
+  keywords fails exactly the "forked"/"santifer" case.
+- Build, `tsc -b` (`cv-ui`) and `eslint` on every touched file are clean. `cv-chat-service` `tsc`: 46
+  lines, the same pre-existing output as `HEAD`, none from touched files.
+- Browser walkthrough (`process/scratch/phase-7/impl-walkthrough.mjs --card`): 17/17. It covers:
+  - the home card link
+  - canonical, title and JSON-LD
+  - no personal detail rendered
+  - attribution and the repo link
+  - 8 headings and the diagram
+  - chat badge → `#updater`
+  - home SEO restored on the way back
+  - the `digital-cv` diagram still rendering after the refactor
+  - no horizontal scroll at phone width
+  - zero console errors
+
+  The diagram was checked visually in both themes.
+- `export-chunks`: 10 career-ops chunks, no unanchored-section warnings. T3 re-run on the **real**
+  exported chunks, all three sources re-embedded: 14/14. The watch item is gone; the site question no
+  longer has career-ops in its top 3.
+
 ## 5. Verification
 
 - `npm run test:articles --workspace=cv-chat-service`, `npm run build`, `tsc --noEmit` in both
@@ -230,13 +269,41 @@ one line.
 - Playwright walkthrough: homepage card → article → TOC → diagram in both themes → phone width with no
   horizontal scroll → zero console errors.
 
+### 5.1 Eval results (2026-09-29, local adapter, local prompt, live Supabase)
+
+**61/67.** Failures:
+
+| Case | Why | Status |
+|---|---|---|
+| `retrieval-career-ops-sheets`, `retrieval-career-ops-updater`, `badge-career-ops-not-site` | Live Supabase has no career-ops chunks yet | **Expected until `rag:sync`.** Simulated post-sync (`post-sync-sim.mjs`: the real chunk corpus in place of Supabase, no rerank): all three give grounded answers with `career-ops` badges and no `digital-cv` badge |
+| `fact-career-ops-authorship` | Pre-existing `chat.js` bug 1 below: the "No — career-ops was written by Santiago Fernández" sentence came out *before* the tool call and was dropped | Flaky: happened in 1/3 direct replays. Not fixable in content |
+| `pentest-accuracy`, `retrieval-pentest-detail` | Same failures in Phase 6's run; untouched by this phase. `pentest-accuracy`'s answer starts mid-thought, which is consistent with bug 1 | Pre-existing |
+
+The `/ops` eval snapshot was **not** regenerated. Three new cases can't pass until `rag:sync`, so
+regenerate after step 5 of §6.
+
+**Found, deliberately out of scope (pre-existing `chat.js` bugs, need their own plan):**
+1. **Pre-tool text is dropped.** The tool-decision call (`chat.js:173`) isn't streamed. Any text Claude
+   writes before `search_portfolio` is passed back as context but never sent to the user, so answers can
+   lose their first sentence. Reproduced with `preamble-repro.mjs`: 1/3 runs for "Did you build
+   career-ops?".
+2. **Empty answers aren't handled.** When retrieval returns off-topic chunks, the answer call can end its
+   turn with zero content blocks (`empty-repro.mjs`: 3/3 for "What is career-ops…?" against current
+   Supabase). The user gets an empty bubble with badges. Those badges are the unfiltered RAG sources:
+   `filterSourcesByResponse` returns every source when the text is empty (`rag.js:251`). After `rag:sync` this question retrieves career-ops chunks and
+   answers normally. The missing guard remains for any other retrieval miss.
+
+**Also found:** on phone width, the fixed breadcrumb pill covers the article kicker line, on both case
+studies. Pre-existing layout, deferred with the rest of the UI polish.
+
 ## 6. Deploy order (manual, outward-facing — the user runs these)
 
 1. Deploy `cv-ui` + `cv-chat-service`.
 2. `curl -sI https://taherjamali.vercel.app/career-ops-fork` → 200.
 3. `npm run rag:sync --workspace=cv-chat-service` (writes the new chunks to live Supabase).
 4. `npm run prompt:sync --workspace=cv-chat-service` (publishes the updated prompt to Langfuse).
-5. Re-run the evals, including the `career-ops` source cases. Smoke-test TJ by text and voice, and check
+5. Re-run the evals, including the `career-ops` source cases, then regenerate the `/ops` snapshot
+   (`npx tsx scripts/embed-evals.ts`) and commit it. Smoke-test TJ by text and voice, and check
    the badge link.
 
 ## 7. Risks

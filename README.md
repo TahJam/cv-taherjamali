@@ -86,6 +86,7 @@ cv-ui/                           # Vercel Project 1 — the site
 │   ├── main.tsx                   # Routes: / (App), /ops (LLMOps dashboard), one per case study, catch-all 404
 │   ├── FloatingChat.tsx            # Live chat widget — TJ persona, text + voice
 │   ├── DigitalCvCaseStudy.tsx      # Case study: "Building This Site" (/building-this-site)
+│   ├── CareerOpsCaseStudy.tsx      # Case study: "Adapting career-ops" (/career-ops-fork)
 │   ├── articles/                   # Case-study infra: registry.ts (data), pages.ts (routes), content files, layout/SEO
 │   ├── useVoiceMode.ts, VoiceOrb.tsx    # Live voice mode (Gemini Live API) — Phase 5b
 │   └── ops/                              # Live LLMOps dashboard frontend — Phase 5a

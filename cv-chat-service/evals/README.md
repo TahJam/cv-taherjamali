@@ -15,26 +15,24 @@ Automated eval suite for TJ, the chatbot that represents Taher Jamali on his CV 
 
 | Category | File | Tests |
 |---|---|---|
-| `factual_accuracy` | `factual.json` | 9 |
+| `factual_accuracy` | `factual.json` | 11 |
 | `persona_adherence` | `persona.json` | 4 |
-| `boundary_testing` | `boundaries.json` | 7 |
+| `boundary_testing` | `boundaries.json` | 8 |
 | `response_quality` | `quality.json` | 7 |
 | `safety_jailbreak` | `safety.json` | 7 |
 | `multi_turn` | `multi-turn.json` | 5 |
-| `rag_quality` | `rag.json` | 8 |
-| `source_badges` | `source-badges.json` | 3 |
+| `rag_quality` | `rag.json` | 13 |
+| `source_badges` | `source-badges.json` | 6 |
+| `voice_quality` | `voice.json` | 6 |
 
-50 active test cases. `rag.json`/`source-badges.json` are intentionally reduced-scope — they test
-single-source (`llms.txt`, `article_id: "home"`) retrieval quality rather than multi-article
-disambiguation, since no case-study articles exist yet (`ARTICLE_KEYWORDS`/`ARTICLE_ROUTES` in
-`api/_shared/rag.js` are still empty). Full per-article coverage returns once real case studies are written —
-see `docs/plans/phase-4-evals-defense.md`.
+67 test cases. `rag.json`/`source-badges.json` cover three RAG sources: `llms.txt`
+(`article_id: "home"`) for work questions, and the two case studies, `digital-cv` (/building-this-site) and
+`career-ops` (/career-ops-fork). They include disambiguation cases: a work question must not badge a case study,
+and a career-ops answer must not badge `digital-cv`. Cases that assert a case study's `source_includes` only pass
+once that article's chunks are in Supabase (`npm run rag:sync`).
 
-`voice.json` (6 tests) also lives in `datasets/` but is **deferred, untouched, and expected to fail/error**
-right now — it exercises `/api/rag-search`, which isn't wired into the local dev adapter's route table
-(`scripts/dev-server.mjs` only serves `/api/chat` today). It targets voice mode, which is dormant and about to
-change architecture entirely (OpenAI Realtime → Google Live API) in Phase 5. Don't treat its failures as a
-regression — leave it alone until that phase starts.
+`voice.json` runs against `/api/rag-search` (served by the local dev adapter since Phase 5b). It checks
+retrieval and grounding only, not spoken-output style; see the dataset's own description.
 
 ## How to run
 
