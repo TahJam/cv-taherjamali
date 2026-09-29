@@ -94,6 +94,49 @@ export const articleRegistry: ArticleConfig[] = [
       },
     },
   },
+  {
+    id: 'career-ops',
+    slug: 'career-ops-fork',
+    title: 'Adapting career-ops',
+    seo: {
+      title: 'Adapting career-ops: Maintaining a Fork I Actually Depend On | Taher Jamali',
+      description:
+        'Case study: a zero-dependency Google Sheets sync plugin, two silent data-loss bugs, and an updater rebuilt on git merge so a fork of an open-source Claude Code pipeline keeps pulling upstream without losing its changes.',
+    },
+    sectionLabels: {
+      fork: 'Making It Mine',
+      'sheets-sync': 'Google Sheets Sync',
+      'data-integrity': 'Silent Data-Loss Bugs',
+      updater: 'Updater: Checkout → Merge',
+      batch: 'Token Cost & Batch Reliability',
+      practice: 'How It Was Built',
+      stack: 'Stack',
+      lessons: 'Lessons',
+    },
+    type: 'case-study',
+    ragReady: true,
+    contentFile: '../cv-ui/src/articles/career-ops-content.ts',
+    seoMeta: {
+      datePublished: '2026-09-29',
+      dateModified: '2026-09-29',
+      keywords: [
+        'open-source fork maintenance', 'git merge automation', 'Google Sheets API', 'OAuth 2.0 service account',
+        'state reconciliation', 'data integrity', 'regression testing', 'Claude Code', 'developer tooling', 'Go',
+      ],
+      articleType: 'TechArticle',
+      articleTags: 'fork maintenance,git merge,Google Sheets API,data integrity,developer tooling,Claude Code',
+      images: [],
+      about: [
+        { '@type': 'Thing', name: 'Software fork maintenance' },
+        { '@type': 'Thing', name: 'Data synchronization' },
+      ],
+      isBasedOn: {
+        '@type': 'SoftwareSourceCode',
+        name: 'career-ops',
+        codeRepository: 'https://github.com/career-ops-hq/career-ops',
+      },
+    },
+  },
 ]
 
 // Derived maps for GlobalNav and RAG source badges

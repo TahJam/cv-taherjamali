@@ -29,8 +29,8 @@ export const careerOpsContent = {
   },
   tldr:
     'career-ops is an open-source job-search pipeline by Santiago Fernández (MIT) that runs inside Claude Code: it evaluates job postings against a CV, scores them, generates tailored ATS-friendly CVs and keeps a markdown tracker. I didn\'t write career-ops — this page is about what I did to my fork of it between July and September 2026: cut it down to a Claude-only, English-only setup (about 19k lines removed), built a Google Sheets sync plugin that can\'t damage the sheet it writes to, found and fixed two bugs that silently overwrote data, and replaced an updater that quietly reverted local edits with one built on git merge, so the fork can keep pulling upstream without losing its own changes.',
-  metaCallout:
-    'The fork is public at github.com/TahJam/career-ops-tj.',
+  metaCallout: 'The fork is public on GitHub:',
+  repo: { label: 'github.com/TahJam/career-ops-tj', href: 'https://github.com/TahJam/career-ops-tj' },
   heroMetrics: [
     { value: '2', label: 'Silent data-loss bugs', detail: 'found in real use, fixed with regression tests' },
     { value: '199', label: 'Upstream commits merged', detail: 'in an isolated test — stopped only on 8 real conflicts' },

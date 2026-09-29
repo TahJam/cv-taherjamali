@@ -4,6 +4,8 @@ import { useArticleSeo } from './articles/use-article-seo'
 import { articleRegistry } from './articles/registry'
 import { ArticleLayout, ArticleHeader, ArticleFooter, MetricsGrid, StatusBadge, LessonsSection } from './articles/components'
 import { H2, Prose, Callout, CardStack, StackGrid, FloatingToc } from './articles/content-types'
+import { Box, ArrowMarker } from './articles/diagram'
+import { C } from './articles/diagram-tokens'
 import { digitalCvContent as c } from './articles/digital-cv-content'
 
 const ARTICLE_ID = 'digital-cv'
@@ -30,28 +32,6 @@ function Paragraphs({ items }: { items: readonly string[] }) {
 // Architecture diagram — inline SVG on theme tokens so it follows light/dark
 // ---------------------------------------------------------------------------
 
-const C = {
-  card: 'hsl(var(--card))',
-  border: 'hsl(var(--border))',
-  fg: 'hsl(var(--foreground))',
-  muted: 'hsl(var(--muted-foreground))',
-  primary: 'hsl(var(--primary))',
-  accent: 'hsl(var(--accent))',
-}
-
-function Box({ x, y, w, h, title, lines = [], stroke = C.border }: { x: number; y: number; w: number; h: number; title: string; lines?: string[]; stroke?: string }) {
-  const top = y + h / 2 - (lines.length * 15) / 2
-  return (
-    <g>
-      <rect x={x} y={y} width={w} height={h} rx={10} fill={C.card} stroke={stroke} strokeWidth={1.5} />
-      <text x={x + w / 2} y={top + 4} textAnchor="middle" fontSize={13} fontWeight={600} fill={C.fg}>{title}</text>
-      {lines.map((l, i) => (
-        <text key={l} x={x + w / 2} y={top + 21 + i * 15} textAnchor="middle" fontSize={11} fill={C.muted}>{l}</text>
-      ))}
-    </g>
-  )
-}
-
 function ArchitectureDiagram() {
   const services = ['Claude — chat, rerank, judge', 'Supabase pgvector', 'Langfuse', 'Gemini embeddings']
   return (
@@ -71,9 +51,7 @@ function ArchitectureDiagram() {
             opens a WebSocket directly to the Gemini Live API using an ephemeral token minted by cv-chat-service.
           </desc>
           <defs>
-            <marker id="arch-arrow" viewBox="0 0 10 10" refX={9} refY={5} markerWidth={7} markerHeight={7} orient="auto-start-reverse">
-              <path d="M0,0 L10,5 L0,10 z" fill={C.muted} />
-            </marker>
+            <ArrowMarker id="arch-arrow" />
           </defs>
 
           <Box x={10} y={135} w={120} h={70} title="Browser" lines={['chat widget', 'voice orb']} />

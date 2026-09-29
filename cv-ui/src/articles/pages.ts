@@ -6,4 +6,5 @@ import type { ComponentType } from 'react'
  */
 export const articlePages: Record<string, () => Promise<{ default: ComponentType }>> = {
   'digital-cv': () => import('../DigitalCvCaseStudy.tsx'),
+  'career-ops': () => import('../CareerOpsCaseStudy.tsx'),
 }

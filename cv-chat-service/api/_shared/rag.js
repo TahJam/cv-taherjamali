@@ -239,6 +239,11 @@ export const ARTICLE_KEYWORDS = {
     'llmops', '/ops', 'prompt injection', 'prompt-injection', 'eval suite', '56 eval',
     '56-case', 'santifer.io', 'forked portfolio', 'open-source portfolio',
   ],
+  'career-ops': [
+    'career-ops', 'career ops', 'job-search pipeline', 'job search pipeline', 'google sheets',
+    'sheets sync', 'updater', 'git merge', 'silent data-loss', 'silent data loss', 'reconciler',
+    'the sheet', 'spreadsheet', 'tracker', 'fuzzy match', 'filename collision',
+  ],
 }
 
 /** Filter RAG sources to only articles actually mentioned in the response, max 3 */
@@ -256,6 +261,7 @@ export function filterSourcesByResponse(sources, responseText) {
 // RAG. Must match the registry slug in cv-ui/src/articles/registry.ts.
 export const ARTICLE_ROUTES = {
   'digital-cv': { page_path: '/building-this-site' },
+  'career-ops': { page_path: '/career-ops-fork' },
 }
 
 // Home fallback

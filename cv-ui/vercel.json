@@ -57,7 +57,8 @@
     }
   ],
   "rewrites": [
-    { "source": "/building-this-site", "destination": "/index.html" }
+    { "source": "/building-this-site", "destination": "/index.html" },
+    { "source": "/career-ops-fork", "destination": "/index.html" }
   ],
   "redirects": [
     { "source": "/:path+/", "destination": "/:path+", "permanent": true }
