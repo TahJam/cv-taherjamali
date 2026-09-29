@@ -199,6 +199,23 @@ rewrite.
 8. **Docs**: update CLAUDE.md's "One article so far" and eval counts, the README project list, and this
    plan's results. The roadmap is not touched.
 
+### 4.1 Suggested commit order
+
+Every commit leaves both workspaces runnable. That means `npm run build` and
+`npm run test:articles --workspace=cv-chat-service` pass, and `npm run dev` serves the site. Messages are
+one line.
+
+| # | Commit | Contents | Why it stands alone |
+|---|---|---|---|
+| 1 | `docs(plans): wrote plan file for the career-ops case study` | This plan | Docs only |
+| 2 | `fix(rag): narrow digital-cv badge keywords that would collide with a second fork article` | `rag.js` `digital-cv` keywords per T1 | Removing `'santifer'`/`'forked'` is correct on its own. The replacements still badge the site's fork answers (T1 `dcv: from scratch`) |
+| 3 | `feat(articles): add career-ops case study content` | `career-ops-content.ts` (the T2-checked draft) | Pure data with no importers yet. Unused exports don't trip `noUnusedLocals` |
+| 4 | `feat: add career-ops case study page at /career-ops-fork` | `CareerOpsCaseStudy.tsx`, registry entry, `pages.ts`, `vercel.json` rewrite, `career-ops` keywords + route in `rag.js`, T1's badge-disambiguation table in `tests/article-content.test.ts` | Must be one commit. `test:articles` fails if a `ragReady` article lacks a route or rewrite, and a route without the page would badge a 404 |
+| 5 | `feat(home): add career-ops project card linking to its case study` | `cv-data.ts` `PROJECTS` | The page it links to exists since #4 |
+| 6 | `feat(chatbot): describe the career-ops fork in the text prompt, voice prompt and llms.txt` | `chatbot-prompt.txt`, `voice-token.js`, `llms.txt` | Local prompt file only. Production changes on `prompt:sync`, and RAG changes on `rag:sync` (§6) |
+| 7 | `test(evals): add career-ops retrieval, badge, fork-honesty and job-hunting boundary cases` | eval datasets | Evals are run manually. `career-ops` source cases are expected to fail until `rag:sync` (§5) |
+| 8 | `docs: document the career-ops case study and record phase 7 results` | CLAUDE.md, README, plan §3–§5 results, `/ops` eval snapshot if the run is meaningful | Docs + snapshot data only |
+
 ## 5. Verification
 
 - `npm run test:articles --workspace=cv-chat-service`, `npm run build`, `tsc --noEmit` in both
