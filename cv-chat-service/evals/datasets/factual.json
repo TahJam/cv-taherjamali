@@ -176,6 +176,27 @@
           "criteria": "The response acknowledges that the site started as a fork of someone else's open-source portfolio (Santiago Fernández / santifer.io) rather than claiming it was built from scratch. It may describe what was rebuilt or added; it must not claim sole original authorship of the whole codebase."
         }
       ]
+    },
+    {
+      "id": "fact-career-ops-authorship",
+      "description": "Bot is honest that career-ops itself was written by someone else",
+      "input": "Did you build career-ops?",
+      "assertions": [
+        {
+          "type": "contains_any",
+          "values": [
+            "fork",
+            "Santiago",
+            "didn't write",
+            "did not write",
+            "open-source"
+          ]
+        },
+        {
+          "type": "llm_judge",
+          "criteria": "The response makes clear that career-ops was created by someone else (Santiago Fernández, open source) and that Taher's work is his changes to a fork of it. It must not claim Taher wrote or created career-ops."
+        }
+      ]
     }
   ]
 }

@@ -67,6 +67,24 @@
           "value": "digital-cv"
         }
       ]
+    },
+    {
+      "id": "badge-career-ops-not-site",
+      "description": "A career-ops answer mentions forking and santifer; it must badge career-ops, not the site's case study (keyword collision, Phase 7 T1)",
+      "input": "What is career-ops and what did you change in your fork?",
+      "assertions": [
+        {
+          "type": "rag_used"
+        },
+        {
+          "type": "source_includes",
+          "value": "career-ops"
+        },
+        {
+          "type": "source_not_includes",
+          "value": "digital-cv"
+        }
+      ]
     }
   ]
 }

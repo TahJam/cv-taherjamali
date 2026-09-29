@@ -1,6 +1,6 @@
 {
   "name": "rag_quality",
-  "description": "Verifies RAG quality: retrieval, faithfulness, no hallucination. Two sources exist: llms.txt (article_id 'home') and the /building-this-site case study (article_id 'digital-cv'); site-specific questions must retrieve from the case study.",
+  "description": "Verifies RAG quality: retrieval, faithfulness, no hallucination. Three sources exist: llms.txt (article_id 'home'), the /building-this-site case study ('digital-cv') and the /career-ops-fork case study ('career-ops'); questions about either project must retrieve from its case study.",
   "tests": [
     {
       "id": "retrieval-pentest-detail",
@@ -191,6 +191,52 @@
             "secret",
             "separate",
             "two"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "retrieval-career-ops-sheets",
+      "description": "Sheets-sync design detail is grounded in the career-ops case study",
+      "input": "How did you make the Google Sheets sync safe for a sheet that already has formulas and dropdowns?",
+      "assertions": [
+        {
+          "type": "rag_used"
+        },
+        {
+          "type": "source_includes",
+          "value": "career-ops"
+        },
+        {
+          "type": "contains_any",
+          "values": [
+            "formula",
+            "hyperlink",
+            "dropdown",
+            "dry-run",
+            "dry run",
+            "backup"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "retrieval-career-ops-updater",
+      "description": "Updater rearchitecture is grounded in the career-ops case study",
+      "input": "How does your fork of career-ops pull upstream changes without losing your own edits?",
+      "assertions": [
+        {
+          "type": "rag_used"
+        },
+        {
+          "type": "source_includes",
+          "value": "career-ops"
+        },
+        {
+          "type": "contains_any",
+          "values": [
+            "merge",
+            "conflict"
           ]
         }
       ]
