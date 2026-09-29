@@ -237,7 +237,7 @@ export const ARTICLE_KEYWORDS = {
     'this site', 'this website', 'this chatbot', 'building this site', 'cv-chat-service',
     'two-service', 'two services', 'gemini live', 'voice mode', 'pgvector', 'langfuse',
     'llmops', '/ops', 'prompt injection', 'prompt-injection', 'eval suite', '56 eval',
-    '56-case', 'santifer', 'forked',
+    '56-case', 'santifer.io', 'forked portfolio', 'open-source portfolio',
   ],
 }
 
