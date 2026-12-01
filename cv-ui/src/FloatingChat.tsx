@@ -12,6 +12,7 @@ import {
   FileText,
   Mic,
   PhoneOff,
+  RotateCcw,
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -28,8 +29,10 @@ const CHAT_STRINGS = {
   subtitle: 'Ask me about my experience',
   greeting: "Hi! I'm **TJ**, the AI version of Taher. Ask me anything: experience, projects, what drives me.",
   placeholder: 'Type your question...',
-  error: 'Error sending. Please try again.',
-  offline: "Looks like you're offline. Check your connection and try again.",
+  error: "That message didn't go through.",
+  offline: "You're offline, so that message didn't go through. Reconnect and try again.",
+  retry: 'Try again',
+  emailInstead: 'Email Taher instead',
   contactCtaTitle: 'Want to talk directly?',
   email: 'taher2152@gmail.com',
   typingIndicator: 'Typing...',
@@ -64,6 +67,19 @@ interface Message {
   content: string;
   ragSources?: RagSource[];
   ragDegraded?: boolean;
+  /** Set on the assistant bubble that replaced a reply which never arrived. */
+  failed?: boolean;
+}
+
+/** History sent to the API: drops failed replies and the question each one belongs to, so a
+ *  retry (or the next question) never carries the error text or a duplicate question. */
+function historyForApi(list: Message[], greeting: string): Message[] {
+  return list.filter(
+    (m, i) =>
+      !m.failed &&
+      !(m.role === 'user' && list[i + 1]?.failed) &&
+      (m.role !== 'assistant' || m.content !== greeting),
+  );
 }
 
 const PromptIcon = ({ icon }: { icon: string }) => {
@@ -355,13 +371,13 @@ export default function FloatingChat() {
     }, 30);
   };
 
-  const sendMessage = async (messageText?: string) => {
+  const sendMessage = async (messageText?: string, baseHistory?: Message[]) => {
     const text = messageText || input.trim();
     if (!text || isLoading) return;
 
-    setInput('');
+    if (!baseHistory) setInput('');
     setShowPrompts(false);
-    setMessages((prev) => [...prev, { role: 'user', content: text }]);
+    setMessages((prev) => [...(baseHistory ?? prev), { role: 'user', content: text }]);
     setIsLoading(true);
 
     // Reset streaming state
@@ -392,9 +408,7 @@ export default function FloatingChat() {
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal,
         body: JSON.stringify({
-          messages: [...messages, { role: 'user', content: text }].filter(
-            (m) => m.role !== 'assistant' || m.content !== t.greeting,
-          ),
+          messages: historyForApi([...(baseHistory ?? messages), { role: 'user', content: text }], t.greeting),
           sessionId,
           currentPage: location.pathname,
         }),
@@ -496,7 +510,7 @@ export default function FloatingChat() {
           if (last?.role === 'assistant' && last.content === '') {
             return [
               ...prev.slice(0, -1),
-              { role: 'assistant', content: errorMsg },
+              { role: 'assistant', content: errorMsg, failed: true },
             ];
           }
           return prev;
@@ -520,10 +534,10 @@ export default function FloatingChat() {
         if (last?.role === 'assistant' && last.content === '') {
           return [
             ...prev.slice(0, -1),
-            { role: 'assistant', content: errorMsg },
+            { role: 'assistant', content: errorMsg, failed: true },
           ];
         }
-        return [...prev, { role: 'assistant', content: errorMsg }];
+        return [...prev, { role: 'assistant', content: errorMsg, failed: true }];
       });
     } finally {
       setIsLoading(false);
@@ -539,6 +553,14 @@ export default function FloatingChat() {
 
   const handlePromptClick = (query: string) => {
     sendMessage(query);
+  };
+
+  // Re-send the question whose reply failed, without the failed pair in the history.
+  const retryLast = () => {
+    const last = messages.length - 1;
+    const question = messages[last - 1];
+    if (!messages[last]?.failed || question?.role !== 'user') return;
+    sendMessage(question.content, messages.slice(0, last - 1));
   };
 
   if (immersive) return null;
@@ -824,6 +846,28 @@ export default function FloatingChat() {
                           message.content
                         )}
                       </div>
+                      {/* Failed reply: re-send the same question, or reach Taher directly */}
+                      {message.failed && (
+                        <div className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2 px-1 ${isMobile ? 'text-sm' : 'text-xs'}`}>
+                          {i === messages.length - 1 && !isLoading && (
+                            <button
+                              onClick={retryLast}
+                              className={`inline-flex items-center gap-1.5 rounded-full font-medium bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 hover:border-primary/40 active:bg-primary/30 transition-colors duration-200 ${
+                                isMobile ? 'px-4 py-2 min-h-[44px]' : 'px-3 py-1'
+                              }`}
+                            >
+                              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                              {t.retry}
+                            </button>
+                          )}
+                          <a
+                            href={`mailto:${t.email}`}
+                            className="text-muted-foreground underline underline-offset-2 hover:text-foreground transition-colors"
+                          >
+                            {t.emailInstead}
+                          </a>
+                        </div>
+                      )}
                       {/* RAG source badges — shown after streaming completes */}
                       {message.role === 'assistant' && message.ragSources && message.ragSources.length > 0 && !isLoading && !isStreaming && (
                         <div className="flex flex-wrap gap-1.5 mt-2 px-1">
