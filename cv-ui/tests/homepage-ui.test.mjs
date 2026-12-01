@@ -1,0 +1,141 @@
+// Homepage UI checks (docs/plans/UI-overhaul.md, step 1). Starts its own Vite dev server and drives
+// it with Playwright; the chat backend is mocked through route interception, so no API keys or
+// cv-chat-service are needed.  Run: npm run test:ui --workspace=cv-ui
+import { test, before, after } from 'node:test'
+import assert from 'node:assert/strict'
+import { fileURLToPath } from 'node:url'
+import { createServer } from 'vite'
+import { chromium } from 'playwright'
+
+const root = fileURLToPath(new URL('..', import.meta.url))
+const DESKTOP = { width: 1440, height: 900 }
+const PHONE = { width: 390, height: 844 }
+const LAUNCHER = 'button[aria-label^="Open chat"]'
+const PILL = '[aria-controls="home-toc-menu"]'
+
+let server, browser, BASE
+
+before(async () => {
+  server = await createServer({ root, logLevel: 'error', server: { port: 5299, strictPort: false } })
+  await server.listen()
+  BASE = server.resolvedUrls.local[0].replace(/\/$/, '')
+  browser = await chromium.launch()
+})
+
+after(async () => {
+  await browser?.close()
+  await server?.close()
+})
+
+async function open(path = '/', { viewport = DESKTOP, reducedMotion = 'no-preference' } = {}) {
+  const ctx = await browser.newContext({ viewport, colorScheme: 'dark', reducedMotion })
+  const page = await ctx.newPage()
+  await page.goto(BASE + path)
+  await page.waitForLoadState('networkidle')
+  return { ctx, page }
+}
+
+const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+
+for (const [name, viewport] of [['desktop', DESKTOP], ['phone', PHONE]]) {
+  test(`section pill (${name}): clear of the chat launcher, keyboard-operable, tracks the section`, async () => {
+    const { ctx, page } = await open('/', { viewport })
+    try {
+      await page.evaluate(() => document.getElementById('projects').scrollIntoView())
+      const pill = page.locator(PILL)
+      await pill.waitFor()
+      const box = await pill.boundingBox()
+      for (const other of [LAUNCHER, 'button[aria-label="Toggle theme"]']) {
+        assert.ok(!overlaps(box, await page.locator(other).boundingBox()), `pill overlaps ${other}`)
+      }
+      const onTop = await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('[aria-controls="home-toc-menu"]'),
+        [box.x + box.width / 2, box.y + box.height / 2])
+      assert.ok(onTop, 'something covers the pill')
+
+      await pill.click()
+      assert.equal(await pill.getAttribute('aria-expanded'), 'true')
+      assert.ok(await page.evaluate(() => !!document.activeElement?.closest('#home-toc-menu')), 'focus not moved into the menu')
+      await page.keyboard.press('Escape')
+      await page.locator('#home-toc-menu').waitFor({ state: 'detached' })
+      assert.ok(await page.evaluate(() => document.activeElement?.getAttribute('aria-controls') === 'home-toc-menu'), 'focus not returned to the pill')
+
+      await pill.click()
+      await page.locator('#home-toc-menu button', { hasText: 'Skills' }).click()
+      await page.waitForFunction(() => /Skills/.test(document.querySelector('[aria-controls="home-toc-menu"]')?.textContent ?? ''))
+    } finally { await ctx.close() }
+  })
+}
+
+for (const path of ['/', '/building-this-site']) {
+  test(`skip link on ${path} is the first tab stop and skips the theme toggle`, async () => {
+    const { ctx, page } = await open(path)
+    try {
+      await page.keyboard.press('Tab')
+      assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Skip to content')
+      await page.keyboard.press('Enter')
+      await page.keyboard.press('Tab')
+      assert.notEqual(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Toggle theme')
+    } finally { await ctx.close() }
+  })
+}
+
+test('print hides the floating chrome and the hero canvas', async () => {
+  const { ctx, page } = await open('/')
+  try {
+    await page.emulateMedia({ media: 'print' })
+    const visible = await page.evaluate(() =>
+      ['button[aria-label="Toggle theme"]', 'button[aria-label^="Open chat"]', 'header canvas', 'a[href="#main-content"]']
+        .filter((sel) => { const el = document.querySelector(sel); return el && el.getBoundingClientRect().width > 0 }))
+    assert.deepEqual(visible, [])
+  } finally { await ctx.close() }
+})
+
+test('reduced motion: content is never hidden, the pulse ring is gone, the hero canvas stays idle', async () => {
+  const { ctx, page } = await open('/', { reducedMotion: 'reduce' })
+  try {
+    await page.waitForTimeout(1200)
+    const hidden = await page.evaluate(() => [...document.querySelectorAll('section h2, footer h2')].filter((h) => {
+      for (let n = h; n; n = n.parentElement) if (getComputedStyle(n).opacity === '0') return true
+      return false
+    }).length)
+    assert.equal(hidden, 0, 'a section heading is at opacity 0')
+    assert.equal(await page.locator(`${LAUNCHER} div.border-primary`).count(), 0, 'pulse ring rendered')
+    const painted = await page.evaluate(() => {
+      const c = document.querySelector('header canvas')
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data
+      for (let i = 3; i < d.length; i += 4) if (d[i]) return true
+      return false
+    })
+    assert.equal(painted, false, 'hero canvas animated')
+  } finally { await ctx.close() }
+})
+
+test('a failed chat message offers retry and email; retry re-sends with clean history', async () => {
+  const { ctx, page } = await open('/')
+  try {
+    let fail = true
+    const bodies = []
+    await page.route('**/api/chat', (route) => {
+      bodies.push(JSON.parse(route.request().postData() ?? '{}'))
+      return fail
+        ? route.fulfill({ status: 500, body: 'boom' })
+        : route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: 'data: {"text":"Here is the answer."}\n\ndata: [DONE]\n\n' })
+    })
+    await page.locator(LAUNCHER).click()
+    await page.locator('input[aria-label="Type your question..."]').fill('What does Taher do?')
+    await page.keyboard.press('Enter')
+
+    const retry = page.getByRole('button', { name: 'Try again' })
+    await retry.waitFor()
+    assert.ok(await page.locator('[role="dialog"] a', { hasText: 'Email Taher instead' }).isVisible())
+
+    fail = false
+    await retry.click()
+    await page.locator('[role="dialog"]', { hasText: 'Here is the answer.' }).waitFor()
+    assert.equal(await page.locator('[role="dialog"] .justify-end').count(), 1, 'question duplicated in the thread')
+    const sent = bodies.at(-1).messages
+    assert.equal(sent.filter((m) => m.role === 'user').length, 1, 'question duplicated in the API history')
+    assert.ok(!sent.some((m) => /didn.t go through/.test(m.content)), 'error text sent to the API')
+    assert.equal(await retry.count(), 0, 'retry still shown after success')
+  } finally { await ctx.close() }
+})

@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "test:ui": "node --test tests/*.test.mjs",
     "preview": "vite preview",
     "validate-llms-txt": "npx tsx --tsconfig tsconfig.app.json scripts/validate-llms-txt.ts",
     "validate-articles": "npx tsx --tsconfig tsconfig.app.json scripts/validate-articles.ts",
