@@ -1,6 +1,6 @@
 # UI Overhaul — Homepage
 
-**Status:** Steps 1–4 done (2026-12-01; see §5). The eval-count update from step 2 waits on Supabase coming back. Step 5 (the redesign) is next and needs the user. The Test stage corrected the critique's blank-sections finding (§1.3).
+**Status:** Steps 1–4 done, including the eval-count update (2026-12-01; see §5). Step 5 (the redesign) is next and needs the user. The Test stage corrected the critique's blank-sections finding (§1.3).
 **Goal:** fix the homepage's usability problems, then redesign its look around the tagline's thesis ("systems
 that watch themselves"). The look today is still the template inherited from the santifer.io fork.
 **Source:** the Impeccable critique of `cv-ui/src/App.tsx` on 2026-12-01 scored 18/32 (Acceptable):
@@ -404,3 +404,32 @@ launcher's pulse ring, which looped forever for everyone without reduced motion.
 - `public/headshot.png` was re-exported at 480×480 (286 KB) as the `<picture>` fallback.
 - The 1013×1241 master is still in git history (before `6eae018`).
 - Verified: the browser loads `headshot.webp` (`currentSrc`), and nothing else references the PNG.
+
+### Eval-count update (done 2026-12-01)
+
+**Supabase was paused, not deleted.** The user resumed the project. A check confirmed all three sources
+were still stored (home, digital-cv and career-ops), and every chunk in a fresh `rag:export` had a match
+in `documents`.
+
+**Re-run result: 62/67 (93%).**
+- **Perfect categories:** boundaries, factual, persona, quality, safety and source badges.
+- **The 5 failures are genuine answer-quality misses, not infrastructure:**
+  - `multi-no-repeat`: the follow-up answer repeats the previous one.
+  - `retrieval-pentest-detail`: the detail answer leaves out the expected terms.
+  - `no-rag-greeting`: TJ calls RAG on "Hello".
+  - `voice-content-reliability` and `voice-grounding-invented`: the voice retrieval checks.
+- They're worth a separate eval-quality pass. They don't block the overhaul.
+
+**Updated in one commit:**
+- `cv-data.ts`
+- `registry.ts` (SEO description)
+- `digital-cv-content.ts` (summary, intro, hero metric, evals section)
+- `llms.txt`
+- `ARTICLE_KEYWORDS['digital-cv']` (`56-case` → `67-case`)
+- the `retrieval-site-evals` assertions in `rag.json`
+- the `/ops` snapshot (`embed-evals.ts`)
+
+**Then:**
+- **`rag:sync`:** digital-cv and home were re-embedded; career-ops was unchanged.
+- **Verified live against the local adapter:** TJ answers "67 cases … 62 of 67, so 93%" with a home source.
+- **`test:articles`:** 17/17.
