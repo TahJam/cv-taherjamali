@@ -1,6 +1,6 @@
 # UI Overhaul — Homepage
 
-**Status:** Plan written (2026-12-01). Step 1 is next.
+**Status:** Step 1 done (2026-12-01; see §5). Step 2 is next. The Test stage corrected the critique's blank-sections finding (§1.3).
 **Goal:** fix the homepage's usability problems, then redesign its look around the tagline's thesis ("systems
 that watch themselves"). The look today is still the template inherited from the santifer.io fork.
 **Source:** the Impeccable critique of `cv-ui/src/App.tsx` on 2026-12-01 scored 18/32 (Acceptable):
@@ -51,13 +51,24 @@ Steps 1–4 fix structure and behaviour, so their results carry over into the re
 - The blinking caret (`App.tsx:450`) uses the `blink` animation with no reduced-motion override.
 - `PROFILE.title` already exists and `useHomeSeo` uses it for the page title.
 
-### 1.3 Scroll reveal can leave content invisible (critique P2)
-- `AnimatedSection` (`App.tsx:318-361`) animates any section to `opacity: 0, y: 40` once the
-  IntersectionObserver reports it out of view. It stays that way until it scrolls in.
-- **Effects:**
-  - Full-page captures show Education and Skills blank.
-  - Print and "Save as PDF" have the same problem: there is no `@media print` anywhere in `index.css`.
-  - Reduced-motion users still get the 40px slide.
+### 1.3 "Blank sections": the critique's diagnosis was wrong (corrected in the Test stage)
+- **What the critique said:** `AnimatedSection` (`App.tsx:318-361`) leaves sections at `opacity: 0` until
+  they scroll in, so full-page captures and print lose Education and Skills.
+- **What the Test stage measured (2026-12-01):** every section heading has computed `opacity: 1` on load and
+  after a partial scroll. The reveal never hides anything.
+- **The real cause of the blank capture** is `content-visibility: auto` on `#experience`, `#projects`,
+  `#education` and `#tech` (`App.tsx:496/530/564/580`). Chrome skips rendering sections far from the
+  viewport, and a Playwright/`impeccable shot` full-page screenshot doesn't make them render.
+  `#contact` has no `content-visibility` and always renders.
+- **Real print is fine.** `page.pdf()` → `pdftotext` contains "Education", "Skills & Stack" and
+  "Let's talk".
+- **What print actually gets wrong:** the fixed chrome prints too. The theme toggle sits top-right and the
+  "TJ" launcher sits mid-page in the PDF, and there are no print styles at all.
+- **Decision:**
+  - Keep `content-visibility` (it's a real rendering win on a long page). Full-page screenshot tools are
+    the only casualty, and they aren't users.
+  - Add a small print stylesheet instead.
+  - The reveal itself needs nothing beyond the `MotionConfig` in 1d.
 
 ### 1.4 Skip link (critique persona: Sam)
 - The skip link (`App.tsx:388-393`) targets `#main-content`, which is the hero `<header>` (`App.tsx:398`),
@@ -132,12 +143,11 @@ Steps 1–4 fix structure and behaviour, so their results carry over into the re
   theme toggle and works on every route.
 - Remove `id="main-content"` from the hero `<header>`.
 
-**1c. Scroll reveal never hides content when it shouldn't.**
-- `AnimatedSection` uses motion's `useReducedMotion()`. With reduced-motion on, it never animates to
-  `opacity: 0`.
-- Add a `data-reveal` attribute.
-- Add `@media print { [data-reveal] { opacity: 1 !important; transform: none !important } }` to
-  `index.css`. A stylesheet `!important` beats motion's non-important inline styles.
+**1c. Print stylesheet** (replaces the original "reveal hides content" fix; see §1.3).
+- `@media print` hides the fixed chrome: the theme toggle, the chat launcher and panel, the section pill and
+  sidebar, and the skip link. Mark each with a `data-print-hide` attribute.
+- Force `content-visibility: visible` as a belt-and-braces measure.
+- Drop the decorative hero layers (canvas, orbs).
 
 **1d. Reduced-motion across the homepage.**
 - Wrap the app in `<MotionConfig reducedMotion="user">` in `main.tsx`. That covers every motion transform,
@@ -235,7 +245,7 @@ A scratch Playwright harness in `process/scratch/ui-overhaul/`, run against the 
 | T1 | The new section pill collides with something at the top-left on the homepage (theme toggle, hero) | Its bounding box doesn't intersect the theme toggle or the chat launcher; `elementFromPoint` at its centre is the pill itself |
 | T2 | Escape and focus handling | Open → Escape → closed and `document.activeElement` is the pill; Tab while open stays in the list |
 | T3 | Skip link | The first Tab focuses "Skip to content"; Enter + Tab lands on the first hero link, not the theme toggle; same on `/building-this-site` |
-| T4 | Reveal under reduced-motion and print | `reducedMotion: 'reduce'`: every `[data-reveal]` has opacity 1 without scrolling. `emulateMedia({ media: 'print' })`: same |
+| T4 | Content under reduced-motion and print | `reducedMotion: 'reduce'`: no below-fold heading at opacity 0 (passed at baseline, kept as a regression guard). `emulateMedia({ media: 'print' })`: theme toggle and chat launcher not visible |
 | T5 | `MotionConfig reducedMotion="user"` actually stops the pulse ring and keeps the hero entrance from moving | Sample transforms on the launcher ring over 3s under reduced-motion |
 | T6 | Chat retry | Route `/api/chat` to a 500, then send → error bubble with "Try again" and an email link → route to a fake SSE success → click retry → one user message, one assistant answer, no duplicates |
 | T7 (step 2) | Static h1 | h1 text identical across 6s of samples |
@@ -255,11 +265,61 @@ Every commit leaves the site runnable.
 1. `docs(plans): add UI overhaul plan from the homepage critique`
 2. `fix(home): move the section menu to a top-left current-section pill that never sits under the chat button`
 3. `fix(a11y): make the skip link global and first in tab order`
-4. `fix(home): keep scroll-reveal content visible under reduced motion and in print`
+4. `fix(print): hide floating chrome and decorative hero layers when printing`
 5. `fix(motion): honor reduced motion across the app via MotionConfig and the hero canvas`
 6. `feat(chat): offer retry and an email fallback when a message fails`
-7. `test(ui): add homepage UI checks (section pill, skip link, reveal, chat retry)`
+7. `test(ui): add homepage UI checks (section pill, skip link, print, motion, chat retry)`
 8. Step 2 commits (static h1; hero CTA restructure + open-chat event; launcher label; data fixes; résumé
    link once the PDF exists)
 9. `perf(home): serve a 480px WebP headshot`
 10. Step 5 gets its own plan and commit order.
+
+---
+
+## 5. Implementation notes
+
+### Step 1 (done 2026-12-01)
+
+**Commits:** `f7eb585` (section pill), `121ea92` (skip link), `3d8252c` (print), `aafd0be` (motion),
+`5ef1d07` (chat retry), plus the `test(ui)` commit. Each commit was typechecked on its own staged snapshot.
+
+**What landed vs the plan:**
+- **1a.** As planned. The pill's accessible name is "Section: <label>", using an sr-only prefix, and the
+  active item in the list carries `aria-current="location"`. The backdrop lost its `backdrop-blur`, which
+  was decoration.
+- **1b.** As planned. The skip link is handled in JS (`preventDefault`, then focus and scroll) so it never
+  becomes a router hash change. `PageTransition`'s hash handler would otherwise run on the page wrapper.
+- **1c.** Replaced by a print stylesheet after the Test stage (§1.3). The `[data-print-hide]` attribute is
+  on:
+  - the skip link
+  - the `GlobalNav` breadcrumb and theme toggle
+  - the section pill, menu and sidebar
+  - the chat launcher and panel
+  - the hero canvas and orbs
+
+  `section[id]` gets `content-visibility: visible` in print.
+- **1d.**
+  - Added `MotionConfig reducedMotion="user"` in `main.tsx`.
+  - GridSnakes never starts its interval under reduced motion.
+  - The orbs and the caret get `motion-reduce:animate-none`.
+  - **One thing the plan missed:** `MotionConfig` only disables *transform* animations, so the launcher's
+    pulse ring would still loop its opacity. It isn't rendered at all under reduced motion
+    (`useReducedMotion()`).
+- **1e.**
+  - `Message.failed` marks the bubble.
+  - `historyForApi()` drops each failed reply and its question from what's sent. The old code sent the
+    error string as an assistant turn.
+  - `sendMessage(text, baseHistory)` drives the retry.
+  - New copy: "That message didn't go through." with "Try again" and "Email Taher instead".
+
+**Lint:** `main.tsx` gains one more `react-refresh/only-export-components` error (`SkipLink`), the same
+error the file's existing local components (`ConditionalNav`, `ConditionalChat`, `NotFound`) already raise.
+No other new lint findings.
+
+**Tests:** `cv-ui/tests/homepage-ui.test.mjs`, run with `npm run test:ui --workspace=cv-ui`. It uses
+`node:test` and Playwright and starts its own Vite server on a free port, with the chat mocked. 7 tests,
+all passing. They were adapted from `process/scratch/ui-overhaul/check.mjs`, which failed 8 of 10 checks
+against the pre-step-1 code.
+
+**Not addressed in step 1:** the chat launcher still covers the LinkedIn pill on a phone's first viewport.
+That's left for step 2's hero restructure (§1.6), as planned.
