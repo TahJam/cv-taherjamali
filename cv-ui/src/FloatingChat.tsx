@@ -26,6 +26,7 @@ import VoiceOrb from './VoiceOrb';
 // single-language site, not worth a translation layer.
 const CHAT_STRINGS = {
   title: 'TJ',
+  launcherLabel: "Ask TJ, Taher's AI, about his work",
   subtitle: 'Ask me about my experience',
   greeting: "Hi! I'm **TJ**, the AI version of Taher. Ask me anything: experience, projects, what drives me.",
   placeholder: 'Type your question...',
@@ -95,7 +96,8 @@ const PromptIcon = ({ icon }: { icon: string }) => {
 
 // Hook para detectar móvil
 function useIsMobile() {
-  const [isMobile, setIsMobile] = useState(false);
+  // Read the width up front (this widget is client-only) so the first paint is already right.
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 640);
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 640);
@@ -169,11 +171,16 @@ export default function FloatingChat() {
   const t = CHAT_STRINGS;
   const [isOpen, setIsOpen] = useState(() => window.location.hash === '#chat');
 
-  // Open chat when navigating to #chat
+  // Open chat when navigating to #chat, or when a page CTA asks (App's "Ask my AI" button)
   useEffect(() => {
     const onHash = () => { if (window.location.hash === '#chat') setIsOpen(true) }
+    const onOpen = () => setIsOpen(true)
     window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    window.addEventListener('tj:open-chat', onOpen)
+    return () => {
+      window.removeEventListener('hashchange', onHash)
+      window.removeEventListener('tj:open-chat', onOpen)
+    }
   }, [])
 
   const [immersive, setImmersive] = useState(false);
@@ -211,6 +218,7 @@ export default function FloatingChat() {
 
   const isMobile = useIsMobile();
   const reduceMotion = useReducedMotion();
+
 
   // --- Voice mode (Phase 5b) ---
   const voice = useVoiceMode();
@@ -335,6 +343,19 @@ export default function FloatingChat() {
 
   const navigate = useNavigate();
   const location = useLocation();
+
+  // On phones, a page's own "ask the AI" CTA ([data-chat-cta]) stands in for the launcher while it's
+  // on screen, so the fixed circle doesn't sit on top of the hero's links. Pages without one keep it.
+  // null = not measured yet: keep the launcher hidden on phones until we know, so it never flashes in.
+  const [ctaInView, setCtaInView] = useState<boolean | null>(null);
+  useEffect(() => {
+    const cta = document.querySelector('[data-chat-cta]');
+    if (!cta) { setCtaInView(false); return; }
+    const io = new IntersectionObserver(([entry]) => setCtaInView(entry.isIntersecting));
+    io.observe(cta);
+    return () => io.disconnect();
+  }, [location.pathname]);
+  const hideLauncher = isMobile && ctaInView !== false && !isOpen;
 
   /** Drain fullTextRef character-by-character for smooth typing effect */
   const startDrain = () => {
@@ -567,73 +588,85 @@ export default function FloatingChat() {
 
   return (
     <>
-      {/* Chat Button - avatar con animación sutil */}
-      <motion.button
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-        onClick={() => {
-          if (isOpen) abortRef.current?.abort();
-          setIsOpen(!isOpen);
-        }}
-        data-print-hide
-        className="fixed z-50 w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow"
-        style={{
-          bottom: 'max(1.5rem, env(safe-area-inset-bottom, 0px) + 0.5rem)',
-          right: 'max(1.5rem, env(safe-area-inset-right, 0px) + 0.5rem)',
-        }}
-        aria-label={isOpen ? 'Close chat with TJ' : 'Open chat with TJ'}
-      >
-        <AnimatePresence mode="wait">
-          {isOpen ? (
-            <motion.div
-              key="close"
-              initial={{ rotate: -90, opacity: 0 }}
-              animate={{ rotate: 0, opacity: 1 }}
-              exit={{ rotate: 90, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="w-full h-full rounded-full bg-gradient-theme flex items-center justify-center"
+      {/* Chat Button — hidden on phones while the page's own chat CTA is on screen */}
+      <AnimatePresence>
+      {!hideLauncher && (
+        <motion.button
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.8 }}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+          onClick={() => {
+            if (isOpen) abortRef.current?.abort();
+            setIsOpen(!isOpen);
+          }}
+          data-print-hide
+          className="group/launcher fixed z-50 w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow"
+          style={{
+            bottom: 'max(1.5rem, env(safe-area-inset-bottom, 0px) + 0.5rem)',
+            right: 'max(1.5rem, env(safe-area-inset-right, 0px) + 0.5rem)',
+          }}
+          aria-label={isOpen ? 'Close chat with TJ' : t.launcherLabel}
+        >
+          {/* Says what the circle is: an AI that answers questions about Taher, not a live human chat */}
+          {!isOpen && (
+            <span
+              aria-hidden="true"
+              className="hidden sm:block pointer-events-none absolute right-full mr-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-lg bg-card border border-border px-3 py-1.5 text-sm font-medium text-foreground shadow-lg opacity-0 translate-x-1 transition-all duration-200 group-hover/launcher:opacity-100 group-hover/launcher:translate-x-0 group-focus-visible/launcher:opacity-100 group-focus-visible/launcher:translate-x-0"
             >
-              <X className="w-6 h-6 text-white" aria-hidden="true" />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="open"
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.8, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="relative w-full h-full"
-            >
-              {/* Avatar — monogram placeholder until a real headshot is wired in (same as hero) */}
-              <div
-                className="w-full h-full rounded-full bg-gradient-theme flex items-center justify-center text-white font-display font-bold text-lg"
-                aria-hidden="true"
-              >
-                TJ
-              </div>
-              {/* Pulse ring animation — opacity would still loop under MotionConfig's reduced
-                  motion, so the ring isn't rendered at all then */}
-              {!reduceMotion && <motion.div
-                className="absolute inset-0 rounded-full border-2 border-primary"
-                animate={{
-                  scale: [1, 1.15, 1],
-                  opacity: [0.7, 0, 0.7],
-                }}
-                transition={{
-                  duration: 2.5,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                }}
-              />}
-              {/* Online indicator */}
-              <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 border-2 border-background rounded-full" />
-            </motion.div>
+              {t.launcherLabel}
+            </span>
           )}
-        </AnimatePresence>
-      </motion.button>
+          <AnimatePresence mode="wait">
+            {isOpen ? (
+              <motion.div
+                key="close"
+                initial={{ rotate: -90, opacity: 0 }}
+                animate={{ rotate: 0, opacity: 1 }}
+                exit={{ rotate: 90, opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="w-full h-full rounded-full bg-gradient-theme flex items-center justify-center"
+              >
+                <X className="w-6 h-6 text-white" aria-hidden="true" />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="open"
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.8, opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="relative w-full h-full"
+              >
+                {/* Avatar — monogram placeholder until a real headshot is wired in (same as hero) */}
+                <div
+                  className="w-full h-full rounded-full bg-gradient-theme flex items-center justify-center text-white font-display font-bold text-lg"
+                  aria-hidden="true"
+                >
+                  TJ
+                </div>
+                {/* Pulse ring animation — opacity would still loop under MotionConfig's reduced
+                    motion, so the ring isn't rendered at all then */}
+                {!reduceMotion && <motion.div
+                  className="absolute inset-0 rounded-full border-2 border-primary"
+                  animate={{
+                    scale: [1, 1.15, 1],
+                    opacity: [0.7, 0, 0.7],
+                  }}
+                  transition={{
+                    duration: 2.5,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                  }}
+                />}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.button>
+      )}
+      </AnimatePresence>
 
       {/* Chat Panel - Fullscreen en móvil, flotante en desktop */}
       <AnimatePresence>

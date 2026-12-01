@@ -10,7 +10,7 @@ import { chromium } from 'playwright'
 const root = fileURLToPath(new URL('..', import.meta.url))
 const DESKTOP = { width: 1440, height: 900 }
 const PHONE = { width: 390, height: 844 }
-const LAUNCHER = 'button[aria-label^="Open chat"]'
+const LAUNCHER = 'button[aria-label^="Ask TJ"]'
 const PILL = '[aria-controls="home-toc-menu"]'
 
 let server, browser, BASE
@@ -84,7 +84,7 @@ test('print hides the floating chrome and the hero canvas', async () => {
   try {
     await page.emulateMedia({ media: 'print' })
     const visible = await page.evaluate(() =>
-      ['button[aria-label="Toggle theme"]', 'button[aria-label^="Open chat"]', 'header canvas', 'a[href="#main-content"]']
+      ['button[aria-label="Toggle theme"]', 'button[aria-label^="Ask TJ"]', 'header canvas', 'a[href="#main-content"]']
         .filter((sel) => { const el = document.querySelector(sel); return el && el.getBoundingClientRect().width > 0 }))
     assert.deepEqual(visible, [])
   } finally { await ctx.close() }
@@ -137,5 +137,29 @@ test('a failed chat message offers retry and email; retry re-sends with clean hi
     assert.equal(sent.filter((m) => m.role === 'user').length, 1, 'question duplicated in the API history')
     assert.ok(!sent.some((m) => /didn.t go through/.test(m.content)), 'error text sent to the API')
     assert.equal(await retry.count(), 0, 'retry still shown after success')
+  } finally { await ctx.close() }
+})
+
+test('the hero headline is static text', async () => {
+  const { ctx, page } = await open('/')
+  try {
+    const samples = new Set()
+    for (let i = 0; i < 5; i++) {
+      samples.add(await page.locator('h1').textContent())
+      await page.waitForTimeout(800)
+    }
+    assert.equal(samples.size, 1, `h1 changed: ${[...samples].join(' | ')}`)
+  } finally { await ctx.close() }
+})
+
+test('phone first viewport: nothing fixed covers the hero links, and the hero CTA opens the chat', async () => {
+  const { ctx, page } = await open('/', { viewport: PHONE })
+  try {
+    assert.equal(await page.locator(LAUNCHER).count(), 0, 'launcher shown while the hero CTA is on screen')
+    await page.locator('[data-chat-cta]').click()
+    await page.locator('[role="dialog"]').waitFor()
+    await page.getByRole('button', { name: 'Close chat', exact: true }).click()
+    await page.evaluate(() => document.getElementById('experience').scrollIntoView())
+    await page.locator(LAUNCHER).waitFor()
   } finally { await ctx.close() }
 })
