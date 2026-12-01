@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import {
   X,
   Send,
@@ -194,6 +194,7 @@ export default function FloatingChat() {
   const isAtBottomRef = useRef(true);
 
   const isMobile = useIsMobile();
+  const reduceMotion = useReducedMotion();
 
   // --- Voice mode (Phase 5b) ---
   const voice = useVoiceMode();
@@ -591,8 +592,9 @@ export default function FloatingChat() {
               >
                 TJ
               </div>
-              {/* Pulse ring animation */}
-              <motion.div
+              {/* Pulse ring animation — opacity would still loop under MotionConfig's reduced
+                  motion, so the ring isn't rendered at all then */}
+              {!reduceMotion && <motion.div
                 className="absolute inset-0 rounded-full border-2 border-primary"
                 animate={{
                   scale: [1, 1.15, 1],
@@ -603,7 +605,7 @@ export default function FloatingChat() {
                   repeat: Infinity,
                   ease: 'easeInOut',
                 }}
-              />
+              />}
               {/* Online indicator */}
               <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 border-2 border-background rounded-full" />
             </motion.div>

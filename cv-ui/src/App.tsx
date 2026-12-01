@@ -98,7 +98,8 @@ function GridSnakes() {
     }
 
     let interval: ReturnType<typeof setInterval> | null = null
-    const start = () => { if (!interval) interval = setInterval(tick, TICK_MS) }
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const start = () => { if (!interval && !reduceMotion) interval = setInterval(tick, TICK_MS) }
     const stop = () => { if (interval) { clearInterval(interval); interval = null } }
 
     const io = new IntersectionObserver(
@@ -482,7 +483,7 @@ export default function App() {
               <p className="text-lg text-muted-foreground mb-2">Hi, I'm {PROFILE.name}</p>
               <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-4 leading-tight">
                 <span className="text-gradient-theme">{hydrated ? roleText : HERO_ROLES[0]}</span>
-                {hydrated && <span className="inline-block w-[3px] h-[0.85em] bg-primary ml-1 rounded-sm translate-y-[2px]" style={{ animation: 'blink 1s step-end infinite' }} />}
+                {hydrated && <span aria-hidden="true" className="inline-block w-[3px] h-[0.85em] bg-primary ml-1 rounded-sm translate-y-[2px] animate-[blink_1s_step-end_infinite] motion-reduce:animate-none" />}
                 <br />
                 {PROFILE.tagline}
               </h1>

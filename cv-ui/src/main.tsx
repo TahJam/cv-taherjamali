@@ -2,6 +2,7 @@ import { StrictMode, lazy, Suspense, useState, useEffect, useRef, type ReactNode
 import { hydrateRoot, createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route, useLocation, Link } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
+import { MotionConfig } from 'motion/react'
 import './index.css'
 import App from './App.tsx'
 import GlobalNav from './GlobalNav.tsx'
@@ -123,26 +124,28 @@ function NotFound() {
 const root = document.getElementById('root')!
 const app = (
   <StrictMode>
-    <BrowserRouter>
-      <SkipLink />
-      <ConditionalNav />
-      <div id="main-content" tabIndex={-1} className="outline-none">
-        <PageTransition>
-          <Suspense fallback={null}>
-            <Routes>
-              <Route path="/" element={<App />} />
-              <Route path="/ops" element={<OpsDashboard />} />
-              {articleRoutes.map(({ slug, Page }) => (
-                <Route key={slug} path={`/${slug}`} element={<Page />} />
-              ))}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
-        </PageTransition>
-      </div>
-      <ConditionalChat />
-      <Analytics />
-    </BrowserRouter>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <SkipLink />
+        <ConditionalNav />
+        <div id="main-content" tabIndex={-1} className="outline-none">
+          <PageTransition>
+            <Suspense fallback={null}>
+              <Routes>
+                <Route path="/" element={<App />} />
+                <Route path="/ops" element={<OpsDashboard />} />
+                {articleRoutes.map(({ slug, Page }) => (
+                  <Route key={slug} path={`/${slug}`} element={<Page />} />
+                ))}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </PageTransition>
+        </div>
+        <ConditionalChat />
+        <Analytics />
+      </BrowserRouter>
+    </MotionConfig>
   </StrictMode>
 )
 
