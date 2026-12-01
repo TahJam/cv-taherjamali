@@ -20,7 +20,10 @@ export const PROFILE = {
   linkedin: 'https://linkedin.com/in/taher-jamali',
   linkedinHandle: 'linkedin.com/in/taher-jamali',
   summary:
-    "I build AI agents and security automation that hold up in production, not just in demos. My flagship project is an autonomous multi-agent system that pentests cloud applications end-to-end — but the thread through most of my work is the same: find the manual, error-prone process and replace it with a system that runs itself, catches its own failures loudly, and scales past the point a human could keep up.",
+    'I build AI agents and security automation that hold up in production, not just in demos. My flagship is an autonomous multi-agent system that pentests cloud applications end-to-end. The pattern behind most of my work: replace the manual process with one that runs itself.',
+  availability: 'Open to senior software engineering, ML, and AI/agent-focused roles.',
+  /** Set to '/resume.pdf' once the file is in public/; the hero and footer links render only when set. */
+  resumeUrl: null as string | null,
 } as const
 
 export interface SkillGroup {

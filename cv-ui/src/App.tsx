@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react'
 import { Link } from 'react-router-dom'
 import {
   Mail, MapPin, Github, GraduationCap, Briefcase, FolderGit2, Code, List, BadgeCheck, ArrowRight, ChevronDown,
+  Copy, Check, FileDown,
 } from 'lucide-react'
 import { useHomeSeo } from './articles/use-article-seo'
 import { PROFILE, SKILLS, EXPERIENCE, PROJECTS, EDUCATION } from './cv-data'
@@ -120,50 +121,6 @@ function GridSnakes() {
   }, [])
 
   return <canvas ref={canvasRef} data-print-hide className="absolute inset-0 pointer-events-none z-[1]" />
-}
-
-// ---------------------------------------------------------------------------
-// Rotating-role typewriter
-// ---------------------------------------------------------------------------
-const HERO_ROLES = [
-  'Software Engineer',
-  'AI Agent Builder',
-  'Security Engineer',
-  'ML Engineer',
-] as const
-
-function useTypewriterRotation(roles: readonly string[], { typeSpeed = 80, deleteSpeed = 60, pauseAfterType = 2000, pauseAfterDelete = 300 } = {}) {
-  const [roleIndex, setRoleIndex] = useState(0)
-  const [displayText, setDisplayText] = useState(roles[0])
-  const [isDeleting, setIsDeleting] = useState(false)
-  const currentRole = roles[roleIndex]
-
-  useEffect(() => {
-    let timeout: ReturnType<typeof setTimeout>
-
-    if (!isDeleting && displayText === currentRole) {
-      timeout = setTimeout(() => setIsDeleting(true), pauseAfterType)
-    } else if (isDeleting && displayText === '') {
-      timeout = setTimeout(() => {
-        setRoleIndex(i => (i + 1) % roles.length)
-        setIsDeleting(false)
-      }, pauseAfterDelete)
-    } else if (isDeleting) {
-      timeout = setTimeout(() => {
-        const words = displayText.trimEnd().split(' ')
-        words.pop()
-        setDisplayText(words.length > 0 ? words.join(' ') + ' ' : '')
-      }, deleteSpeed)
-    } else {
-      timeout = setTimeout(() => {
-        setDisplayText(currentRole.slice(0, displayText.length + 1))
-      }, typeSpeed)
-    }
-
-    return () => clearTimeout(timeout)
-  }, [displayText, isDeleting, currentRole, roles, typeSpeed, deleteSpeed, pauseAfterType, pauseAfterDelete])
-
-  return { displayText, roleIndex }
 }
 
 // ---------------------------------------------------------------------------
@@ -403,6 +360,50 @@ function AnimatedSection({ children, className = '', delay = 0 }: { children: Re
   )
 }
 
+/** Meta description: as many whole sentences of the summary as fit in ~160 characters. */
+function seoDescription(text: string, max = 160) {
+  let out = ''
+  for (const sentence of text.match(/[^.!?]+[.!?]+/g) ?? [text]) {
+    if ((out + sentence).trim().length > max) break
+    out += sentence
+  }
+  return (out || text.slice(0, max)).trim()
+}
+
+// ---------------------------------------------------------------------------
+// Hero contact row
+// ---------------------------------------------------------------------------
+function CopyEmailButton() {
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!copied) return
+    const t = setTimeout(() => setCopied(false), 2000)
+    return () => clearTimeout(t)
+  }, [copied])
+
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(PROFILE.email)
+          setCopied(true)
+        } catch { /* clipboard blocked: the mailto link beside it still works */ }
+      }}
+      className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-border bg-background/80 text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors"
+      aria-label={copied ? 'Email address copied' : 'Copy email address'}
+    >
+      {copied ? <Check className="w-4 h-4 text-primary" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+      <span className="sr-only" aria-live="polite">{copied ? 'Copied' : ''}</span>
+    </button>
+  )
+}
+
+/** Opens the chat widget without importing it: FloatingChat listens for this event. */
+function openChat() {
+  window.dispatchEvent(new CustomEvent('tj:open-chat'))
+}
+
 function SectionHeading({ icon: Icon, children }: { icon: typeof Briefcase; children: React.ReactNode }) {
   return (
     <h2 className="font-display text-2xl font-semibold mb-8 flex items-center gap-3">
@@ -419,11 +420,10 @@ function SectionHeading({ icon: Icon, children }: { icon: typeof Briefcase; chil
 // ---------------------------------------------------------------------------
 export default function App() {
   const hydrated = useHydrated()
-  const { displayText: roleText } = useTypewriterRotation(HERO_ROLES)
 
   useHomeSeo({
     title: `${PROFILE.name} — ${PROFILE.title}`,
-    description: PROFILE.summary.slice(0, 155),
+    description: seoDescription(PROFILE.summary),
   })
 
   return (
@@ -437,8 +437,8 @@ export default function App() {
         <div className="absolute top-0 right-[max(0px,calc(50%-40rem))] w-[600px] h-[600px] rounded-full blur-3xl -translate-y-1/3 translate-x-1/3 hidden sm:block animate-[hero-glow_8s_ease-in-out_infinite] motion-reduce:animate-none" data-print-hide style={{ backgroundColor: 'hsl(var(--hero-orb-primary))' }} />
         <div className="absolute bottom-0 left-[max(0px,calc(50%-40rem))] w-[550px] h-[550px] rounded-full blur-3xl translate-y-1/3 -translate-x-1/3 hidden sm:block animate-[hero-glow_11s_ease-in-out_infinite_reverse] motion-reduce:animate-none" data-print-hide style={{ backgroundColor: 'hsl(var(--hero-orb-accent))' }} />
 
-        <div className="relative max-w-5xl mx-auto px-6 pt-20 pb-16 md:pt-32 md:pb-20">
-          <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12">
+        <div className="relative max-w-5xl mx-auto px-6 pt-16 pb-16 md:pt-32 md:pb-20">
+          <div className="flex flex-col md:flex-row items-center gap-6 md:gap-12">
             {/* Avatar */}
             <motion.div
               initial={hydrated ? { opacity: 0, scale: 0.8 } : false}
@@ -446,7 +446,7 @@ export default function App() {
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               className="relative shrink-0"
             >
-              <div className="relative w-40 h-40 md:w-48 md:h-48">
+              <div className="relative w-28 h-28 sm:w-40 sm:h-40 md:w-48 md:h-48">
                 <div className="absolute inset-0 rounded-full bg-gradient-theme-30 blur-xl" />
                 <div className="absolute inset-0 rounded-full bg-gradient-to-br from-white/20 to-white/5 md:backdrop-blur-sm border border-white/20 shadow-2xl" />
                 <div className="absolute inset-2 rounded-full bg-gradient-theme-50 p-[2px]">
@@ -480,46 +480,68 @@ export default function App() {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="text-center md:text-left"
             >
-              <p className="text-lg text-muted-foreground mb-2">Hi, I'm {PROFILE.name}</p>
-              <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-4 leading-tight">
-                <span className="text-gradient-theme">{hydrated ? roleText : HERO_ROLES[0]}</span>
-                {hydrated && <span aria-hidden="true" className="inline-block w-[3px] h-[0.85em] bg-primary ml-1 rounded-sm translate-y-[2px] animate-[blink_1s_step-end_infinite] motion-reduce:animate-none" />}
-                <br />
+              <p className="text-base md:text-lg mb-3">
+                <span className="font-semibold text-foreground">{PROFILE.name}</span>
+                <span className="block sm:inline text-muted-foreground"><span className="hidden sm:inline" aria-hidden="true"> · </span>{PROFILE.title}</span>
+              </p>
+              <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-4 leading-tight text-balance">
                 {PROFILE.tagline}
               </h1>
 
-              <p className="text-base md:text-lg text-muted-foreground leading-relaxed max-w-xl mb-6">
+              <p className="text-base md:text-lg text-muted-foreground leading-relaxed max-w-xl mx-auto md:mx-0 mb-4">
                 {PROFILE.summary}
               </p>
+              <p className="text-sm font-medium text-foreground mb-6">{PROFILE.availability}</p>
 
-              <div className="flex flex-wrap justify-center md:justify-start gap-3">
-                <a
-                  href={`mailto:${PROFILE.email}`}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:brightness-110 transition-all"
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
+                <div className="inline-flex items-center gap-1.5">
+                  <a
+                    href={`mailto:${PROFILE.email}`}
+                    className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:brightness-110 transition-all"
+                  >
+                    <Mail className="w-4 h-4" aria-hidden="true" />
+                    {PROFILE.email}
+                  </a>
+                  <CopyEmailButton />
+                </div>
+                <button
+                  type="button"
+                  onClick={openChat}
+                  data-chat-cta
+                  className="group/ask inline-flex items-center gap-2 h-10 px-4 rounded-full border border-primary/40 text-sm font-medium text-primary hover:bg-primary/10 hover:border-primary/60 transition-colors"
                 >
-                  <Mail className="w-3.5 h-3.5" />
-                  {PROFILE.email}
-                </a>
+                  Ask my AI about my work
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover/ask:translate-x-0.5" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="mt-5 flex flex-wrap items-center justify-center md:justify-start gap-x-5 gap-y-2 text-sm text-muted-foreground">
+                {PROFILE.resumeUrl && (
+                  <a href={PROFILE.resumeUrl} download className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
+                    <FileDown className="w-4 h-4" aria-hidden="true" />
+                    Résumé (PDF)
+                  </a>
+                )}
                 <a
                   href={PROFILE.github}
                   target="_blank"
                   rel="me noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-background/80 backdrop-blur-sm text-sm font-medium text-foreground hover:border-primary/50 transition-colors"
+                  className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
                 >
-                  <Github className="w-3.5 h-3.5" />
+                  <Github className="w-4 h-4" aria-hidden="true" />
                   {PROFILE.githubHandle}
                 </a>
                 <a
                   href={PROFILE.linkedin}
                   target="_blank"
                   rel="me noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-background/80 backdrop-blur-sm text-sm font-medium text-foreground hover:border-primary/50 transition-colors"
+                  className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
                 >
-                  <LinkedInLogo className="w-3.5 h-3.5 text-[hsl(var(--linkedin))]" />
+                  <LinkedInLogo className="w-4 h-4" />
                   LinkedIn
                 </a>
-                <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-border/50 text-sm text-muted-foreground">
-                  <MapPin className="w-3.5 h-3.5" />
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4" aria-hidden="true" />
                   {PROFILE.location}
                 </span>
               </div>
@@ -645,7 +667,7 @@ export default function App() {
           <AnimatedSection>
             <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">Let's talk</h2>
             <p className="text-muted-foreground mb-8 max-w-xl mx-auto">
-              Open to senior software engineering, ML, and AI/agent-focused roles.
+              {PROFILE.availability}
             </p>
           </AnimatedSection>
           <AnimatedSection delay={0.1}>
@@ -666,6 +688,16 @@ export default function App() {
                 <LinkedInLogo className="w-4 h-4 text-[hsl(var(--linkedin))]" />
                 LinkedIn
               </a>
+              {PROFILE.resumeUrl && (
+                <a
+                  href={PROFILE.resumeUrl}
+                  download
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-border hover:border-primary/50 transition-colors duration-200 hover:bg-primary/5"
+                >
+                  <FileDown className="w-4 h-4" aria-hidden="true" />
+                  Résumé (PDF)
+                </a>
+              )}
             </div>
           </AnimatedSection>
           <p className="mt-12 text-xs text-muted-foreground">
