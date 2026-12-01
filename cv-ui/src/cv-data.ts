@@ -74,9 +74,10 @@ export interface ExperienceEntry {
 
 export const EXPERIENCE: ExperienceEntry[] = [
   {
-    company: 'Siri Info Solutions, Client: Apple — SAP Business Technology Platform (BTP) Team',
+    company: 'Siri Info Solutions · Client: Apple (SAP BTP team)',
     role: 'Software Engineer — Platform Security, Infrastructure & AI/ML',
     period: '2024 – Present',
+    location: 'Austin, TX',
     bullets: [
       'Designed and built an autonomous multi-agent AI penetration-testing system (Python, Claude, Gemini) that discovers and tests production applications end-to-end — blackbox and whitebox — reaching 95% single-pass accuracy on a 24-case benchmark, and used the benchmark to decide which model to route to security-critical vs. high-volume scanning.',
       'Root-caused a production bug that caused up to 68x redundant scheduled work per application; replaced the compensating retry logic with a durable, structurally-enforced queue that eliminated the failure class instead of papering over it.',
@@ -88,7 +89,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
   {
     company: 'Chirality Research Inc',
     role: 'Data Scientist',
-    period: 'Nov 2022 – Aug 2023',
+    period: '2022 – 2023',
     location: 'Houston, TX',
     bullets: [
       'Developed end-to-end ML solutions — data preprocessing, feature engineering, model training and evaluation — reducing operational downtime by 20%.',
