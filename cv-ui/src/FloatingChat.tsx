@@ -647,18 +647,22 @@ export default function FloatingChat() {
                 >
                   TJ
                 </div>
-                {/* Pulse ring animation — opacity would still loop under MotionConfig's reduced
-                    motion, so the ring isn't rendered at all then */}
+                {/* Pulse ring: a short "this is here" hint after the launcher appears (two
+                    ripples, then gone), not a loop competing with the page. Not rendered under
+                    reduced motion, where MotionConfig would still animate its opacity. */}
                 {!reduceMotion && <motion.div
-                  className="absolute inset-0 rounded-full border-2 border-primary"
+                  className="absolute inset-0 rounded-full border-2 border-primary pointer-events-none"
+                  initial={{ scale: 1, opacity: 0 }}
                   animate={{
-                    scale: [1, 1.15, 1],
-                    opacity: [0.7, 0, 0.7],
+                    scale: [1, 1.25],
+                    opacity: [0.6, 0],
                   }}
                   transition={{
-                    duration: 2.5,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
+                    duration: 1.4,
+                    delay: 1.2,
+                    repeat: 1,
+                    repeatDelay: 0.4,
+                    ease: [0.22, 1, 0.36, 1],
                   }}
                 />}
               </motion.div>
