@@ -1,6 +1,6 @@
 # UI Overhaul — Homepage
 
-**Status:** Step 1 done (2026-12-01; see §5). Step 2 is next. The Test stage corrected the critique's blank-sections finding (§1.3).
+**Status:** Steps 1 and 2 done (2026-12-01; see §5), except the eval-count update, which is blocked on a Supabase outage (§5, step 2). Step 3 is next. The Test stage corrected the critique's blank-sections finding (§1.3).
 **Goal:** fix the homepage's usability problems, then redesign its look around the tagline's thesis ("systems
 that watch themselves"). The look today is still the template inherited from the santifer.io fork.
 **Source:** the Impeccable critique of `cv-ui/src/App.tsx` on 2026-12-01 scored 18/32 (Acceptable):
@@ -323,3 +323,67 @@ against the pre-step-1 code.
 
 **Not addressed in step 1:** the chat launcher still covers the LinkedIn pill on a phone's first viewport.
 That's left for step 2's hero restructure (§1.6), as planned.
+
+### Step 2 (done 2026-12-01, except the eval count)
+
+**Commits:** `72029a3` (hero), `39b60d3` (chat launcher), `b8180a1` (role line and dates).
+
+**Copy decisions made with the user:**
+- **Summary:** the flagship-led 36-word version.
+- **Role line:** employer first, tidied: "Siri Info Solutions · Client: Apple (SAP BTP team)".
+- **Dates:** year only ("2022 – 2023", "2024 – Present").
+- **Location:** the current role now has "Austin, TX".
+- **Eval count:** re-run the evals, then update the number. Blocked; see below.
+
+**What landed:**
+- **Headline:** the h1 is the tagline. Above it, a plain line gives the name and `PROFILE.title`. The typewriter
+  (`useTypewriterRotation`, `HERO_ROLES`) and its caret are gone, and so is the gradient text on the h1.
+- **Availability:** `PROFILE.availability` shows in the hero and the footer.
+- **SEO:** the meta description is now whole sentences of the summary (`seoDescription()`), not a slice cut
+  mid-word.
+- **Contact row:**
+  - First line: the email button, a copy-email button (`aria-live` confirmation), and "Ask my AI about my
+    work". That last one dispatches `tj:open-chat`, which `FloatingChat` listens for.
+  - Second line, quieter: GitHub, LinkedIn, location as plain text, and the résumé when it exists.
+- **Résumé:** gated on `PROFILE.resumeUrl`, which is currently `null`. Set it to `'/resume.pdf'` once the
+  file is in `cv-ui/public/`.
+- **Launcher:**
+  - accessible name "Ask TJ, Taher's AI, about his work"
+  - a hover/focus tooltip with the same text at `sm` and up
+  - no green "online" dot
+- **Phone hero:**
+  - The launcher is hidden while the hero's `[data-chat-cta]` button is on screen. The hero button does the
+    same job, and this is what finally clears the critique's "launcher covers LinkedIn" problem.
+  - The launcher starts hidden until measured, and `useIsMobile` reads the width up front, so it never
+    flashes in.
+  - Pages without a CTA show it as before (checked on both case studies and the 404).
+  - The avatar is 112px below `sm`.
+- **Tests:** 2 more in `homepage-ui.test.mjs`, 9 in total, all passing:
+  - the h1 stays the same across 4s
+  - on a phone, no launcher shows while the hero CTA is visible, the CTA opens the chat, and the launcher
+    comes back after scrolling
+
+**Eval re-run: blocked by an outage, not by content.** `npm run evals` against the local adapter scored
+51/67 (76%). The failures are almost all RAG, source-badge and voice cases, including simple home-content
+questions.
+- **Root cause:** `searchDocuments()` → Supabase fails in about 6 ms with `fetch failed`. The
+  `SUPABASE_URL` host in `cv-chat-service/.env.local` no longer resolves in DNS. Embedding (Gemini) works.
+- **Effect:** every search returns "Search unavailable" / "No relevant content found."
+- **If production uses the same project,** the live chatbot is answering without RAG.
+- **Decision:** that number measures the outage, so it was not published. The site keeps "56-case (98%)"
+  (the last valid run, 9 Sep) until Supabase is restored, the suite re-runs, and the four places that cite
+  it are updated:
+  - `cv-data.ts`
+  - `digital-cv-content.ts` (3 spots)
+  - `llms.txt`
+  - the `api/ops/_eval-results.json` snapshot
+
+  Then `rag:sync`.
+
+**Also found: Langfuse v3 ingestion is gone.** Every trace write from the `langfuse` JS SDK gets HTTP 410
+`LANGFUSE_V3_API_REMOVED`. Langfuse Cloud switched off v3 trace and observation ingestion on 2026-11-19;
+traces now have to go through the newer OpenTelemetry-based SDK. Prompt fetches still work: the persona and
+boundary evals passed with the production prompt.
+- **Effect:** new traces aren't recorded, so `/ops` trace data, the online-scoring cron and `voice-trace`
+  have probably had no new data since then.
+- **Scope:** this is outside the UI overhaul, so it needs its own plan.
