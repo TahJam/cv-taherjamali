@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { Link } from 'react-router-dom'
 import {
-  Mail, MapPin, Github, GraduationCap, Briefcase, FolderGit2, Code, List, BadgeCheck, ArrowRight,
+  Mail, MapPin, Github, GraduationCap, Briefcase, FolderGit2, Code, List, BadgeCheck, ArrowRight, ChevronDown,
 } from 'lucide-react'
 import { useHomeSeo } from './articles/use-article-seo'
 import { PROFILE, SKILLS, EXPERIENCE, PROJECTS, EDUCATION } from './cv-data'
@@ -181,6 +181,32 @@ function HomeToc() {
   const [visible, setVisible] = useState(false)
   const [activeId, setActiveId] = useState('')
   const [tocOpen, setTocOpen] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  // Open menu: focus the current section, Escape closes and returns focus, Tab stays inside.
+  useEffect(() => {
+    if (!tocOpen) return
+    const items = () => [...(menuRef.current?.querySelectorAll<HTMLButtonElement>('button') ?? [])]
+    const current = menuRef.current?.querySelector<HTMLButtonElement>('button[aria-current]')
+    ;(current ?? items()[0])?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        setTocOpen(false)
+        triggerRef.current?.focus()
+      } else if (e.key === 'Tab') {
+        const list = items()
+        if (list.length === 0) return
+        const idx = list.indexOf(document.activeElement as HTMLButtonElement)
+        const next = e.shiftKey ? (idx <= 0 ? list.length - 1 : idx - 1) : (idx === list.length - 1 ? 0 : idx + 1)
+        e.preventDefault()
+        list[next].focus()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [tocOpen])
 
   useEffect(() => {
     const check = () => {
@@ -230,6 +256,7 @@ function HomeToc() {
   const activeIdx = HOME_TOC_SECTIONS.findIndex(s => s.id === activeId)
   const lastIdx = HOME_TOC_SECTIONS.length - 1
   const progressFrac = activeIdx >= 0 ? activeIdx / lastIdx : 0
+  const activeLabel = activeIdx >= 0 ? HOME_TOC_SECTIONS[activeIdx].label : 'Sections'
 
   const tocNav = (
     <nav aria-label="Table of contents" className="relative">
@@ -258,6 +285,7 @@ function HomeToc() {
               />
               <button
                 onClick={() => scrollTo(section.id)}
+                aria-current={isActive ? 'location' : undefined}
                 className={`text-left text-[13px] tracking-wide py-1 transition-all duration-300 ${
                   isActive ? 'text-primary font-semibold translate-x-0.5'
                   : isPast ? 'text-foreground/70'
@@ -287,21 +315,34 @@ function HomeToc() {
             {tocNav}
           </motion.div>
 
+          {/* Below 2xl the sidebar would collide with the content column, so the menu lives in a
+              top-left pill (same shape as GlobalNav's article breadcrumb). The bottom-right corner
+              belongs to the chat launcher. */}
           <motion.button
-            initial={hasRevealed ? { opacity: 0, scale: 0.8 } : false}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            transition={{ duration: 0.3 }}
+            ref={triggerRef}
+            initial={hasRevealed ? { opacity: 0, y: -8 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             onClick={() => setTocOpen(o => !o)}
-            className="2xl:hidden fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center"
-            aria-label="Toggle table of contents"
+            aria-expanded={tocOpen}
+            aria-controls="home-toc-menu"
+            data-print-hide
+            className="2xl:hidden fixed top-4 left-6 z-50 inline-flex items-center gap-2 h-10 pl-3.5 pr-3 rounded-full bg-card/90 backdrop-blur-md border border-border shadow-lg text-sm font-medium text-foreground hover:border-primary/50 transition-colors"
           >
-            <List className="w-5 h-5" />
+            <List className="w-4 h-4 text-primary" aria-hidden="true" />
+            <span><span className="sr-only">Section: </span>{activeLabel}</span>
+            <ChevronDown className={`w-3.5 h-3.5 text-muted-foreground transition-transform duration-200 ${tocOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
           </motion.button>
           {tocOpen && (
             <>
-              <div className="2xl:hidden fixed inset-0 bg-background/60 backdrop-blur-sm z-40" onClick={() => setTocOpen(false)} />
-              <div className="2xl:hidden fixed bottom-20 right-6 z-50 w-64 max-h-[70vh] overflow-y-auto bg-card border border-border rounded-xl shadow-xl p-4">
+              <div className="2xl:hidden fixed inset-0 bg-background/60 z-40" onClick={() => setTocOpen(false)} aria-hidden="true" />
+              <div
+                ref={menuRef}
+                id="home-toc-menu"
+                data-print-hide
+                className="2xl:hidden fixed top-16 left-6 z-50 w-64 max-h-[70vh] overflow-y-auto bg-card border border-border rounded-xl shadow-xl p-4"
+              >
                 {tocNav}
               </div>
             </>
