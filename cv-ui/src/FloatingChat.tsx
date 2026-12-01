@@ -555,6 +555,7 @@ export default function FloatingChat() {
           if (isOpen) abortRef.current?.abort();
           setIsOpen(!isOpen);
         }}
+        data-print-hide
         className="fixed z-50 w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow"
         style={{
           bottom: 'max(1.5rem, env(safe-area-inset-bottom, 0px) + 0.5rem)',
@@ -616,6 +617,7 @@ export default function FloatingChat() {
           <motion.div
             ref={chatContainerRef}
             role="dialog"
+            data-print-hide
             aria-modal="true"
             aria-label="Chat with TJ"
             initial={isMobile ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.95 }}

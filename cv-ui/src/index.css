@@ -685,3 +685,15 @@ section[id], footer[id] {
 .dark .press-caption {
   color: rgba(255, 255, 255, 0.32);
 }
+
+/* Print: the page is a CV, so print the CV. Fixed chrome (theme toggle, chat, section menu,
+   skip link) and the decorative hero layers carry data-print-hide; content-visibility is
+   forced on so skipped sections always render. */
+@media print {
+  [data-print-hide] {
+    display: none !important;
+  }
+  section[id] {
+    content-visibility: visible !important;
+  }
+}

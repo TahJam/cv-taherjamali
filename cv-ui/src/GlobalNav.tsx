@@ -74,6 +74,7 @@ export default function GlobalNav() {
       // left-16 on mobile leaves room for FloatingToc's fixed hamburger (left-4)
       <nav
         aria-label="Breadcrumb"
+        data-print-hide
         className="fixed top-4 left-16 xl:left-6 z-50 max-w-[calc(100vw-9rem)] inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-card/90 backdrop-blur-md border border-border shadow-lg text-sm"
       >
         <Link to="/" className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors shrink-0">
@@ -85,7 +86,7 @@ export default function GlobalNav() {
         <span className="text-foreground font-medium truncate" aria-current="page">{pageTitle}</span>
       </nav>
     )}
-    <div className="fixed top-4 right-6 z-50">
+    <div className="fixed top-4 right-6 z-50" data-print-hide>
       <button
         onClick={toggleTheme}
         className="w-10 h-10 rounded-full bg-card border border-border flex items-center justify-center shadow-lg hover:border-primary/50 hover:shadow-primary/20 hover:shadow-xl transition-colors"
