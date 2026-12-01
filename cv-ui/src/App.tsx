@@ -452,7 +452,7 @@ export default function App() {
                 <div className="absolute inset-2 rounded-full bg-gradient-theme-50 p-[2px]">
                   <div className="w-full h-full rounded-full overflow-hidden bg-card">
                     <picture>
-                      {/* <source srcSet="/headshot.webp" type="image/webp" /> */}
+                      <source srcSet="/headshot.webp" type="image/webp" />
                       <img
                         src="/headshot.png"
                         alt={PROFILE.name}
