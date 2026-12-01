@@ -57,7 +57,7 @@ export const articleRegistry: ArticleConfig[] = [
     seo: {
       title: 'Building This Site: A Production LLM App Behind a Digital CV | Taher Jamali',
       description:
-        'Case study: two-service architecture, agentic RAG on Supabase pgvector, a 56-case eval suite, 6-layer prompt-injection defense, an LLMOps dashboard, and real-time voice on the Gemini Live API.',
+        'Case study: two-service architecture, agentic RAG on Supabase pgvector, a 67-case eval suite, 6-layer prompt-injection defense, an LLMOps dashboard, and real-time voice on the Gemini Live API.',
     },
     sectionLabels: {
       architecture: 'Two-Service Architecture',

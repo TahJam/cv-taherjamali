@@ -236,8 +236,8 @@ export const ARTICLE_KEYWORDS = {
   'digital-cv': [
     'this site', 'this website', 'this chatbot', 'building this site', 'cv-chat-service',
     'two-service', 'two services', 'gemini live', 'voice mode', 'pgvector', 'langfuse',
-    'llmops', '/ops', 'prompt injection', 'prompt-injection', 'eval suite', '56 eval',
-    '56-case', 'santifer.io', 'forked portfolio', 'open-source portfolio',
+    'llmops', '/ops', 'prompt injection', 'prompt-injection', 'eval suite', '67 eval',
+    '67-case', 'santifer.io', 'forked portfolio', 'open-source portfolio',
   ],
   'career-ops': [
     'career-ops', 'career ops', 'job-search pipeline', 'job search pipeline', 'google sheets',

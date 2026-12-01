@@ -111,7 +111,7 @@ export const PROJECTS: ProjectEntry[] = [
   {
     title: 'This Site — AI-Powered Digital CV',
     description:
-      'A production LLM app behind my CV: a two-service architecture, agentic RAG on Supabase pgvector, a 56-case eval suite (98% pass), six-layer prompt-injection defense, an LLMOps dashboard, and real-time voice on the Gemini Live API. Forked from an open-source portfolio and rebuilt phase by phase.',
+      'A production LLM app behind my CV: a two-service architecture, agentic RAG on Supabase pgvector, a 67-case eval suite (93% latest pass rate), six-layer prompt-injection defense, an LLMOps dashboard, and real-time voice on the Gemini Live API. Forked from an open-source portfolio and rebuilt phase by phase.',
     tech: ['React', 'TypeScript', 'Vercel', 'Claude', 'Gemini Live', 'Supabase pgvector', 'Langfuse'],
     href: '/building-this-site',
   },
