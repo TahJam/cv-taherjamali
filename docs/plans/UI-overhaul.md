@@ -1,6 +1,6 @@
 # UI Overhaul — Homepage
 
-**Status:** Steps 1 and 2 done (2026-12-01; see §5), except the eval-count update, which is blocked on a Supabase outage (§5, step 2). Step 3 is next. The Test stage corrected the critique's blank-sections finding (§1.3).
+**Status:** Steps 1–4 done (2026-12-01; see §5). The eval-count update from step 2 waits on Supabase coming back. Step 5 (the redesign) is next and needs the user. The Test stage corrected the critique's blank-sections finding (§1.3).
 **Goal:** fix the homepage's usability problems, then redesign its look around the tagline's thesis ("systems
 that watch themselves"). The look today is still the template inherited from the santifer.io fork.
 **Source:** the Impeccable critique of `cv-ui/src/App.tsx` on 2026-12-01 scored 18/32 (Acceptable):
@@ -387,3 +387,20 @@ boundary evals passed with the production prompt.
 - **Effect:** new traces aren't recorded, so `/ops` trace data, the online-scoring cron and `voice-trace`
   have probably had no new data since then.
 - **Scope:** this is outside the UI overhaul, so it needs its own plan.
+
+### Steps 3 and 4 (done 2026-12-01)
+
+**Step 3, motion (`674427f`).** Most of this step had already landed in step 1d. What was left was the
+launcher's pulse ring, which looped forever for everyone without reduced motion.
+- **Change:** it's now a short hint, two ripples starting 1.2s after the launcher appears, ending at
+  opacity 0.
+- **Under reduced motion:** still not rendered.
+- **Remaining infinite animations:** the hero orbs and GridSnakes, under normal motion only. Both are
+  decoration that the redesign (step 5) removes or replaces, so they weren't touched.
+
+**Step 4, headshot (`6eae018`).**
+- `public/headshot.webp` is 480×480, cwebp q82, with alpha kept: **31 KB**.
+- It's a centre crop of the 1013×1241 source, the same framing `object-cover` produced before.
+- `public/headshot.png` was re-exported at 480×480 (286 KB) as the `<picture>` fallback.
+- The 1013×1241 master is still in git history (before `6eae018`).
+- Verified: the browser loads `headshot.webp` (`currentSrc`), and nothing else references the PNG.
