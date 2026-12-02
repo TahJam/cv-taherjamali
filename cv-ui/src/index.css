@@ -26,7 +26,57 @@ button, a, [role="button"], summary { cursor: pointer; }
   border-radius: 0.5rem;
 }
 
-/* Self-hosted fonts — eliminates Google Fonts CDN round trips */
+/* Self-hosted fonts. Bricolage Grotesque (display) and Hanken Grotesk (text) are the site's faces;
+   Space Grotesk and DM Sans below stay for /ops only, which pins them in its own style block. */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/bricolage-grotesque-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/bricolage-grotesque-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/hanken-grotesk-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/hanken-grotesk-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/hanken-grotesk-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/hanken-grotesk-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 @font-face {
   font-family: 'Space Grotesk';
   font-style: normal;
@@ -93,11 +143,27 @@ button, a, [role="button"], summary { cursor: pointer; }
   --color-border: hsl(var(--border));
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
+  /* The Automated Light (phase 9): the night sky and sea of the first screen, and the lamp. Lamp amber
+     means TJ and nothing else, anywhere on the site. */
+  --color-sky-top: var(--sky-top);
+  --color-sky-mid: var(--sky-mid);
+  --color-sky-low: var(--sky-low);
+  --color-horizon: var(--horizon);
+  --color-sea: var(--sea);
+  --color-fog: var(--fog);
+  --color-fog-dim: var(--fog-dim);
+  --color-moon: var(--moon);
+  --color-lamp: var(--lamp);
+  --color-lamp-soft: var(--lamp-soft);
+  --color-lamp-ink: var(--lamp-ink);
+  --color-lamp-text: var(--lamp-text);
+  --color-lamp-caption: var(--lamp-caption);
+  --color-contour: var(--contour);
 }
 
 @theme {
-  --font-sans: "DM Sans", system-ui, sans-serif;
-  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
 }
 
 /* ============================================
@@ -112,129 +178,160 @@ button, a, [role="button"], summary { cursor: pointer; }
    ============================================ */
 
 @layer base {
-  /* ========== PROFILE: CYBER (Default) - Cyan/Purple ========== */
+  /* ========== The Automated Light (phase 9) ==========
+     Light scheme: daylight below the first screen. Dark scheme: the sea stays at night all the way down.
+     The first screen is night in both. Values and contrast: docs/plans/phase-9-redesign-automated-light.md, T2. */
   :root {
-    --background: 220 6% 96%;
-    --foreground: 240 10% 4%;
-    --muted: 220 6% 86%;
-    --muted-foreground: 240 5% 28%;
-    --primary: 187 74% 28%;
+    /* the night: first screen, both schemes */
+    --sky-top: #0e1d33;
+    --sky-mid: #1a3352;
+    --sky-low: #3d5f7a;
+    --horizon: #9fb8c6;
+    --sea: #0c1a2b;
+    --fog: #b8c7d3;
+    --fog-dim: #9fb2c1;
+    --moon: #eef1ec;
+    /* the lamp: TJ, and only TJ */
+    --lamp: #ffb547;
+    --lamp-soft: #ffd99a;
+    --lamp-ink: #2a1600;
+    --lamp-caption: #ffe3b3;
+
+    --background: 195 24% 93%;      /* daylight sea-fog #eaf0f2 */
+    --foreground: 210 56% 14%;      /* deep blue ink #102438 */
+    --muted: 198 24% 89%;
+    --muted-foreground: 208 21% 37%;
+    --primary: 208 63% 31%;         /* links and controls; never amber, which is TJ's */
     --primary-foreground: 0 0% 100%;
-    --accent: 270 70% 38%;
+    --accent: 207 33% 36%;
     --accent-foreground: 0 0% 100%;
-    --border: 240 6% 85%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 4%;
-    /* Gradient colors for chat/buttons */
-    --gradient-from: 187 86% 53%; /* cyan-400 */
-    --gradient-to: 270 91% 65%;   /* purple-500 */
+    --border: 201 20% 81%;
+    --card: 195 25% 97%;
+    --card-foreground: 210 56% 14%;
+    --lamp-text: #985300;           /* lamp amber as text on daylight (AA) */
+    --contour: #b7c8d1;
+    --gradient-from: 208 63% 31%;
+    --gradient-to: 207 33% 36%;
     /* Semantic accent colors */
     --gold: 43 76% 38%;
     --success: 142 72% 29%;
     --tool: 187 72% 30%;
     --linkedin: 210 91% 40%;       /* #0A66C2 */
-    --codeblock: 210 17% 95%;      /* #F1F5F9 - slate-100 */
-    --codeblock-text: 215 25% 17%; /* #1E293B - slate-800 */
+    --codeblock: 200 25% 91%;
+    --codeblock-text: 210 56% 14%;
     --code-keyword: 210 60% 40%;   /* blue */
-    --code-string: 25 70% 45%;     /* orange */
-    --code-comment: 210 10% 55%;   /* gray */
-    --code-number: 30 70% 45%;     /* amber */
-    --code-heading: 190 60% 35%;   /* teal */
+    --code-string: 25 70% 40%;     /* orange */
+    --code-comment: 208 15% 42%;   /* gray */
+    --code-number: 30 70% 38%;     /* amber */
+    --code-heading: 190 60% 30%;   /* teal */
     --code-var: 270 50% 45%;       /* purple */
-    --hero-orb-primary: 187 74% 28% / 0.15;
-    --hero-orb-accent: 270 70% 38% / 0.12;
-    --dot-grid: 240 5% 35% / 0.25;
+    --hero-orb-primary: 208 63% 31% / 0.15;
+    --hero-orb-accent: 207 33% 36% / 0.12;
+    --dot-grid: 208 21% 37% / 0.25;
   }
 
-  /* Dark mode via system preference — CSS-first, no JS needed = 0ms flash */
+  /* Dark scheme via system preference — CSS-first, no JS needed = 0ms flash */
   @media (prefers-color-scheme: dark) {
     :root:not(.light) {
-      --background: 240 6% 10%;
-      --foreground: 0 0% 93%;
-      --muted: 240 4% 14%;
-      --muted-foreground: 240 5% 65%;
-      --primary: 187 86% 53%;
-      --primary-foreground: 240 10% 4%;
-      --accent: 270 91% 78%;
-      --accent-foreground: 0 0% 100%;
-      --border: 240 4% 20%;
-      --card: 240 5% 13%;
-      --card-foreground: 0 0% 93%;
-      --gradient-from: 187 86% 53%;
-      --gradient-to: 270 91% 78%;
+      --background: 211 52% 12%;      /* below the fold stays at sea at night */
+      --foreground: 202 28% 92%;
+      --muted: 211 46% 16%;
+      --muted-foreground: 207 21% 68%;
+      --primary: 206 66% 74%;
+      --primary-foreground: 211 52% 12%;
+      --accent: 202 25% 70%;
+      --accent-foreground: 211 52% 12%;
+      --border: 210 31% 24%;
+      --card: 212 49% 15%;
+      --card-foreground: 202 28% 92%;
+      --lamp-text: #ffb547;
+      --contour: #22384d;
+      --gradient-from: 206 66% 74%;
+      --gradient-to: 202 25% 70%;
       --gold: 45 97% 49%;
       --success: 142 71% 45%;
       --tool: 187 92% 50%;
       --linkedin: 210 88% 71%;
-      --codeblock: 215 19% 5%;       /* #0D1117 - GitHub Dark */
-      --codeblock-text: 213 14% 90%; /* #E6EDF3 */
-      --code-keyword: 210 100% 75%;  /* #79C0FF */
-      --code-string: 24 80% 65%;     /* #FFA657 */
-      --code-comment: 213 10% 55%;   /* #8B949E */
-      --code-number: 30 85% 65%;     /* #E3B341 */
-      --code-heading: 210 100% 75%;  /* #79C0FF */
-      --code-var: 270 70% 75%;       /* #D2A8FF */
-      --hero-orb-primary: 187 86% 53% / 0.08;
-      --hero-orb-accent: 270 91% 70% / 0.10;
-      --dot-grid: 240 5% 65% / 0.15;
+      --codeblock: 211 53% 9%;
+      --codeblock-text: 204 27% 89%;
+      --code-keyword: 210 100% 75%;
+      --code-string: 24 80% 65%;
+      --code-comment: 207 15% 62%;
+      --code-number: 30 85% 65%;
+      --code-heading: 210 100% 75%;
+      --code-var: 270 70% 75%;
+      --hero-orb-primary: 206 66% 74% / 0.08;
+      --hero-orb-accent: 202 25% 70% / 0.10;
+      --dot-grid: 207 21% 68% / 0.15;
     }
   }
 
   /* Manual dark override (user toggled) */
   .dark {
-    --background: 240 6% 10%;       /* #18181b - soft dark like VS Code */
-    --foreground: 0 0% 93%;         /* off-white, easier on eyes */
-    --muted: 240 4% 14%;            /* slightly lighter for hierarchy */
-    --muted-foreground: 240 5% 65%;
-    --primary: 187 86% 53%;
-    --primary-foreground: 240 10% 4%;
-    --accent: 270 91% 70%;
-    --accent-foreground: 0 0% 100%;
-    --border: 240 4% 20%;           /* more visible borders */
-    --card: 240 5% 13%;             /* elevated above background */
-    --card-foreground: 0 0% 93%;
-    --gradient-from: 187 86% 53%;
-    --gradient-to: 270 91% 78%;
-    /* Semantic accent colors */
+    --background: 211 52% 12%;      /* below the fold stays at sea at night */
+    --foreground: 202 28% 92%;
+    --muted: 211 46% 16%;
+    --muted-foreground: 207 21% 68%;
+    --primary: 206 66% 74%;
+    --primary-foreground: 211 52% 12%;
+    --accent: 202 25% 70%;
+    --accent-foreground: 211 52% 12%;
+    --border: 210 31% 24%;
+    --card: 212 49% 15%;
+    --card-foreground: 202 28% 92%;
+    --lamp-text: #ffb547;
+    --contour: #22384d;
+    --gradient-from: 206 66% 74%;
+    --gradient-to: 202 25% 70%;
     --gold: 45 97% 49%;
     --success: 142 71% 45%;
     --tool: 187 92% 50%;
-    --linkedin: 210 88% 71%;       /* #70B5F9 - lighter for dark bg */
-    --hero-orb-primary: 187 86% 53% / 0.08;
-    --hero-orb-accent: 270 91% 70% / 0.10;
-    --dot-grid: 240 5% 65% / 0.15;
-    --codeblock: 215 19% 5%;       /* #0D1117 - GitHub Dark */
-    --codeblock-text: 213 14% 90%; /* #E6EDF3 */
-    --code-keyword: 210 100% 75%;  /* #79C0FF */
-    --code-string: 24 80% 65%;     /* #FFA657 */
-    --code-comment: 213 10% 55%;   /* #8B949E */
-    --code-number: 30 85% 65%;     /* #E3B341 */
-    --code-heading: 210 100% 75%;  /* #79C0FF */
-    --code-var: 270 70% 75%;       /* #D2A8FF */
+    --linkedin: 210 88% 71%;
+    --codeblock: 211 53% 9%;
+    --codeblock-text: 204 27% 89%;
+    --code-keyword: 210 100% 75%;
+    --code-string: 24 80% 65%;
+    --code-comment: 207 15% 62%;
+    --code-number: 30 85% 65%;
+    --code-heading: 210 100% 75%;
+    --code-var: 270 70% 75%;
+    --hero-orb-primary: 206 66% 74% / 0.08;
+    --hero-orb-accent: 202 25% 70% / 0.10;
+    --dot-grid: 207 21% 68% / 0.15;
   }
 
   /* Manual light override (user toggled when system is dark) */
   .light {
-    --background: 220 6% 96%;
-    --foreground: 240 10% 4%;
-    --muted: 220 6% 86%;
-    --muted-foreground: 240 5% 28%;
-    --primary: 187 74% 28%;
+    --background: 195 24% 93%;      /* daylight sea-fog #eaf0f2 */
+    --foreground: 210 56% 14%;      /* deep blue ink #102438 */
+    --muted: 198 24% 89%;
+    --muted-foreground: 208 21% 37%;
+    --primary: 208 63% 31%;         /* links and controls; never amber, which is TJ's */
     --primary-foreground: 0 0% 100%;
-    --accent: 270 70% 38%;
+    --accent: 207 33% 36%;
     --accent-foreground: 0 0% 100%;
-    --border: 240 6% 85%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 4%;
-    --gradient-from: 187 86% 53%;
-    --gradient-to: 270 91% 65%;
+    --border: 201 20% 81%;
+    --card: 195 25% 97%;
+    --card-foreground: 210 56% 14%;
+    --lamp-text: #985300;           /* lamp amber as text on daylight (AA) */
+    --contour: #b7c8d1;
+    --gradient-from: 208 63% 31%;
+    --gradient-to: 207 33% 36%;
     --gold: 43 76% 38%;
     --success: 142 72% 29%;
     --tool: 187 72% 30%;
     --linkedin: 210 91% 40%;
-    --hero-orb-primary: 187 74% 28% / 0.15;
-    --hero-orb-accent: 270 70% 38% / 0.12;
-    --dot-grid: 240 5% 35% / 0.25;
+    --codeblock: 200 25% 91%;
+    --codeblock-text: 210 56% 14%;
+    --code-keyword: 210 60% 40%;
+    --code-string: 25 70% 40%;
+    --code-comment: 208 15% 42%;
+    --code-number: 30 70% 38%;
+    --code-heading: 190 60% 30%;
+    --code-var: 270 50% 45%;
+    --hero-orb-primary: 208 63% 31% / 0.15;
+    --hero-orb-accent: 207 33% 36% / 0.12;
+    --dot-grid: 208 21% 37% / 0.25;
   }
 
   /* ========== PROFILE: WARM - Orange/Teal ========== */
@@ -345,8 +442,17 @@ button, a, [role="button"], summary { cursor: pointer; }
   /* Keyboard focus indicator — visible only for keyboard navigation */
   :focus-visible {
     outline: 2px solid hsl(var(--primary));
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
+
+  /* The browser's own surfaces, themed from the palette */
+  ::selection {
+    background: var(--lamp-soft);
+    color: var(--lamp-ink);
+  }
+  input, textarea { caret-color: hsl(var(--primary)); }
+  a { text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+  table, time { font-variant-numeric: tabular-nums; }
 
   html {
     scroll-behavior: smooth;
@@ -359,7 +465,6 @@ button, a, [role="button"], summary { cursor: pointer; }
     color: hsl(var(--foreground));
     font-size: 1rem;
     line-height: 1.6;
-    letter-spacing: 0.01em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     /* No transition — instant theme switch for clean dot grid + orb change */

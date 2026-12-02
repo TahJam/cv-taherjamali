@@ -1,5 +1,6 @@
 import { useState, useEffect, type FormEvent } from 'react'
 import { PROFILE } from '../cv-data'
+import { OPS_THEME_CSS } from './ops-theme'
 
 interface OpsAuthProps {
   onAuth: () => void
@@ -21,19 +22,7 @@ export default function OpsAuth({ onAuth }: OpsAuthProps) {
     // Force dark mode via CSS variables (works regardless of OS preference)
     const style = document.createElement('style')
     style.id = 'ops-dark-theme'
-    style.textContent = `
-      :root {
-        --background: 240 6% 10% !important;
-        --foreground: 0 0% 98% !important;
-        --card: 240 5% 12% !important;
-        --card-foreground: 0 0% 98% !important;
-        --muted-foreground: 240 5% 65% !important;
-        --primary: 24 94% 53% !important;
-        --primary-foreground: 0 0% 9% !important;
-        --accent: 187 75% 55% !important;
-        color-scheme: dark;
-      }
-    `
+    style.textContent = OPS_THEME_CSS
     document.head.appendChild(style)
     return () => {
       robots.content = 'index, follow'
