@@ -20,6 +20,7 @@ import { getSectionLabels, getPageTitles } from './articles/registry';
 import type { RagSource } from './types';
 import { useVoiceMode } from './useVoiceMode';
 import VoiceOrb from './VoiceOrb';
+import { OPEN_CHAT_EVENT, type OpenChatDetail } from './open-chat';
 
 // English-only chat UI strings. This used to come from src/i18n.ts (bilingual,
 // removed in Phase 1) — inlined here since it's ~15 strings for a
@@ -170,16 +171,22 @@ function saveSession(messages: Message[], sessionId: string) {
 export default function FloatingChat() {
   const t = CHAT_STRINGS;
   const [isOpen, setIsOpen] = useState(() => window.location.hash === '#chat');
+  // A question handed over by a page (open-chat.ts), sent once the chat is idle
+  const [pendingQuery, setPendingQuery] = useState<string | null>(null);
 
   // Open chat when navigating to #chat, or when a page CTA asks (App's "Ask my AI" button)
   useEffect(() => {
     const onHash = () => { if (window.location.hash === '#chat') setIsOpen(true) }
-    const onOpen = () => setIsOpen(true)
+    const onOpen = (e: Event) => {
+      setIsOpen(true)
+      const query = (e as CustomEvent<OpenChatDetail | undefined>).detail?.query?.trim()
+      if (query) setPendingQuery(query)
+    }
     window.addEventListener('hashchange', onHash)
-    window.addEventListener('tj:open-chat', onOpen)
+    window.addEventListener(OPEN_CHAT_EVENT, onOpen)
     return () => {
       window.removeEventListener('hashchange', onHash)
-      window.removeEventListener('tj:open-chat', onOpen)
+      window.removeEventListener(OPEN_CHAT_EVENT, onOpen)
     }
   }, [])
 
@@ -571,6 +578,14 @@ export default function FloatingChat() {
       sendMessage();
     }
   };
+
+  // Send a handed-over question exactly once, waiting out any reply still in flight
+  useEffect(() => {
+    if (!pendingQuery || isLoading) return
+    setPendingQuery(null)
+    sendMessage(pendingQuery)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingQuery, isLoading])
 
   const handlePromptClick = (query: string) => {
     sendMessage(query);

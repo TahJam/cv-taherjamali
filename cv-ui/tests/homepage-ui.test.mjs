@@ -163,3 +163,76 @@ test('phone first viewport: nothing fixed covers the hero links, and the hero CT
     await page.locator(LAUNCHER).waitFor()
   } finally { await ctx.close() }
 })
+
+// Page → chat handoff (open-chat.ts; phase 8 plan, T4): a handed-over question is sent exactly once,
+// from closed, from open, mid-reply and on a double dispatch; no question just opens the panel.
+async function handoff({ hold = false } = {}) {
+  const { ctx, page } = await open('/')
+  const asked = []
+  let release
+  const gate = new Promise((r) => { release = r })
+  await page.route('**/api/chat', async (route) => {
+    asked.push(JSON.parse(route.request().postData() ?? '{}').messages.at(-1).content)
+    if (hold && asked.length === 1) await gate
+    return route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: `data: {"text":"Answer ${asked.length}."}\n\ndata: [DONE]\n\n` })
+  })
+  const ask = (q) => page.evaluate((q) => window.dispatchEvent(new CustomEvent('tj:open-chat', q ? { detail: { query: q } } : undefined)), q)
+  const answered = (n) => page.locator('[role="dialog"]', { hasText: `Answer ${n}.` }).waitFor()
+  return { ctx, page, asked, release, ask, answered }
+}
+
+test('handoff from closed: opens the chat and sends the question once', async () => {
+  const { ctx, page, asked, ask, answered } = await handoff()
+  try {
+    await ask("What are Taher's most notable projects?")
+    await answered(1)
+    await page.waitForTimeout(400)
+    assert.deepEqual(asked, ["What are Taher's most notable projects?"])
+    assert.equal(await page.locator('[role="dialog"] .justify-end').count(), 1)
+  } finally { await ctx.close() }
+})
+
+test('handoff while open and idle: sends once', async () => {
+  const { ctx, page, asked, ask, answered } = await handoff()
+  try {
+    await page.locator(LAUNCHER).click()
+    await page.locator('[role="dialog"]').waitFor()
+    await ask('Why should I hire Taher?')
+    await answered(1)
+    await page.waitForTimeout(400)
+    assert.deepEqual(asked, ['Why should I hire Taher?'])
+  } finally { await ctx.close() }
+})
+
+test('handoff mid-reply: the question waits for the reply, then is sent exactly once', async () => {
+  const { ctx, page, asked, release, ask, answered } = await handoff({ hold: true })
+  try {
+    await ask('First question?')
+    await page.waitForFunction(() => document.querySelectorAll('[role="dialog"] .justify-end').length === 1)
+    await ask('Second question?')
+    await page.waitForTimeout(500)
+    assert.deepEqual(asked, ['First question?'], 'sent while the first reply was in flight')
+    release()
+    await answered(2)
+    await page.waitForTimeout(400)
+    assert.deepEqual(asked, ['First question?', 'Second question?'])
+    const bubbles = (await page.locator('[role="dialog"] .justify-end').allTextContents()).map((t) => t.trim())
+    assert.deepEqual(bubbles, ['First question?', 'Second question?'])
+  } finally { await ctx.close() }
+})
+
+test('handoff: a double dispatch sends once, and no question only opens the panel', async () => {
+  const { ctx, page, asked, ask, answered } = await handoff()
+  try {
+    await ask()
+    await page.locator('[role="dialog"]').waitFor()
+    await page.waitForTimeout(400)
+    assert.deepEqual(asked, [], 'opening without a question sent something')
+    await page.evaluate(() => {
+      for (let i = 0; i < 2; i++) window.dispatchEvent(new CustomEvent('tj:open-chat', { detail: { query: 'Same?' } }))
+    })
+    await answered(1)
+    await page.waitForTimeout(500)
+    assert.deepEqual(asked, ['Same?'])
+  } finally { await ctx.close() }
+})

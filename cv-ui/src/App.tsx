@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import { useHomeSeo } from './articles/use-article-seo'
 import { PROFILE, SKILLS, EXPERIENCE, PROJECTS, EDUCATION } from './cv-data'
+import { openChat } from './open-chat'
 
 // ---------------------------------------------------------------------------
 // Small shared pieces
@@ -400,9 +401,6 @@ function CopyEmailButton() {
 }
 
 /** Opens the chat widget without importing it: FloatingChat listens for this event. */
-function openChat() {
-  window.dispatchEvent(new CustomEvent('tj:open-chat'))
-}
 
 function SectionHeading({ icon: Icon, children }: { icon: typeof Briefcase; children: React.ReactNode }) {
   return (
@@ -506,7 +504,7 @@ export default function App() {
                 </div>
                 <button
                   type="button"
-                  onClick={openChat}
+                  onClick={() => openChat()}
                   data-chat-cta
                   className="group/ask inline-flex items-center gap-2 h-10 px-4 rounded-full border border-primary/40 text-sm font-medium text-primary hover:bg-primary/10 hover:border-primary/60 transition-colors"
                 >
