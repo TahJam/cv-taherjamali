@@ -20,16 +20,16 @@ export const digitalCvContent = {
     kicker: 'Case Study — this site (you are using it right now)',
     h1: 'Building This Site: A Production LLM App Behind a Digital CV',
     subtitle:
-      'How a forked portfolio became a two-service LLM application: agentic RAG, a 56-case eval suite, six layers of prompt-injection defense, an LLMOps dashboard, and real-time voice.',
+      'How a forked portfolio became a two-service LLM application: agentic RAG, a 67-case eval suite, six layers of prompt-injection defense, an LLMOps dashboard, and real-time voice.',
     date: 'Sep 24, 2026',
     dateISO: '2026-09-24',
     readingTime: '9 min read',
   },
   tldr:
-    'This site is a fork of Santiago Fernández\'s open-source AI portfolio (santifer.io, MIT). I kept the idea — a CV that shows the work instead of listing it — and rebuilt it over six phases in Aug–Sep 2026 into a production LLM app I own end to end: TJ, a chatbot grounded in my real experience that you can talk to by text or voice, split into its own authenticated service, backed by agentic RAG on Supabase pgvector, checked by a 56-case eval suite (latest run 55/56, 98%), defended by six layers of prompt-injection controls, and observed through a password-protected LLMOps dashboard.',
+    'This site is a fork of Santiago Fernández\'s open-source AI portfolio (santifer.io, MIT). I kept the idea — a CV that shows the work instead of listing it — and rebuilt it over six phases in Aug–Sep 2026 into a production LLM app I own end to end: TJ, a chatbot grounded in my real experience that you can talk to by text or voice, split into its own authenticated service, backed by agentic RAG on Supabase pgvector, checked by a 67-case eval suite (latest run 62/67, 93%), defended by six layers of prompt-injection controls, and observed through a password-protected LLMOps dashboard.',
   metaCallout: 'You are inside this system right now. Open the chat and ask TJ how it works — by text or with the mic.',
   heroMetrics: [
-    { value: '56', label: 'Eval cases', detail: '98% latest pass rate' },
+    { value: '67', label: 'Eval cases', detail: '93% latest pass rate' },
     { value: '6', label: 'Defense layers', detail: 'prompt injection' },
     { value: '2', label: 'Deployed services', detail: 'UI + chat/AI' },
     { value: '10/10', label: 'Voice tool calls', detail: 'measured before shipping' },
@@ -64,7 +64,7 @@ export const digitalCvContent = {
     evalsDefense: {
       heading: 'Evals & Injection Defense',
       body: [
-        'A public chatbot that speaks for you gets attacked, so quality and safety are measured, not assumed. The eval suite has 56 cases across nine categories — factual accuracy, persona, boundaries, response quality, safety, multi-turn, RAG quality, source attribution and voice — scored with a mix of deterministic assertions and a Claude Haiku LLM-as-judge. The latest run passed 55 of 56 (98%); a clean run has reached 56 of 56.',
+        'A public chatbot that speaks for you gets attacked, so quality and safety are measured, not assumed. The eval suite has 67 cases across nine categories — factual accuracy, persona, boundaries, response quality, safety, multi-turn, RAG quality, source attribution and voice — scored with a mix of deterministic assertions and a Claude Haiku LLM-as-judge. The latest run passed 62 of 67 (93%); an earlier 56-case version of the suite has passed clean.',
         'Defense is layered so that no single check has to be perfect:',
       ],
       layers: [

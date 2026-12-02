@@ -2,10 +2,12 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { Link } from 'react-router-dom'
 import {
-  Mail, MapPin, Github, GraduationCap, Briefcase, FolderGit2, Code, List, BadgeCheck, ArrowRight,
+  Mail, MapPin, Github, GraduationCap, Briefcase, FolderGit2, Code, List, BadgeCheck, ArrowRight, ChevronDown,
+  Copy, Check, FileDown,
 } from 'lucide-react'
 import { useHomeSeo } from './articles/use-article-seo'
 import { PROFILE, SKILLS, EXPERIENCE, PROJECTS, EDUCATION } from './cv-data'
+import { openChat } from './open-chat'
 
 // ---------------------------------------------------------------------------
 // Small shared pieces
@@ -98,7 +100,8 @@ function GridSnakes() {
     }
 
     let interval: ReturnType<typeof setInterval> | null = null
-    const start = () => { if (!interval) interval = setInterval(tick, TICK_MS) }
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const start = () => { if (!interval && !reduceMotion) interval = setInterval(tick, TICK_MS) }
     const stop = () => { if (interval) { clearInterval(interval); interval = null } }
 
     const io = new IntersectionObserver(
@@ -118,51 +121,7 @@ function GridSnakes() {
     }
   }, [])
 
-  return <canvas ref={canvasRef} className="absolute inset-0 pointer-events-none z-[1]" />
-}
-
-// ---------------------------------------------------------------------------
-// Rotating-role typewriter
-// ---------------------------------------------------------------------------
-const HERO_ROLES = [
-  'Software Engineer',
-  'AI Agent Builder',
-  'Security Engineer',
-  'ML Engineer',
-] as const
-
-function useTypewriterRotation(roles: readonly string[], { typeSpeed = 80, deleteSpeed = 60, pauseAfterType = 2000, pauseAfterDelete = 300 } = {}) {
-  const [roleIndex, setRoleIndex] = useState(0)
-  const [displayText, setDisplayText] = useState(roles[0])
-  const [isDeleting, setIsDeleting] = useState(false)
-  const currentRole = roles[roleIndex]
-
-  useEffect(() => {
-    let timeout: ReturnType<typeof setTimeout>
-
-    if (!isDeleting && displayText === currentRole) {
-      timeout = setTimeout(() => setIsDeleting(true), pauseAfterType)
-    } else if (isDeleting && displayText === '') {
-      timeout = setTimeout(() => {
-        setRoleIndex(i => (i + 1) % roles.length)
-        setIsDeleting(false)
-      }, pauseAfterDelete)
-    } else if (isDeleting) {
-      timeout = setTimeout(() => {
-        const words = displayText.trimEnd().split(' ')
-        words.pop()
-        setDisplayText(words.length > 0 ? words.join(' ') + ' ' : '')
-      }, deleteSpeed)
-    } else {
-      timeout = setTimeout(() => {
-        setDisplayText(currentRole.slice(0, displayText.length + 1))
-      }, typeSpeed)
-    }
-
-    return () => clearTimeout(timeout)
-  }, [displayText, isDeleting, currentRole, roles, typeSpeed, deleteSpeed, pauseAfterType, pauseAfterDelete])
-
-  return { displayText, roleIndex }
+  return <canvas ref={canvasRef} data-print-hide className="absolute inset-0 pointer-events-none z-[1]" />
 }
 
 // ---------------------------------------------------------------------------
@@ -181,6 +140,32 @@ function HomeToc() {
   const [visible, setVisible] = useState(false)
   const [activeId, setActiveId] = useState('')
   const [tocOpen, setTocOpen] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  // Open menu: focus the current section, Escape closes and returns focus, Tab stays inside.
+  useEffect(() => {
+    if (!tocOpen) return
+    const items = () => [...(menuRef.current?.querySelectorAll<HTMLButtonElement>('button') ?? [])]
+    const current = menuRef.current?.querySelector<HTMLButtonElement>('button[aria-current]')
+    ;(current ?? items()[0])?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        setTocOpen(false)
+        triggerRef.current?.focus()
+      } else if (e.key === 'Tab') {
+        const list = items()
+        if (list.length === 0) return
+        const idx = list.indexOf(document.activeElement as HTMLButtonElement)
+        const next = e.shiftKey ? (idx <= 0 ? list.length - 1 : idx - 1) : (idx === list.length - 1 ? 0 : idx + 1)
+        e.preventDefault()
+        list[next].focus()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [tocOpen])
 
   useEffect(() => {
     const check = () => {
@@ -230,6 +215,7 @@ function HomeToc() {
   const activeIdx = HOME_TOC_SECTIONS.findIndex(s => s.id === activeId)
   const lastIdx = HOME_TOC_SECTIONS.length - 1
   const progressFrac = activeIdx >= 0 ? activeIdx / lastIdx : 0
+  const activeLabel = activeIdx >= 0 ? HOME_TOC_SECTIONS[activeIdx].label : 'Sections'
 
   const tocNav = (
     <nav aria-label="Table of contents" className="relative">
@@ -258,6 +244,7 @@ function HomeToc() {
               />
               <button
                 onClick={() => scrollTo(section.id)}
+                aria-current={isActive ? 'location' : undefined}
                 className={`text-left text-[13px] tracking-wide py-1 transition-all duration-300 ${
                   isActive ? 'text-primary font-semibold translate-x-0.5'
                   : isPast ? 'text-foreground/70'
@@ -282,26 +269,40 @@ function HomeToc() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -12 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            data-print-hide
             className="hidden 2xl:block fixed top-24 left-[max(1rem,calc(50%-46rem))] w-48 max-h-[calc(100vh-8rem)] overflow-visible z-30"
           >
             {tocNav}
           </motion.div>
 
+          {/* Below 2xl the sidebar would collide with the content column, so the menu lives in a
+              top-left pill (same shape as GlobalNav's article breadcrumb). The bottom-right corner
+              belongs to the chat launcher. */}
           <motion.button
-            initial={hasRevealed ? { opacity: 0, scale: 0.8 } : false}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            transition={{ duration: 0.3 }}
+            ref={triggerRef}
+            initial={hasRevealed ? { opacity: 0, y: -8 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             onClick={() => setTocOpen(o => !o)}
-            className="2xl:hidden fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center"
-            aria-label="Toggle table of contents"
+            aria-expanded={tocOpen}
+            aria-controls="home-toc-menu"
+            data-print-hide
+            className="2xl:hidden fixed top-4 left-6 z-50 inline-flex items-center gap-2 h-10 pl-3.5 pr-3 rounded-full bg-card/90 backdrop-blur-md border border-border shadow-lg text-sm font-medium text-foreground hover:border-primary/50 transition-colors"
           >
-            <List className="w-5 h-5" />
+            <List className="w-4 h-4 text-primary" aria-hidden="true" />
+            <span><span className="sr-only">Section: </span>{activeLabel}</span>
+            <ChevronDown className={`w-3.5 h-3.5 text-muted-foreground transition-transform duration-200 ${tocOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
           </motion.button>
           {tocOpen && (
             <>
-              <div className="2xl:hidden fixed inset-0 bg-background/60 backdrop-blur-sm z-40" onClick={() => setTocOpen(false)} />
-              <div className="2xl:hidden fixed bottom-20 right-6 z-50 w-64 max-h-[70vh] overflow-y-auto bg-card border border-border rounded-xl shadow-xl p-4">
+              <div className="2xl:hidden fixed inset-0 bg-background/60 z-40" onClick={() => setTocOpen(false)} aria-hidden="true" />
+              <div
+                ref={menuRef}
+                id="home-toc-menu"
+                data-print-hide
+                className="2xl:hidden fixed top-16 left-6 z-50 w-64 max-h-[70vh] overflow-y-auto bg-card border border-border rounded-xl shadow-xl p-4"
+              >
                 {tocNav}
               </div>
             </>
@@ -360,6 +361,47 @@ function AnimatedSection({ children, className = '', delay = 0 }: { children: Re
   )
 }
 
+/** Meta description: as many whole sentences of the summary as fit in ~160 characters. */
+function seoDescription(text: string, max = 160) {
+  let out = ''
+  for (const sentence of text.match(/[^.!?]+[.!?]+/g) ?? [text]) {
+    if ((out + sentence).trim().length > max) break
+    out += sentence
+  }
+  return (out || text.slice(0, max)).trim()
+}
+
+// ---------------------------------------------------------------------------
+// Hero contact row
+// ---------------------------------------------------------------------------
+function CopyEmailButton() {
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!copied) return
+    const t = setTimeout(() => setCopied(false), 2000)
+    return () => clearTimeout(t)
+  }, [copied])
+
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(PROFILE.email)
+          setCopied(true)
+        } catch { /* clipboard blocked: the mailto link beside it still works */ }
+      }}
+      className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-border bg-background/80 text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors"
+      aria-label={copied ? 'Email address copied' : 'Copy email address'}
+    >
+      {copied ? <Check className="w-4 h-4 text-primary" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+      <span className="sr-only" aria-live="polite">{copied ? 'Copied' : ''}</span>
+    </button>
+  )
+}
+
+/** Opens the chat widget without importing it: FloatingChat listens for this event. */
+
 function SectionHeading({ icon: Icon, children }: { icon: typeof Briefcase; children: React.ReactNode }) {
   return (
     <h2 className="font-display text-2xl font-semibold mb-8 flex items-center gap-3">
@@ -376,33 +418,25 @@ function SectionHeading({ icon: Icon, children }: { icon: typeof Briefcase; chil
 // ---------------------------------------------------------------------------
 export default function App() {
   const hydrated = useHydrated()
-  const { displayText: roleText } = useTypewriterRotation(HERO_ROLES)
 
   useHomeSeo({
     title: `${PROFILE.name} — ${PROFILE.title}`,
-    description: PROFILE.summary.slice(0, 155),
+    description: seoDescription(PROFILE.summary),
   })
 
   return (
     <main className="min-h-screen bg-background bg-[length:24px_24px] [background-image:radial-gradient(circle,hsl(var(--dot-grid))_1px,transparent_1px)]">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-primary-foreground focus:font-medium focus:shadow-lg"
-      >
-        Skip to content
-      </a>
-
       <HomeToc />
 
       {/* Hero */}
-      <header id="main-content" className="relative overflow-hidden">
+      <header className="relative overflow-hidden">
         <GridSnakes />
         <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-accent/5 to-transparent" />
-        <div className="absolute top-0 right-[max(0px,calc(50%-40rem))] w-[600px] h-[600px] rounded-full blur-3xl -translate-y-1/3 translate-x-1/3 hidden sm:block animate-[hero-glow_8s_ease-in-out_infinite]" style={{ backgroundColor: 'hsl(var(--hero-orb-primary))' }} />
-        <div className="absolute bottom-0 left-[max(0px,calc(50%-40rem))] w-[550px] h-[550px] rounded-full blur-3xl translate-y-1/3 -translate-x-1/3 hidden sm:block animate-[hero-glow_11s_ease-in-out_infinite_reverse]" style={{ backgroundColor: 'hsl(var(--hero-orb-accent))' }} />
+        <div className="absolute top-0 right-[max(0px,calc(50%-40rem))] w-[600px] h-[600px] rounded-full blur-3xl -translate-y-1/3 translate-x-1/3 hidden sm:block animate-[hero-glow_8s_ease-in-out_infinite] motion-reduce:animate-none" data-print-hide style={{ backgroundColor: 'hsl(var(--hero-orb-primary))' }} />
+        <div className="absolute bottom-0 left-[max(0px,calc(50%-40rem))] w-[550px] h-[550px] rounded-full blur-3xl translate-y-1/3 -translate-x-1/3 hidden sm:block animate-[hero-glow_11s_ease-in-out_infinite_reverse] motion-reduce:animate-none" data-print-hide style={{ backgroundColor: 'hsl(var(--hero-orb-accent))' }} />
 
-        <div className="relative max-w-5xl mx-auto px-6 pt-20 pb-16 md:pt-32 md:pb-20">
-          <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12">
+        <div className="relative max-w-5xl mx-auto px-6 pt-16 pb-16 md:pt-32 md:pb-20">
+          <div className="flex flex-col md:flex-row items-center gap-6 md:gap-12">
             {/* Avatar */}
             <motion.div
               initial={hydrated ? { opacity: 0, scale: 0.8 } : false}
@@ -410,13 +444,13 @@ export default function App() {
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               className="relative shrink-0"
             >
-              <div className="relative w-40 h-40 md:w-48 md:h-48">
+              <div className="relative w-28 h-28 sm:w-40 sm:h-40 md:w-48 md:h-48">
                 <div className="absolute inset-0 rounded-full bg-gradient-theme-30 blur-xl" />
                 <div className="absolute inset-0 rounded-full bg-gradient-to-br from-white/20 to-white/5 md:backdrop-blur-sm border border-white/20 shadow-2xl" />
                 <div className="absolute inset-2 rounded-full bg-gradient-theme-50 p-[2px]">
                   <div className="w-full h-full rounded-full overflow-hidden bg-card">
                     <picture>
-                      {/* <source srcSet="/headshot.webp" type="image/webp" /> */}
+                      <source srcSet="/headshot.webp" type="image/webp" />
                       <img
                         src="/headshot.png"
                         alt={PROFILE.name}
@@ -444,46 +478,68 @@ export default function App() {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="text-center md:text-left"
             >
-              <p className="text-lg text-muted-foreground mb-2">Hi, I'm {PROFILE.name}</p>
-              <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-4 leading-tight">
-                <span className="text-gradient-theme">{hydrated ? roleText : HERO_ROLES[0]}</span>
-                {hydrated && <span className="inline-block w-[3px] h-[0.85em] bg-primary ml-1 rounded-sm translate-y-[2px]" style={{ animation: 'blink 1s step-end infinite' }} />}
-                <br />
+              <p className="text-base md:text-lg mb-3">
+                <span className="font-semibold text-foreground">{PROFILE.name}</span>
+                <span className="block sm:inline text-muted-foreground"><span className="hidden sm:inline" aria-hidden="true"> · </span>{PROFILE.title}</span>
+              </p>
+              <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-4 leading-tight text-balance">
                 {PROFILE.tagline}
               </h1>
 
-              <p className="text-base md:text-lg text-muted-foreground leading-relaxed max-w-xl mb-6">
+              <p className="text-base md:text-lg text-muted-foreground leading-relaxed max-w-xl mx-auto md:mx-0 mb-4">
                 {PROFILE.summary}
               </p>
+              <p className="text-sm font-medium text-foreground mb-6">{PROFILE.availability}</p>
 
-              <div className="flex flex-wrap justify-center md:justify-start gap-3">
-                <a
-                  href={`mailto:${PROFILE.email}`}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:brightness-110 transition-all"
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
+                <div className="inline-flex items-center gap-1.5">
+                  <a
+                    href={`mailto:${PROFILE.email}`}
+                    className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:brightness-110 transition-all"
+                  >
+                    <Mail className="w-4 h-4" aria-hidden="true" />
+                    {PROFILE.email}
+                  </a>
+                  <CopyEmailButton />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openChat()}
+                  data-chat-cta
+                  className="group/ask inline-flex items-center gap-2 h-10 px-4 rounded-full border border-primary/40 text-sm font-medium text-primary hover:bg-primary/10 hover:border-primary/60 transition-colors"
                 >
-                  <Mail className="w-3.5 h-3.5" />
-                  {PROFILE.email}
-                </a>
+                  Ask my AI about my work
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover/ask:translate-x-0.5" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="mt-5 flex flex-wrap items-center justify-center md:justify-start gap-x-5 gap-y-2 text-sm text-muted-foreground">
+                {PROFILE.resumeUrl && (
+                  <a href={PROFILE.resumeUrl} download className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
+                    <FileDown className="w-4 h-4" aria-hidden="true" />
+                    Résumé (PDF)
+                  </a>
+                )}
                 <a
                   href={PROFILE.github}
                   target="_blank"
                   rel="me noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-background/80 backdrop-blur-sm text-sm font-medium text-foreground hover:border-primary/50 transition-colors"
+                  className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
                 >
-                  <Github className="w-3.5 h-3.5" />
+                  <Github className="w-4 h-4" aria-hidden="true" />
                   {PROFILE.githubHandle}
                 </a>
                 <a
                   href={PROFILE.linkedin}
                   target="_blank"
                   rel="me noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-background/80 backdrop-blur-sm text-sm font-medium text-foreground hover:border-primary/50 transition-colors"
+                  className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
                 >
-                  <LinkedInLogo className="w-3.5 h-3.5 text-[hsl(var(--linkedin))]" />
+                  <LinkedInLogo className="w-4 h-4" />
                   LinkedIn
                 </a>
-                <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-border/50 text-sm text-muted-foreground">
-                  <MapPin className="w-3.5 h-3.5" />
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4" aria-hidden="true" />
                   {PROFILE.location}
                 </span>
               </div>
@@ -609,7 +665,7 @@ export default function App() {
           <AnimatedSection>
             <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">Let's talk</h2>
             <p className="text-muted-foreground mb-8 max-w-xl mx-auto">
-              Open to senior software engineering, ML, and AI/agent-focused roles.
+              {PROFILE.availability}
             </p>
           </AnimatedSection>
           <AnimatedSection delay={0.1}>
@@ -630,6 +686,16 @@ export default function App() {
                 <LinkedInLogo className="w-4 h-4 text-[hsl(var(--linkedin))]" />
                 LinkedIn
               </a>
+              {PROFILE.resumeUrl && (
+                <a
+                  href={PROFILE.resumeUrl}
+                  download
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-border hover:border-primary/50 transition-colors duration-200 hover:bg-primary/5"
+                >
+                  <FileDown className="w-4 h-4" aria-hidden="true" />
+                  Résumé (PDF)
+                </a>
+              )}
             </div>
           </AnimatedSection>
           <p className="mt-12 text-xs text-muted-foreground">

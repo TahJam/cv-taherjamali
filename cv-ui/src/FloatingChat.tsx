@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import {
   X,
   Send,
@@ -12,6 +12,7 @@ import {
   FileText,
   Mic,
   PhoneOff,
+  RotateCcw,
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -19,17 +20,21 @@ import { getSectionLabels, getPageTitles } from './articles/registry';
 import type { RagSource } from './types';
 import { useVoiceMode } from './useVoiceMode';
 import VoiceOrb from './VoiceOrb';
+import { OPEN_CHAT_EVENT, type OpenChatDetail } from './open-chat';
 
 // English-only chat UI strings. This used to come from src/i18n.ts (bilingual,
 // removed in Phase 1) — inlined here since it's ~15 strings for a
 // single-language site, not worth a translation layer.
 const CHAT_STRINGS = {
   title: 'TJ',
+  launcherLabel: "Ask TJ, Taher's AI, about his work",
   subtitle: 'Ask me about my experience',
   greeting: "Hi! I'm **TJ**, the AI version of Taher. Ask me anything: experience, projects, what drives me.",
   placeholder: 'Type your question...',
-  error: 'Error sending. Please try again.',
-  offline: "Looks like you're offline. Check your connection and try again.",
+  error: "That message didn't go through.",
+  offline: "You're offline, so that message didn't go through. Reconnect and try again.",
+  retry: 'Try again',
+  emailInstead: 'Email Taher instead',
   contactCtaTitle: 'Want to talk directly?',
   email: 'taher2152@gmail.com',
   typingIndicator: 'Typing...',
@@ -64,6 +69,19 @@ interface Message {
   content: string;
   ragSources?: RagSource[];
   ragDegraded?: boolean;
+  /** Set on the assistant bubble that replaced a reply which never arrived. */
+  failed?: boolean;
+}
+
+/** History sent to the API: drops failed replies and the question each one belongs to, so a
+ *  retry (or the next question) never carries the error text or a duplicate question. */
+function historyForApi(list: Message[], greeting: string): Message[] {
+  return list.filter(
+    (m, i) =>
+      !m.failed &&
+      !(m.role === 'user' && list[i + 1]?.failed) &&
+      (m.role !== 'assistant' || m.content !== greeting),
+  );
 }
 
 const PromptIcon = ({ icon }: { icon: string }) => {
@@ -79,7 +97,8 @@ const PromptIcon = ({ icon }: { icon: string }) => {
 
 // Hook para detectar móvil
 function useIsMobile() {
-  const [isMobile, setIsMobile] = useState(false);
+  // Read the width up front (this widget is client-only) so the first paint is already right.
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 640);
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 640);
@@ -152,12 +171,23 @@ function saveSession(messages: Message[], sessionId: string) {
 export default function FloatingChat() {
   const t = CHAT_STRINGS;
   const [isOpen, setIsOpen] = useState(() => window.location.hash === '#chat');
+  // A question handed over by a page (open-chat.ts), sent once the chat is idle
+  const [pendingQuery, setPendingQuery] = useState<string | null>(null);
 
-  // Open chat when navigating to #chat
+  // Open chat when navigating to #chat, or when a page CTA asks (App's "Ask my AI" button)
   useEffect(() => {
     const onHash = () => { if (window.location.hash === '#chat') setIsOpen(true) }
+    const onOpen = (e: Event) => {
+      setIsOpen(true)
+      const query = (e as CustomEvent<OpenChatDetail | undefined>).detail?.query?.trim()
+      if (query) setPendingQuery(query)
+    }
     window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    window.addEventListener(OPEN_CHAT_EVENT, onOpen)
+    return () => {
+      window.removeEventListener('hashchange', onHash)
+      window.removeEventListener(OPEN_CHAT_EVENT, onOpen)
+    }
   }, [])
 
   const [immersive, setImmersive] = useState(false);
@@ -194,6 +224,8 @@ export default function FloatingChat() {
   const isAtBottomRef = useRef(true);
 
   const isMobile = useIsMobile();
+  const reduceMotion = useReducedMotion();
+
 
   // --- Voice mode (Phase 5b) ---
   const voice = useVoiceMode();
@@ -319,6 +351,19 @@ export default function FloatingChat() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // On phones, a page's own "ask the AI" CTA ([data-chat-cta]) stands in for the launcher while it's
+  // on screen, so the fixed circle doesn't sit on top of the hero's links. Pages without one keep it.
+  // null = not measured yet: keep the launcher hidden on phones until we know, so it never flashes in.
+  const [ctaInView, setCtaInView] = useState<boolean | null>(null);
+  useEffect(() => {
+    const cta = document.querySelector('[data-chat-cta]');
+    if (!cta) { setCtaInView(false); return; }
+    const io = new IntersectionObserver(([entry]) => setCtaInView(entry.isIntersecting));
+    io.observe(cta);
+    return () => io.disconnect();
+  }, [location.pathname]);
+  const hideLauncher = isMobile && ctaInView !== false && !isOpen;
+
   /** Drain fullTextRef character-by-character for smooth typing effect */
   const startDrain = () => {
     if (drainTimerRef.current) return; // already draining
@@ -354,13 +399,13 @@ export default function FloatingChat() {
     }, 30);
   };
 
-  const sendMessage = async (messageText?: string) => {
+  const sendMessage = async (messageText?: string, baseHistory?: Message[]) => {
     const text = messageText || input.trim();
     if (!text || isLoading) return;
 
-    setInput('');
+    if (!baseHistory) setInput('');
     setShowPrompts(false);
-    setMessages((prev) => [...prev, { role: 'user', content: text }]);
+    setMessages((prev) => [...(baseHistory ?? prev), { role: 'user', content: text }]);
     setIsLoading(true);
 
     // Reset streaming state
@@ -391,9 +436,7 @@ export default function FloatingChat() {
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal,
         body: JSON.stringify({
-          messages: [...messages, { role: 'user', content: text }].filter(
-            (m) => m.role !== 'assistant' || m.content !== t.greeting,
-          ),
+          messages: historyForApi([...(baseHistory ?? messages), { role: 'user', content: text }], t.greeting),
           sessionId,
           currentPage: location.pathname,
         }),
@@ -495,7 +538,7 @@ export default function FloatingChat() {
           if (last?.role === 'assistant' && last.content === '') {
             return [
               ...prev.slice(0, -1),
-              { role: 'assistant', content: errorMsg },
+              { role: 'assistant', content: errorMsg, failed: true },
             ];
           }
           return prev;
@@ -519,10 +562,10 @@ export default function FloatingChat() {
         if (last?.role === 'assistant' && last.content === '') {
           return [
             ...prev.slice(0, -1),
-            { role: 'assistant', content: errorMsg },
+            { role: 'assistant', content: errorMsg, failed: true },
           ];
         }
-        return [...prev, { role: 'assistant', content: errorMsg }];
+        return [...prev, { role: 'assistant', content: errorMsg, failed: true }];
       });
     } finally {
       setIsLoading(false);
@@ -536,79 +579,113 @@ export default function FloatingChat() {
     }
   };
 
+  // Send a handed-over question exactly once, waiting out any reply still in flight
+  useEffect(() => {
+    if (!pendingQuery || isLoading) return
+    setPendingQuery(null)
+    sendMessage(pendingQuery)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingQuery, isLoading])
+
   const handlePromptClick = (query: string) => {
     sendMessage(query);
+  };
+
+  // Re-send the question whose reply failed, without the failed pair in the history.
+  const retryLast = () => {
+    const last = messages.length - 1;
+    const question = messages[last - 1];
+    if (!messages[last]?.failed || question?.role !== 'user') return;
+    sendMessage(question.content, messages.slice(0, last - 1));
   };
 
   if (immersive) return null;
 
   return (
     <>
-      {/* Chat Button - avatar con animación sutil */}
-      <motion.button
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-        onClick={() => {
-          if (isOpen) abortRef.current?.abort();
-          setIsOpen(!isOpen);
-        }}
-        className="fixed z-50 w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow"
-        style={{
-          bottom: 'max(1.5rem, env(safe-area-inset-bottom, 0px) + 0.5rem)',
-          right: 'max(1.5rem, env(safe-area-inset-right, 0px) + 0.5rem)',
-        }}
-        aria-label={isOpen ? 'Close chat with TJ' : 'Open chat with TJ'}
-      >
-        <AnimatePresence mode="wait">
-          {isOpen ? (
-            <motion.div
-              key="close"
-              initial={{ rotate: -90, opacity: 0 }}
-              animate={{ rotate: 0, opacity: 1 }}
-              exit={{ rotate: 90, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="w-full h-full rounded-full bg-gradient-theme flex items-center justify-center"
+      {/* Chat Button — hidden on phones while the page's own chat CTA is on screen */}
+      <AnimatePresence>
+      {!hideLauncher && (
+        <motion.button
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.8 }}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+          onClick={() => {
+            if (isOpen) abortRef.current?.abort();
+            setIsOpen(!isOpen);
+          }}
+          data-print-hide
+          className="group/launcher fixed z-50 w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow"
+          style={{
+            bottom: 'max(1.5rem, env(safe-area-inset-bottom, 0px) + 0.5rem)',
+            right: 'max(1.5rem, env(safe-area-inset-right, 0px) + 0.5rem)',
+          }}
+          aria-label={isOpen ? 'Close chat with TJ' : t.launcherLabel}
+        >
+          {/* Says what the circle is: an AI that answers questions about Taher, not a live human chat */}
+          {!isOpen && (
+            <span
+              aria-hidden="true"
+              className="hidden sm:block pointer-events-none absolute right-full mr-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-lg bg-card border border-border px-3 py-1.5 text-sm font-medium text-foreground shadow-lg opacity-0 translate-x-1 transition-all duration-200 group-hover/launcher:opacity-100 group-hover/launcher:translate-x-0 group-focus-visible/launcher:opacity-100 group-focus-visible/launcher:translate-x-0"
             >
-              <X className="w-6 h-6 text-white" aria-hidden="true" />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="open"
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.8, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="relative w-full h-full"
-            >
-              {/* Avatar — monogram placeholder until a real headshot is wired in (same as hero) */}
-              <div
-                className="w-full h-full rounded-full bg-gradient-theme flex items-center justify-center text-white font-display font-bold text-lg"
-                aria-hidden="true"
-              >
-                TJ
-              </div>
-              {/* Pulse ring animation */}
-              <motion.div
-                className="absolute inset-0 rounded-full border-2 border-primary"
-                animate={{
-                  scale: [1, 1.15, 1],
-                  opacity: [0.7, 0, 0.7],
-                }}
-                transition={{
-                  duration: 2.5,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                }}
-              />
-              {/* Online indicator */}
-              <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 border-2 border-background rounded-full" />
-            </motion.div>
+              {t.launcherLabel}
+            </span>
           )}
-        </AnimatePresence>
-      </motion.button>
+          <AnimatePresence mode="wait">
+            {isOpen ? (
+              <motion.div
+                key="close"
+                initial={{ rotate: -90, opacity: 0 }}
+                animate={{ rotate: 0, opacity: 1 }}
+                exit={{ rotate: 90, opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="w-full h-full rounded-full bg-gradient-theme flex items-center justify-center"
+              >
+                <X className="w-6 h-6 text-white" aria-hidden="true" />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="open"
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.8, opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="relative w-full h-full"
+              >
+                {/* Avatar — monogram placeholder until a real headshot is wired in (same as hero) */}
+                <div
+                  className="w-full h-full rounded-full bg-gradient-theme flex items-center justify-center text-white font-display font-bold text-lg"
+                  aria-hidden="true"
+                >
+                  TJ
+                </div>
+                {/* Pulse ring: a short "this is here" hint after the launcher appears (two
+                    ripples, then gone), not a loop competing with the page. Not rendered under
+                    reduced motion, where MotionConfig would still animate its opacity. */}
+                {!reduceMotion && <motion.div
+                  className="absolute inset-0 rounded-full border-2 border-primary pointer-events-none"
+                  initial={{ scale: 1, opacity: 0 }}
+                  animate={{
+                    scale: [1, 1.25],
+                    opacity: [0.6, 0],
+                  }}
+                  transition={{
+                    duration: 1.4,
+                    delay: 1.2,
+                    repeat: 1,
+                    repeatDelay: 0.4,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                />}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.button>
+      )}
+      </AnimatePresence>
 
       {/* Chat Panel - Fullscreen en móvil, flotante en desktop */}
       <AnimatePresence>
@@ -616,6 +693,7 @@ export default function FloatingChat() {
           <motion.div
             ref={chatContainerRef}
             role="dialog"
+            data-print-hide
             aria-modal="true"
             aria-label="Chat with TJ"
             initial={isMobile ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.95 }}
@@ -820,6 +898,28 @@ export default function FloatingChat() {
                           message.content
                         )}
                       </div>
+                      {/* Failed reply: re-send the same question, or reach Taher directly */}
+                      {message.failed && (
+                        <div className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2 px-1 ${isMobile ? 'text-sm' : 'text-xs'}`}>
+                          {i === messages.length - 1 && !isLoading && (
+                            <button
+                              onClick={retryLast}
+                              className={`inline-flex items-center gap-1.5 rounded-full font-medium bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 hover:border-primary/40 active:bg-primary/30 transition-colors duration-200 ${
+                                isMobile ? 'px-4 py-2 min-h-[44px]' : 'px-3 py-1'
+                              }`}
+                            >
+                              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                              {t.retry}
+                            </button>
+                          )}
+                          <a
+                            href={`mailto:${t.email}`}
+                            className="text-muted-foreground underline underline-offset-2 hover:text-foreground transition-colors"
+                          >
+                            {t.emailInstead}
+                          </a>
+                        </div>
+                      )}
                       {/* RAG source badges — shown after streaming completes */}
                       {message.role === 'assistant' && message.ragSources && message.ragSources.length > 0 && !isLoading && !isStreaming && (
                         <div className="flex flex-wrap gap-1.5 mt-2 px-1">

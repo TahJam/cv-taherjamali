@@ -2,6 +2,7 @@ import { StrictMode, lazy, Suspense, useState, useEffect, useRef, type ReactNode
 import { hydrateRoot, createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route, useLocation, Link } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
+import { MotionConfig } from 'motion/react'
 import './index.css'
 import App from './App.tsx'
 import GlobalNav from './GlobalNav.tsx'
@@ -61,6 +62,27 @@ function PageTransition({ children }: { children: ReactNode }) {
   )
 }
 
+// First focusable element on every route, so it skips GlobalNav's theme toggle. Handled in JS
+// rather than as a router hash change: PageTransition's hash scroll would flash-highlight the
+// whole page wrapper.
+function SkipLink() {
+  return (
+    <a
+      href="#main-content"
+      data-print-hide
+      onClick={(e) => {
+        e.preventDefault()
+        const target = document.getElementById('main-content')
+        target?.focus({ preventScroll: true })
+        target?.scrollIntoView({ block: 'start' })
+      }}
+      className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-primary-foreground focus:font-medium focus:shadow-lg"
+    >
+      Skip to content
+    </a>
+  )
+}
+
 function ConditionalNav() {
   const { pathname } = useLocation()
   if (pathname.startsWith('/ops')) return null
@@ -102,23 +124,28 @@ function NotFound() {
 const root = document.getElementById('root')!
 const app = (
   <StrictMode>
-    <BrowserRouter>
-      <ConditionalNav />
-      <PageTransition>
-        <Suspense fallback={null}>
-          <Routes>
-            <Route path="/" element={<App />} />
-            <Route path="/ops" element={<OpsDashboard />} />
-            {articleRoutes.map(({ slug, Page }) => (
-              <Route key={slug} path={`/${slug}`} element={<Page />} />
-            ))}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
-      </PageTransition>
-      <ConditionalChat />
-      <Analytics />
-    </BrowserRouter>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <SkipLink />
+        <ConditionalNav />
+        <div id="main-content" tabIndex={-1} className="outline-none">
+          <PageTransition>
+            <Suspense fallback={null}>
+              <Routes>
+                <Route path="/" element={<App />} />
+                <Route path="/ops" element={<OpsDashboard />} />
+                {articleRoutes.map(({ slug, Page }) => (
+                  <Route key={slug} path={`/${slug}`} element={<Page />} />
+                ))}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </PageTransition>
+        </div>
+        <ConditionalChat />
+        <Analytics />
+      </BrowserRouter>
+    </MotionConfig>
   </StrictMode>
 )
 

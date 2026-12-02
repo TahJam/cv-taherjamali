@@ -20,7 +20,10 @@ export const PROFILE = {
   linkedin: 'https://linkedin.com/in/taher-jamali',
   linkedinHandle: 'linkedin.com/in/taher-jamali',
   summary:
-    "I build AI agents and security automation that hold up in production, not just in demos. My flagship project is an autonomous multi-agent system that pentests cloud applications end-to-end — but the thread through most of my work is the same: find the manual, error-prone process and replace it with a system that runs itself, catches its own failures loudly, and scales past the point a human could keep up.",
+    'I build AI agents and security automation that hold up in production, not just in demos. My flagship is an autonomous multi-agent system that pentests cloud applications end-to-end. The pattern behind most of my work: replace the manual process with one that runs itself.',
+  availability: 'Open to senior software engineering, ML, and AI/agent-focused roles.',
+  /** Set to '/resume.pdf' once the file is in public/; the hero and footer links render only when set. */
+  resumeUrl: null as string | null,
 } as const
 
 export interface SkillGroup {
@@ -71,9 +74,10 @@ export interface ExperienceEntry {
 
 export const EXPERIENCE: ExperienceEntry[] = [
   {
-    company: 'Siri Info Solutions, Client: Apple — SAP Business Technology Platform (BTP) Team',
+    company: 'Siri Info Solutions · Client: Apple (SAP BTP team)',
     role: 'Software Engineer — Platform Security, Infrastructure & AI/ML',
     period: '2024 – Present',
+    location: 'Austin, TX',
     bullets: [
       'Designed and built an autonomous multi-agent AI penetration-testing system (Python, Claude, Gemini) that discovers and tests production applications end-to-end — blackbox and whitebox — reaching 95% single-pass accuracy on a 24-case benchmark, and used the benchmark to decide which model to route to security-critical vs. high-volume scanning.',
       'Root-caused a production bug that caused up to 68x redundant scheduled work per application; replaced the compensating retry logic with a durable, structurally-enforced queue that eliminated the failure class instead of papering over it.',
@@ -85,7 +89,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
   {
     company: 'Chirality Research Inc',
     role: 'Data Scientist',
-    period: 'Nov 2022 – Aug 2023',
+    period: '2022 – 2023',
     location: 'Houston, TX',
     bullets: [
       'Developed end-to-end ML solutions — data preprocessing, feature engineering, model training and evaluation — reducing operational downtime by 20%.',
@@ -107,7 +111,7 @@ export const PROJECTS: ProjectEntry[] = [
   {
     title: 'This Site — AI-Powered Digital CV',
     description:
-      'A production LLM app behind my CV: a two-service architecture, agentic RAG on Supabase pgvector, a 56-case eval suite (98% pass), six-layer prompt-injection defense, an LLMOps dashboard, and real-time voice on the Gemini Live API. Forked from an open-source portfolio and rebuilt phase by phase.',
+      'A production LLM app behind my CV: a two-service architecture, agentic RAG on Supabase pgvector, a 67-case eval suite (93% latest pass rate), six-layer prompt-injection defense, an LLMOps dashboard, and real-time voice on the Gemini Live API. Forked from an open-source portfolio and rebuilt phase by phase.',
     tech: ['React', 'TypeScript', 'Vercel', 'Claude', 'Gemini Live', 'Supabase pgvector', 'Langfuse'],
     href: '/building-this-site',
   },
