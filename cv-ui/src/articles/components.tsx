@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { Download, Copy, Check, ExternalLink, Clock } from 'lucide-react'
 import { EditorModeProvider, EditorLabel, H2, StepList, Accordion } from './content-types'
 import { PROFILE } from '../cv-data'
+import { openChat } from '../open-chat'
+import './article.css'
 
 // ---------------------------------------------------------------------------
 // Inline utilities
@@ -49,7 +51,7 @@ export { H2 as AnchorHeading } from './content-types'
 export function ArticleLayout({ children }: { children: React.ReactNode }) {
   return (
     <EditorModeProvider>
-      <div className="min-h-screen bg-background text-foreground">
+      <div className="cs-page min-h-screen bg-background text-foreground">
         <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
           {children}
         </main>
@@ -77,6 +79,8 @@ interface ArticleHeaderProps {
   authorUrl?: string
   authorBio?: string
   avatarSrc?: string | null
+  /** The question the band's "Ask TJ" line hands TJ (defaults to one about this case study) */
+  ask?: { label: string; query: string }
   editorId?: string
 }
 
@@ -100,57 +104,41 @@ export function ArticleHeader({
   authorUrl = '/',
   authorBio,
   avatarSrc = PROFILE.photo,
+  ask,
 }: ArticleHeaderProps) {
+  const askTj = ask ?? { label: 'Ask TJ about this case study', query: `Tell me about Taher's case study "${h1}".` }
   return (
-    <header className="mb-10">
-      <p className="text-primary font-medium text-sm mb-3 tracking-wide uppercase">
-        {kickerLink ? (
-          kicker.split(/<a>|<\/a>/).map((part, i) =>
-            i === 1 ? (
-              <a key={i} href={kickerLink} target="_blank" rel="noopener noreferrer nofollow" className="hover:underline">{part}</a>
-            ) : (
-              <span key={i}>{part}</span>
+    <header className="cs-band" data-article-band>
+      <div className="cs-inner">
+      <h1>{h1}</h1>
+      <p className="cs-subtitle">{subtitle}</p>
+      <div className="cs-meta">
+        <span className="cs-kicker">
+          {kickerLink ? (
+            kicker.split(/<a>|<\/a>/).map((part, i) =>
+              i === 1 ? (
+                <a key={i} href={kickerLink} target="_blank" rel="noopener noreferrer nofollow">{part}</a>
+              ) : (
+                <span key={i}>{part}</span>
+              )
             )
-          )
-        ) : kicker}
-      </p>
-      <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-foreground leading-tight mb-4">
-        {h1}
-      </h1>
-      <p className="text-xl text-muted-foreground leading-relaxed mb-6">
-        {subtitle}
-      </p>
-      <div className="flex items-center gap-3 pb-6 border-b border-border">
-        {avatarSrc && (
-          <img
-            src={avatarSrc}
-            alt={authorName}
-            className="w-10 h-10 rounded-full object-cover"
-            width={40}
-            height={40}
-          />
+          ) : kicker}
+        </span>
+        {avatarSrc && <img src={avatarSrc} alt="" width={72} height={72} />}
+        <a href={authorUrl} rel="author">{authorName}</a>
+        {authorBio && <span>{authorBio}</span>}
+        {dateISO ? <time dateTime={dateISO}>{date}</time> : <span>{date}</span>}
+        <span className="inline-flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" aria-hidden="true" />{readingTime}</span>
+        {dateModifiedISO && dateModifiedISO !== dateISO && (
+          <span>Updated <time dateTime={dateModifiedISO}>{formatDateHuman(dateModifiedISO)}</time></span>
         )}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <a
-              href={authorUrl}
-              rel="author"
-              className="font-medium text-foreground hover:text-primary transition-colors"
-            >
-              {authorName}
-            </a>
-          </div>
-          {authorBio && <p className="text-xs text-muted-foreground">{authorBio}</p>}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-            {dateISO ? <time dateTime={dateISO}>{date}</time> : <span>{date}</span>}
-            <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{readingTime}</span>
-            {dateModifiedISO && dateModifiedISO !== dateISO && (
-              <span className="text-xs text-muted-foreground/80">
-                · Updated <time dateTime={dateModifiedISO}>{formatDateHuman(dateModifiedISO)}</time>
-              </span>
-            )}
-          </div>
-        </div>
+      </div>
+      <div className="cs-tj">
+        <span className="cs-lamp" aria-hidden="true" />
+        <button type="button" className="cs-ask" onClick={() => openChat(askTj.query)}>
+          {askTj.label}<small>text or voice</small>
+        </button>
+      </div>
       </div>
     </header>
   )
@@ -162,40 +150,28 @@ export function ArticleHeader({
 
 export function ArticleFooter() {
   return (
-    <footer className="mt-16 pt-8 border-t border-border">
-      <div className="flex items-start gap-3 mb-6">
-        {PROFILE.photo && (
-          <img
-            src={PROFILE.photo}
-            alt={PROFILE.name}
-            className="w-12 h-12 rounded-full shrink-0 object-cover"
-            width={48}
-            height={48}
-          />
-        )}
+    <footer className="cs-close">
+      <div className="cs-inner">
+      <div className="cs-close-who">
+        {PROFILE.photo && <img src={PROFILE.photo} alt={PROFILE.name} width={112} height={112} />}
         <div>
-          <p className="font-medium text-foreground">{PROFILE.name}</p>
-          <p className="text-sm text-muted-foreground">{PROFILE.title}</p>
+          <p className="cs-close-name">{PROFILE.name}</p>
+          <p className="cs-close-title">{PROFILE.title}</p>
         </div>
       </div>
-      <p className="text-sm text-muted-foreground leading-relaxed mb-1">{PROFILE.tagline}</p>
-      <Link
-        to="/"
-        className="inline-block text-sm text-primary hover:underline transition-colors mb-6"
-      >
-        More about me →
-      </Link>
-      <div className="flex gap-3 mb-8">
-        <a href={PROFILE.linkedin} target="_blank" rel="me noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0A66C2]/10 border border-[#0A66C2]/20 text-sm font-medium text-[#0A66C2] hover:bg-[#0A66C2]/20 transition-colors">
-          <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-          LinkedIn
-        </a>
-        <a href={PROFILE.github} target="_blank" rel="me noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-card border border-border text-sm font-medium text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors">
-          <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-          GitHub
-        </a>
+      <p className="cs-close-tagline">{PROFILE.tagline}</p>
+      <div className="cs-close-links">
+        <Link to="/">More about me</Link>
+        <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
+        <a href={PROFILE.linkedin} target="_blank" rel="me noopener noreferrer">LinkedIn</a>
+        <a href={PROFILE.github} target="_blank" rel="me noopener noreferrer">GitHub</a>
       </div>
-      <p className="text-xs text-muted-foreground">&copy; {new Date().getFullYear()} {PROFILE.name}</p>
+      <button type="button" className="cs-close-ask" onClick={() => openChat()}>
+        <span className="w-3 h-3 rounded-full bg-lamp-ink/80" aria-hidden="true" />
+        Ask TJ <small>text or voice</small>
+      </button>
+      <p className="cs-close-copy">&copy; {new Date().getFullYear()} {PROFILE.name}</p>
+      </div>
     </footer>
   )
 }
@@ -277,24 +253,19 @@ interface MetricCard {
   detail?: string
 }
 
-const metricsColsMap = {
-  3: 'sm:grid-cols-2 lg:grid-cols-3',
-  4: 'sm:grid-cols-2 lg:grid-cols-4',
-  5: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5',
-} as const
-
-export function MetricsGrid({ items, columns = 3, compact, editorId }: { items: readonly MetricCard[]; columns?: 3 | 4 | 5; compact?: boolean; editorId?: string }) {
+/** Key figures as text: the figure and its label read as one line, the detail under it. Not big-number
+ *  cards (the hero-metric template); `columns` and `compact` are kept for callers but no longer change it. */
+export function MetricsGrid({ items, editorId }: { items: readonly MetricCard[]; columns?: 3 | 4 | 5; compact?: boolean; editorId?: string }) {
   return (
     <EditorLabel name="MetricsGrid" id={editorId}>
-      <div className={`grid ${metricsColsMap[columns]} gap-4 mb-8`}>
+      <dl className="cs-figures">
         {items.map((item) => (
-          <div key={item.label} className={`bg-card border border-border rounded-lg ${compact ? 'p-2.5 sm:p-3' : 'p-5'} text-center`}>
-            <p className={`${compact ? 'text-lg sm:text-xl' : 'text-3xl'} font-bold text-primary mb-1`}>{item.value}</p>
-            <p className={`font-medium text-foreground ${compact ? 'text-xs' : 'text-sm'}`}>{item.label}</p>
-            {item.detail && <p className="text-xs text-muted-foreground mt-1">{item.detail}</p>}
+          <div key={item.label}>
+            <dt><b>{item.value}</b>{item.label}</dt>
+            {item.detail && <dd>{item.detail}</dd>}
           </div>
         ))}
-      </div>
+      </dl>
     </EditorLabel>
   )
 }
@@ -306,12 +277,7 @@ export function MetricsGrid({ items, columns = 3, compact, editorId }: { items: 
 export function StatusBadge({ text, editorId }: { text: string; editorId?: string }) {
   return (
     <EditorLabel name="StatusBadge" id={editorId}>
-      <div className="flex items-center gap-2 mb-6 -mt-4">
-        <span className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-full bg-primary/10 text-primary border border-primary/20">
-          <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-          {text}
-        </span>
-      </div>
+      <p className="cs-status">{text}</p>
     </EditorLabel>
   )
 }

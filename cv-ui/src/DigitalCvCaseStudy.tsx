@@ -103,7 +103,7 @@ export default function DigitalCvCaseStudy() {
   return (
     <ArticleLayout>
       <FloatingToc />
-      <ArticleHeader {...c.header} />
+      <ArticleHeader {...c.header} ask={{ label: 'Ask TJ how this site was built', query: 'How was this site built?' }} />
       <StatusBadge text="Live — open the chat to try it" />
       <MetricsGrid items={c.heroMetrics} columns={4} />
       <Prose variant="hook">{c.tldr}</Prose>

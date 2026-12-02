@@ -216,7 +216,7 @@ export default function FloatingChat() {
             animate={isMobile ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
             exit={isMobile ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.95 }}
             transition={isMobile ? { duration: 0.2, ease: 'easeOut' } : { type: 'spring', stiffness: 300, damping: 30 }}
-            className={`fixed z-50 flex flex-col bg-card border-border shadow-2xl ${
+            className={`tj-panel fixed z-[70] flex flex-col bg-sea text-moon border-white/10 shadow-2xl ${
               isMobile
                 ? 'inset-0 h-dvh rounded-none border-0 overscroll-contain'
                 : 'bottom-24 right-6 w-[360px] max-w-[calc(100vw-3rem)] h-[500px] max-h-[calc(100vh-8rem)] rounded-2xl border overflow-hidden'
@@ -224,7 +224,7 @@ export default function FloatingChat() {
           >
             {/* Header - con avatar y botón de cerrar en móvil */}
             <div
-              className="p-4 border-b border-border bg-muted flex items-center justify-between"
+              className="p-4 border-b border-white/10 bg-sky-top flex items-center justify-between"
               style={
                 isMobile
                   ? { paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))' }
@@ -239,10 +239,10 @@ export default function FloatingChat() {
                   TJ
                 </div>
                 <div>
-                  <h3 className="font-display font-semibold text-foreground">
+                  <h3 className="font-display font-semibold text-moon">
                     {t.title}
                   </h3>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-fog">
                     {t.subtitle}
                   </p>
                 </div>
@@ -251,7 +251,7 @@ export default function FloatingChat() {
                 {voice.isSupported && !voiceActive && (
                   <button
                     onClick={startVoice}
-                    className="w-10 h-10 rounded-full bg-muted/50 flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-muted transition-colors"
+                    className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-fog hover:text-moon hover:bg-white/10 transition-colors"
                     aria-label={t.voiceStart}
                     title={t.voiceStart}
                   >
@@ -263,7 +263,7 @@ export default function FloatingChat() {
                     onClick={() => {
                       setIsOpen(false);
                     }}
-                    className="w-10 h-10 rounded-full bg-muted/50 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                    className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-fog hover:text-moon hover:bg-white/10 transition-colors"
                     aria-label="Close chat"
                   >
                     <ChevronDown className="w-5 h-5" aria-hidden="true" />
@@ -290,7 +290,7 @@ export default function FloatingChat() {
                 />
 
                 {voice.state.error && (
-                  <p className="text-sm text-center text-muted-foreground max-w-xs" role="alert">
+                  <p className="text-sm text-center text-fog max-w-xs" role="alert">
                     {t.voiceErrors[voice.state.error as keyof typeof t.voiceErrors] ?? t.voiceErrors.connection}
                   </p>
                 )}
@@ -311,7 +311,7 @@ export default function FloatingChat() {
                             if (isMobile) setIsOpen(false);
                             navigate(targetPath + (source.section_anchor || ''));
                           }}
-                          className="flex items-center gap-1.5 rounded-full font-medium bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-colors px-3 py-1.5 text-xs"
+                          className="flex items-center gap-1.5 rounded-full font-medium text-moon border border-white/25 hover:bg-white/10 transition-colors px-3 py-1.5 text-xs"
                         >
                           <FileText className="w-3 h-3 shrink-0" aria-hidden="true" />
                           {articleName}
@@ -323,7 +323,7 @@ export default function FloatingChat() {
 
                 <button
                   onClick={endVoice}
-                  className="flex items-center gap-2 rounded-xl bg-muted hover:bg-muted/70 border border-border text-foreground transition-colors px-4 py-2.5 text-sm font-medium"
+                  className="flex items-center gap-2 rounded-full border-[1.5px] border-lamp text-moon hover:bg-lamp/10 transition-colors px-4 py-2.5 text-sm font-medium"
                   aria-label={t.voiceEnd}
                 >
                   <PhoneOff className="w-4 h-4" aria-hidden="true" />
@@ -360,8 +360,8 @@ export default function FloatingChat() {
                       <div
                         className={`px-4 py-2.5 rounded-2xl leading-relaxed ${
                           message.role === 'user'
-                            ? 'bg-primary text-primary-foreground rounded-br-md'
-                            : 'bg-muted text-foreground rounded-bl-md'
+                            ? 'bg-[#1d3550] text-moon rounded-br-md'
+                            : 'bg-white/[0.06] text-moon rounded-bl-md'
                         } ${isMobile ? 'text-base' : 'text-sm'} ${
                           isStreaming && i === messages.length - 1 && message.role === 'assistant'
                             ? 'streaming-cursor'
@@ -373,6 +373,8 @@ export default function FloatingChat() {
                           <MessageMarkdown
                             content={message.content}
                             streaming={isStreaming && i === messages.length - 1}
+                            strongClass="font-semibold text-white"
+                            linkClass="text-lamp-soft underline"
                           />
                         ) : (
                           message.content
@@ -384,7 +386,7 @@ export default function FloatingChat() {
                           {i === messages.length - 1 && !isLoading && (
                             <button
                               onClick={retryLast}
-                              className={`inline-flex items-center gap-1.5 rounded-full font-medium bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 hover:border-primary/40 active:bg-primary/30 transition-colors duration-200 ${
+                              className={`inline-flex items-center gap-1.5 rounded-full font-medium text-moon border border-white/25 hover:bg-white/10 hover:border-white/45 active:bg-white/15 transition-colors duration-200 ${
                                 isMobile ? 'px-4 py-2 min-h-[44px]' : 'px-3 py-1'
                               }`}
                             >
@@ -394,7 +396,7 @@ export default function FloatingChat() {
                           )}
                           <a
                             href={`mailto:${t.email}`}
-                            className="text-muted-foreground underline underline-offset-2 hover:text-foreground transition-colors"
+                            className="text-fog underline underline-offset-2 hover:text-moon transition-colors"
                           >
                             {t.emailInstead}
                           </a>
@@ -411,7 +413,7 @@ export default function FloatingChat() {
                                   navigate,
                                   onLeave: () => { if (isMobile) setIsOpen(false); },
                                 })}
-                                className={`flex items-start gap-1.5 rounded-full font-medium text-left bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 hover:border-primary/40 active:bg-primary/30 transition-colors duration-200 ${
+                                className={`flex items-start gap-1.5 rounded-full font-medium text-left text-moon border border-white/25 hover:bg-white/10 hover:border-white/45 active:bg-white/15 transition-colors duration-200 ${
                                   isMobile
                                     ? 'px-3 py-1.5 text-xs'
                                     : 'px-2.5 py-1 text-[10px]'
@@ -440,7 +442,7 @@ export default function FloatingChat() {
                     <button
                       key={i}
                       onClick={() => handlePromptClick(prompt.query)}
-                      className={`flex items-center gap-1.5 rounded-full font-medium bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 hover:border-primary/40 active:bg-primary/30 transition-colors duration-200 ${
+                      className={`flex items-center gap-1.5 rounded-full font-medium text-moon border border-white/25 hover:bg-white/10 hover:border-white/45 active:bg-white/15 transition-colors duration-200 ${
                         isMobile
                           ? 'px-4 py-2.5 text-sm min-h-[44px]'
                           : 'px-3 py-1.5 text-xs'
@@ -461,13 +463,13 @@ export default function FloatingChat() {
                   transition={{ delay: 0.3 }}
                   className="pt-3"
                 >
-                  <div className="p-3 rounded-xl bg-muted border border-border text-center">
-                    <p className="text-sm font-medium text-foreground mb-2">
+                  <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-center">
+                    <p className="text-sm font-medium text-moon mb-2">
                       {t.contactCtaTitle}
                     </p>
                     <a
                       href={`mailto:${t.email}`}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:brightness-110 active:brightness-95 transition-all duration-200"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/35 text-moon text-sm font-medium hover:bg-white/10 transition-colors duration-200"
                     >
                       <Mail className="w-4 h-4" aria-hidden="true" />
                       {t.email}
@@ -483,16 +485,16 @@ export default function FloatingChat() {
                   className="flex justify-start"
                 >
                   <div
-                    className={`bg-muted px-4 py-2.5 rounded-2xl rounded-bl-md flex items-center gap-2 ${
+                    className={`bg-white/[0.06] px-4 py-2.5 rounded-2xl rounded-bl-md flex items-center gap-2 ${
                       isMobile ? 'py-3' : ''
                     }`}
                   >
                     <Loader2
-                      className={`text-muted-foreground animate-spin ${isMobile ? 'w-5 h-5' : 'w-4 h-4'}`}
+                      className={`text-fog animate-spin ${isMobile ? 'w-5 h-5' : 'w-4 h-4'}`}
                       aria-hidden="true"
                     />
                     <span
-                      className={`text-muted-foreground ${isMobile ? 'text-sm' : 'text-xs'}`}
+                      className={`text-fog ${isMobile ? 'text-sm' : 'text-xs'}`}
                     >
                       {t.typingIndicator}
                     </span>
@@ -504,7 +506,7 @@ export default function FloatingChat() {
 
             {/* Input area */}
             <div
-              className="p-4 border-t border-border bg-card"
+              className="p-4 border-t border-white/10 bg-sky-top"
               style={
                 isMobile
                   ? {
@@ -527,7 +529,7 @@ export default function FloatingChat() {
                   enterKeyHint="send"
                   autoComplete="off"
                   autoCorrect="off"
-                  className={`flex-1 px-4 rounded-xl bg-muted border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-colors disabled:opacity-50 ${
+                  className={`flex-1 px-4 rounded-full bg-[rgba(8,18,31,0.55)] border border-white/20 text-moon placeholder:text-fog-dim caret-lamp focus:outline-none focus:border-moon transition-colors disabled:opacity-50 ${
                     isMobile ? 'py-3 text-base' : 'py-2.5 text-sm'
                   }`}
                 />
@@ -538,7 +540,7 @@ export default function FloatingChat() {
                   onClick={() => sendMessage()}
                   disabled={isLoading || !input.trim()}
                   aria-label="Send message"
-                  className={`rounded-xl bg-primary flex items-center justify-center text-primary-foreground disabled:opacity-50 disabled:cursor-not-allowed transition-opacity ${
+                  className={`rounded-full border border-white/35 flex items-center justify-center text-moon hover:border-moon disabled:opacity-50 disabled:cursor-not-allowed transition-colors ${
                     isMobile ? 'w-12 h-12' : 'w-10 h-10'
                   }`}
                 >

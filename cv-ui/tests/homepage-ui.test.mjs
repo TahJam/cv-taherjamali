@@ -477,3 +477,23 @@ test('an "Ask TJ" line in the daylight sections hands TJ its question once', asy
     assert.deepEqual(asked, ["How does Taher's pentesting agent decide which model to use for each scan?"])
   } finally { await ctx.close() }
 })
+
+test("case study: the band's Ask TJ line hands its question once, and the contents sidebar waits until past the band", async () => {
+  const { ctx, page } = await open('/building-this-site', { viewport: { width: 1440, height: 900 } })
+  try {
+    const asked = []
+    await page.route('**/api/chat', (route) => {
+      asked.push(JSON.parse(route.request().postData() ?? '{}').messages.at(-1).content)
+      return route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: 'data: {"text":"Answer 1."}\n\ndata: [DONE]\n\n' })
+    })
+    const sidebar = page.locator('nav[aria-label="Table of contents"]').first()
+    assert.equal(await sidebar.evaluate((n) => n.closest('[inert]') !== null), true, 'sidebar usable over the night band')
+    await page.getByRole('button', { name: /Ask TJ how this site was built/ }).click()
+    await page.locator('[role="dialog"]', { hasText: 'Answer 1.' }).waitFor()
+    await page.waitForTimeout(300)
+    assert.deepEqual(asked, ['How was this site built?'])
+    await page.locator('button[aria-label="Close chat with TJ"]').click()
+    await page.evaluate(() => document.getElementById('rag').scrollIntoView())
+    await page.waitForFunction(() => !document.querySelector('nav[aria-label="Table of contents"]')?.closest('[inert]'))
+  } finally { await ctx.close() }
+})

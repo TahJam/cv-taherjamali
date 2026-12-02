@@ -438,6 +438,13 @@ button, a, [role="button"], summary { cursor: pointer; }
 
 }
 
+/* The chat panel is TJ's, so it is night in both schemes (phase 9): its browser surfaces follow */
+.tj-panel :focus-visible { outline-color: var(--moon); }
+.tj-panel ::selection { background: var(--lamp-soft); color: var(--lamp-ink); }
+.tj-panel .custom-scrollbar { scrollbar-color: rgba(184, 199, 211, 0.3) transparent; }
+.tj-panel .custom-scrollbar::-webkit-scrollbar-thumb { background-color: rgba(184, 199, 211, 0.3); }
+.tj-panel .streaming-cursor > :last-child::after { color: var(--lamp); }
+
 /* Badge - reusable pill label */
 .badge {
   border-radius: 9999px;
