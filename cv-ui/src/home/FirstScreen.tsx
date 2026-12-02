@@ -244,6 +244,7 @@ export default function FirstScreen() {
         </div>
 
         <div className="fs-byline">
+          {PROFILE.photo && <img className="fs-portrait" src={PROFILE.photo} alt={PROFILE.name} width={128} height={128} />}
           <div><strong>{PROFILE.title}</strong> · {role.company} · {PROFILE.location}</div>
           <div>{PROFILE.availability}</div>
           <div className="fs-links">

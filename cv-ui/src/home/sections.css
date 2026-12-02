@@ -1,0 +1,131 @@
+/* The homepage below the first screen (phase 9 plan, Step 4). Daylight sea-fog in the light scheme, the sea
+   at night in the dark one (the tokens switch). Open text on one quiet grid: a narrow column for dates and
+   labels, a text column at reading measure. No cards, no pills, no icon tiles. */
+
+.hs, .hs-close { --pad: clamp(20px, 8.3vw, 120px); }
+.hs {
+  position: relative;
+  padding: clamp(72px, 10vw, 120px) var(--pad) clamp(56px, 8vw, 96px);
+  color: hsl(var(--foreground));
+}
+/* the sky gives way to daylight just below the horizon */
+.hs-dawn { background: linear-gradient(180deg, var(--dawn) 0, hsl(var(--background)) 240px); }
+.hs-tight { padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(40px, 6vw, 72px); }
+
+.hs h2, .hs-close h2 {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.2rem, 4vw, 3.6rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  margin-bottom: clamp(40px, 5vw, 72px);
+}
+.hs-tight h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); margin-bottom: clamp(24px, 3vw, 40px); }
+
+.hs-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(150px, 220px) minmax(0, 44rem);
+  column-gap: clamp(24px, 5vw, 80px);
+}
+.hs-row + .hs-row { margin-top: clamp(56px, 7vw, 96px); }
+.hs-tight .hs-row + .hs-row { margin-top: 22px; }
+
+.hs-side { padding-top: 0.55rem; font-size: 15px; line-height: 1.5; color: hsl(var(--muted-foreground)); }
+.hs-side b { display: block; font-weight: 600; font-size: 17px; color: hsl(var(--foreground)); font-variant-numeric: tabular-nums; }
+.hs-side ul { list-style: none; }
+
+.hs h3 {
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: clamp(1.5rem, 2.3vw, 2.05rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+  text-wrap: balance;
+}
+.hs h3 a { text-decoration: none; }
+.hs h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.hs-where { font-size: 16.5px; color: hsl(var(--muted-foreground)); margin-bottom: 28px; }
+.hs-text { font-size: 17.5px; line-height: 1.65; color: hsl(var(--muted-foreground)); max-width: 66ch; }
+.hs-text + .hs-text { margin-top: 18px; }
+.hs-text strong { color: hsl(var(--foreground)); font-weight: 650; }
+.hs-lead { font-size: 19.5px; line-height: 1.55; color: hsl(var(--foreground)); }
+.hs-plain { font-size: 17.5px; line-height: 1.6; color: hsl(var(--foreground)); }
+.hs-plain + .hs-plain { margin-top: 4px; }
+
+.hs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; margin-top: 22px; }
+.hs-link { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: hsl(var(--primary)); text-decoration: none; }
+.hs-link:hover { text-decoration: underline; }
+.hs-link svg { width: 18px; height: 18px; transition: transform 0.15s; }
+.hs-link:hover svg { transform: translateX(2px); }
+
+/* the lamp's amber: TJ, and only TJ */
+.hs-ask { display: inline-flex; align-items: center; gap: 12px; font-weight: 600; font-size: 16px; line-height: 1.3; color: var(--lamp-text); text-align: left; }
+.hs-ask-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 0 4px rgba(255, 181, 71, 0.25); }
+.hs-ask:hover span:last-child { text-decoration: underline; text-underline-offset: 0.22em; }
+.hs-row > div > .hs-ask { margin-top: 22px; }
+
+/* the one drawn motif: faint depth contours beside the first daylight heading */
+.hs-contours { position: absolute; top: 24px; right: 0; width: min(46vw, 640px); height: 520px; color: var(--contour); pointer-events: none; }
+
+/* ---------------------------------------------------------------- the close: back to night */
+.hs-close {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(72px, 10vw, 120px) var(--pad) 40px;
+  color: var(--moon);
+  background: linear-gradient(180deg, var(--sea) 0%, var(--sky-mid) 100%);
+}
+.hs-close :focus-visible { outline-color: var(--moon); }
+.hs-close h2 { color: var(--moon); }
+.hs-close-body { display: grid; grid-template-columns: auto minmax(0, 44rem); align-items: start; column-gap: 28px; }
+.hs-close-body:not(:has(.hs-portrait)) { grid-template-columns: minmax(0, 44rem); }
+.hs-portrait { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px rgba(238, 241, 236, 0.35); }
+.hs-close p { font-size: 19px; line-height: 1.55; color: #d2dce4; max-width: 40ch; }
+.hs-close-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin-top: 26px; font-size: 16px; color: var(--fog); }
+.hs-close-links a { text-decoration: none; }
+.hs-close-links a:hover { color: var(--moon); text-decoration: underline; }
+.hs-close-ask {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 24px 0 20px;
+  margin-top: 34px;
+  border-radius: 999px;
+  background: var(--lamp);
+  color: var(--lamp-ink);
+  font-weight: 600;
+  font-size: 16px;
+  box-shadow: 0 8px 24px -8px rgba(255, 181, 71, 0.7);
+}
+.hs-close-ask:hover { background: #ffc46b; }
+.hs-close-ask small { font-weight: 500; font-size: 14px; opacity: 0.8; }
+.hs-copyright { margin-top: clamp(56px, 8vw, 96px); font-size: 14px; color: var(--fog); }
+
+/* wide screens: the section index becomes a left sidebar (HomeToc, ≥1536px), so the content centres and clears it */
+@media (min-width: 1536px) {
+  .hs, .hs-close { --pad: calc(max(1rem, 50vw - 46rem) + 13.5rem); } /* the sidebar's left edge + its 12rem + 1.5rem */
+}
+
+@media (max-width: 720px) {
+  .hs-row { grid-template-columns: 1fr; row-gap: 6px; }
+  .hs-side { padding-top: 0; }
+  .hs-side b { display: inline; font-size: 16px; margin-right: 10px; }
+  .hs-side ul { display: flex; flex-wrap: wrap; gap: 0 10px; }
+  .hs-project .hs-side { order: 2; margin-top: 14px; font-size: 14px; } /* the stack follows the project, never sits over its title */
+  .hs-text { font-size: 17px; }
+  .hs-lead { font-size: 18px; }
+  .hs-contours { display: none; }
+  .hs-close-body { grid-template-columns: 1fr; row-gap: 20px; }
+  .hs-portrait { width: 88px; height: 88px; }
+}
+
+@media print {
+  .hs-dawn { background: none; }
+  .hs-contours, .hs-ask, .hs-close-ask { display: none; }
+  .hs-close { background: none; color: #000; padding-top: 24px; }
+  .hs-close h2, .hs-close p, .hs-close-links, .hs-copyright { color: #000; }
+}

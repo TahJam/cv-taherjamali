@@ -193,6 +193,7 @@ button, a, [role="button"], summary { cursor: pointer; }
     --card-foreground: 210 56% 14%;
     --lamp-text: #985300;           /* lamp amber as text on daylight (AA) */
     --contour: #b7c8d1;
+    --dawn: #c9d7de;              /* where the night sky gives way to daylight */
     /* Semantic accent colors */
     --gold: 43 76% 38%;
     --success: 142 72% 29%;
@@ -224,6 +225,7 @@ button, a, [role="button"], summary { cursor: pointer; }
       --card-foreground: 202 28% 92%;
       --lamp-text: #ffb547;
       --contour: #22384d;
+    --dawn: #0c1a2b;
       --gold: 45 97% 49%;
       --success: 142 71% 45%;
       --tool: 187 92% 50%;
@@ -254,6 +256,7 @@ button, a, [role="button"], summary { cursor: pointer; }
     --card-foreground: 202 28% 92%;
     --lamp-text: #ffb547;
     --contour: #22384d;
+    --dawn: #0c1a2b;
     --gold: 45 97% 49%;
     --success: 142 71% 45%;
     --tool: 187 92% 50%;
@@ -283,6 +286,7 @@ button, a, [role="button"], summary { cursor: pointer; }
     --card-foreground: 210 56% 14%;
     --lamp-text: #985300;           /* lamp amber as text on daylight (AA) */
     --contour: #b7c8d1;
+    --dawn: #c9d7de;              /* where the night sky gives way to daylight */
     --gold: 43 76% 38%;
     --success: 142 72% 29%;
     --tool: 187 72% 30%;

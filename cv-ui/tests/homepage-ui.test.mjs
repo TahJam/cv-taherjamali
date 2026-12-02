@@ -439,3 +439,41 @@ test('first-screen text keeps AA contrast wherever the beam is, in both colour s
   }
   assert.deepEqual([...new Set(failures)], [])
 })
+
+test('photo slot: nothing renders without a photo, and a photo fits the byline at both widths (T8)', async () => {
+  for (const viewport of [DESKTOP, PHONE]) {
+    const { ctx, page } = await open('/', { viewport })
+    try {
+      // PROFILE.photo is null until Taher adds one: no image, and the byline text starts at the page margin
+      assert.equal(await page.locator('img.fs-portrait, img.hs-portrait').count(), 0, 'a photo rendered with no photo set')
+      const margin = await page.evaluate(() => document.querySelector('.fs-wordmark').getBoundingClientRect().left)
+      const textLeft = await page.evaluate(() => document.querySelector('.fs-byline > div').getBoundingClientRect().left)
+      assert.ok(Math.abs(textLeft - margin) < 1, `byline indented by ${textLeft - margin}px with no photo`)
+      // with a photo (set here the way the component renders it), the text moves over and nothing leaves the margin
+      await page.evaluate(() => {
+        const img = Object.assign(document.createElement('img'), { className: 'fs-portrait', width: 128, height: 128, alt: '',
+          src: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="128" height="128" fill="#888"/></svg>') })
+        document.querySelector('.fs-byline').prepend(img)
+      })
+      const r = await page.evaluate(() => {
+        const by = document.querySelector('.fs-byline').getBoundingClientRect()
+        const kids = [...document.querySelectorAll('.fs-byline > div, .fs-byline a, .fs-byline button')].map((e) => e.getBoundingClientRect())
+        return { textLeft: document.querySelector('.fs-byline > div').getBoundingClientRect().left, over: kids.filter((k) => k.right > by.right + 0.5).length, scrollW: document.documentElement.scrollWidth }
+      })
+      assert.ok(r.textLeft > margin + 40, 'byline text did not make room for the photo')
+      assert.equal(r.over, 0, 'byline content past the margin with a photo')
+      assert.ok(r.scrollW <= viewport.width, 'page scrolls sideways with a photo')
+    } finally { await ctx.close() }
+  }
+})
+
+test('an "Ask TJ" line in the daylight sections hands TJ its question once', async () => {
+  const { ctx, page, asked, answered } = await handoff()
+  try {
+    await page.evaluate(() => document.getElementById('experience').scrollIntoView())
+    await page.getByRole('button', { name: 'Ask TJ how the pentesting agent decides which model to trust' }).click()
+    await answered(1)
+    await page.waitForTimeout(300)
+    assert.deepEqual(asked, ["How does Taher's pentesting agent decide which model to use for each scan?"])
+  } finally { await ctx.close() }
+})

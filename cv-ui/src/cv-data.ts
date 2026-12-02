@@ -24,6 +24,9 @@ export const PROFILE = {
   availability: 'Open to senior software engineering, ML, and AI/agent-focused roles.',
   /** Set to '/resume.pdf' once the file is in public/; the hero and footer links render only when set. */
   resumeUrl: null as string | null,
+  /** Taher's photo, e.g. '/taher.webp' (head and shoulders, at least 800×800; see the phase 9 plan, §4.1).
+   *  Every photo slot (first-screen byline, contact close, case-study byline and footer) renders only when set. */
+  photo: null as string | null,
 } as const
 
 export interface SkillGroup {

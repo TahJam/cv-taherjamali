@@ -76,7 +76,7 @@ interface ArticleHeaderProps {
   authorName?: string
   authorUrl?: string
   authorBio?: string
-  avatarSrc?: string
+  avatarSrc?: string | null
   editorId?: string
 }
 
@@ -99,7 +99,7 @@ export function ArticleHeader({
   authorName = PROFILE.name,
   authorUrl = '/',
   authorBio,
-  avatarSrc = '/headshot-sm.webp',
+  avatarSrc = PROFILE.photo,
 }: ArticleHeaderProps) {
   return (
     <header className="mb-10">
@@ -121,13 +121,15 @@ export function ArticleHeader({
         {subtitle}
       </p>
       <div className="flex items-center gap-3 pb-6 border-b border-border">
-        <img
-          src={avatarSrc}
-          alt={authorName}
-          className="w-10 h-10 rounded-full"
-          width={40}
-          height={40}
-        />
+        {avatarSrc && (
+          <img
+            src={avatarSrc}
+            alt={authorName}
+            className="w-10 h-10 rounded-full object-cover"
+            width={40}
+            height={40}
+          />
+        )}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <a
@@ -162,13 +164,15 @@ export function ArticleFooter() {
   return (
     <footer className="mt-16 pt-8 border-t border-border">
       <div className="flex items-start gap-3 mb-6">
-        <img
-          src="/headshot-sm.webp"
-          alt={PROFILE.name}
-          className="w-12 h-12 rounded-full shrink-0"
-          width={48}
-          height={48}
-        />
+        {PROFILE.photo && (
+          <img
+            src={PROFILE.photo}
+            alt={PROFILE.name}
+            className="w-12 h-12 rounded-full shrink-0 object-cover"
+            width={48}
+            height={48}
+          />
+        )}
         <div>
           <p className="font-medium text-foreground">{PROFILE.name}</p>
           <p className="text-sm text-muted-foreground">{PROFILE.title}</p>

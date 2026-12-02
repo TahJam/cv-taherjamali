@@ -335,6 +335,11 @@
 .fs-copy button { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; color: var(--fog); }
 .fs-copy button:hover { color: var(--moon); box-shadow: inset 0 0 0 1px rgba(184, 199, 211, 0.35); }
 
+/* wide screens: align with the sections below, which clear the section-index sidebar (sections.css) */
+@media (min-width: 1536px) {
+  .fs { --pad: calc(max(1rem, 50vw - 46rem) + 13.5rem); } /* the sidebar's left edge + its 12rem + 1.5rem */
+}
+
 /* ---------------------------------------------------------------- phone */
 @media (max-width: 720px) {
   .fs { --lamp-size: 14px; --lamp-lift: 8px; --tj-gap: 16px; }
