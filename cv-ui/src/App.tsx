@@ -2,12 +2,11 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { Link } from 'react-router-dom'
 import {
-  Mail, MapPin, Github, GraduationCap, Briefcase, FolderGit2, Code, List, ArrowRight, ChevronDown,
-  Copy, Check, FileDown,
+  Mail, GraduationCap, Briefcase, FolderGit2, Code, List, ArrowRight, ChevronDown, FileDown,
 } from 'lucide-react'
 import { useHomeSeo } from './articles/use-article-seo'
 import { PROFILE, SKILLS, EXPERIENCE, PROJECTS, EDUCATION } from './cv-data'
-import { openChat } from './open-chat'
+import FirstScreen from './home/FirstScreen'
 
 // ---------------------------------------------------------------------------
 // Small shared pieces
@@ -277,31 +276,6 @@ function seoDescription(text: string, max = 160) {
 // ---------------------------------------------------------------------------
 // Hero contact row
 // ---------------------------------------------------------------------------
-function CopyEmailButton() {
-  const [copied, setCopied] = useState(false)
-  useEffect(() => {
-    if (!copied) return
-    const t = setTimeout(() => setCopied(false), 2000)
-    return () => clearTimeout(t)
-  }, [copied])
-
-  return (
-    <button
-      type="button"
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(PROFILE.email)
-          setCopied(true)
-        } catch { /* clipboard blocked: the mailto link beside it still works */ }
-      }}
-      className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-border bg-background/80 text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors"
-      aria-label={copied ? 'Email address copied' : 'Copy email address'}
-    >
-      {copied ? <Check className="w-4 h-4 text-primary" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
-      <span className="sr-only" aria-live="polite">{copied ? 'Copied' : ''}</span>
-    </button>
-  )
-}
 
 /** Opens the chat widget without importing it: FloatingChat listens for this event. */
 
@@ -320,8 +294,6 @@ function SectionHeading({ icon: Icon, children }: { icon: typeof Briefcase; chil
 // Page
 // ---------------------------------------------------------------------------
 export default function App() {
-  const hydrated = useHydrated()
-
   useHomeSeo({
     title: `${PROFILE.name} — ${PROFILE.title}`,
     description: seoDescription(PROFILE.summary),
@@ -331,111 +303,7 @@ export default function App() {
     <main className="min-h-screen bg-background">
       <HomeToc />
 
-      {/* Hero */}
-      <header className="relative overflow-hidden">
-
-        <div className="relative max-w-5xl mx-auto px-6 pt-16 pb-16 md:pt-32 md:pb-20">
-          <div className="flex flex-col md:flex-row items-center gap-6 md:gap-12">
-            {/* Avatar */}
-            <motion.div
-              initial={hydrated ? { opacity: 0, scale: 0.8 } : false}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="relative shrink-0"
-            >
-              <div className="relative w-28 h-28 sm:w-40 sm:h-40 md:w-48 md:h-48">
-                <div className="absolute inset-2 rounded-full border border-border">
-                  <div className="w-full h-full rounded-full overflow-hidden bg-card">
-                    <picture>
-                      <source srcSet="/headshot.webp" type="image/webp" />
-                      <img
-                        src="/headshot.png"
-                        alt={PROFILE.name}
-                        className="w-full h-full object-cover"
-                        width={480}
-                        height={480}
-                      />
-                    </picture>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={hydrated ? { opacity: 0, x: -20 } : false}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="text-center md:text-left"
-            >
-              <p className="text-base md:text-lg mb-3">
-                <span className="font-semibold text-foreground">{PROFILE.name}</span>
-                <span className="block sm:inline text-muted-foreground"><span className="hidden sm:inline" aria-hidden="true"> · </span>{PROFILE.title}</span>
-              </p>
-              <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-4 leading-tight text-balance">
-                {PROFILE.tagline}
-              </h1>
-
-              <p className="text-base md:text-lg text-muted-foreground leading-relaxed max-w-xl mx-auto md:mx-0 mb-4">
-                {PROFILE.summary}
-              </p>
-              <p className="text-sm font-medium text-foreground mb-6">{PROFILE.availability}</p>
-
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
-                <div className="inline-flex items-center gap-1.5">
-                  <a
-                    href={`mailto:${PROFILE.email}`}
-                    className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:brightness-110 transition-all"
-                  >
-                    <Mail className="w-4 h-4" aria-hidden="true" />
-                    {PROFILE.email}
-                  </a>
-                  <CopyEmailButton />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => openChat()}
-                  data-chat-cta
-                  className="group/ask inline-flex items-center gap-2 h-10 px-4 rounded-full border border-primary/40 text-sm font-medium text-primary hover:bg-primary/10 hover:border-primary/60 transition-colors"
-                >
-                  Ask my AI about my work
-                  <ArrowRight className="w-4 h-4 transition-transform group-hover/ask:translate-x-0.5" aria-hidden="true" />
-                </button>
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center justify-center md:justify-start gap-x-5 gap-y-2 text-sm text-muted-foreground">
-                {PROFILE.resumeUrl && (
-                  <a href={PROFILE.resumeUrl} download className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
-                    <FileDown className="w-4 h-4" aria-hidden="true" />
-                    Résumé (PDF)
-                  </a>
-                )}
-                <a
-                  href={PROFILE.github}
-                  target="_blank"
-                  rel="me noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
-                >
-                  <Github className="w-4 h-4" aria-hidden="true" />
-                  {PROFILE.githubHandle}
-                </a>
-                <a
-                  href={PROFILE.linkedin}
-                  target="_blank"
-                  rel="me noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
-                >
-                  <LinkedInLogo className="w-4 h-4" />
-                  LinkedIn
-                </a>
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="w-4 h-4" aria-hidden="true" />
-                  {PROFILE.location}
-                </span>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </header>
+      <FirstScreen />
 
       {/* Experience */}
       <section id="experience" className="py-16 md:py-24 bg-muted/30" style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 1400px' }}>

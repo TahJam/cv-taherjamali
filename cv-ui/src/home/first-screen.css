@@ -1,0 +1,369 @@
+/* The first screen: the Automated Light (docs/plans/phase-9-redesign-automated-light.md, Step 3).
+   A night sea in both colour schemes. It flows as three rows (nav, sky, sea): the sky takes the spare height
+   and its bottom edge is the horizon, so nothing is pinned to a share of the viewport (T9). Lamp amber means
+   TJ and nothing else. Contrast of every text run over the sky, beam and lamp: T2. */
+
+.fs {
+  --pad: clamp(20px, 8.3vw, 120px);
+  --tj-gap: 22px;
+  --lamp-size: 18px;
+  --lamp-lift: 26px;
+  --in: 0;   /* the visitor's mic level while voice is on, 0..1 */
+  --out: 0;  /* TJ's voice level while it speaks, 0..1 */
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  color: var(--moon);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--sky-top); /* the nav sits in the sky */
+}
+.fs :focus-visible { outline-color: var(--moon); }
+.fs ::selection { background: var(--lamp-soft); color: var(--lamp-ink); }
+
+/* ---------------------------------------------------------------- nav */
+.fs-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(16px, 2.8vh, 26px) var(--pad);
+  font-size: 15px;
+}
+.fs-wordmark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.fs-nav ul {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+  color: var(--fog);
+  /* clear the fixed theme toggle (GlobalNav, 40px at right 24px) where the side padding is narrower */
+  padding-right: max(0px, calc(84px - var(--pad)));
+}
+.fs-nav ul a { text-decoration: none; }
+.fs-nav ul a:hover { color: var(--moon); }
+
+/* ---------------------------------------------------------------- sky */
+.fs-sky {
+  position: relative;
+  isolation: isolate;
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(30rem, 34vw);
+  grid-template-areas: "h1 summary" "tj tj";
+  column-gap: clamp(24px, 4vw, 64px);
+  align-content: space-between;
+  padding: clamp(8px, 3vh, 48px) var(--pad) var(--tj-gap);
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-low) 100%);
+}
+.fs-sky::after { /* the horizon */
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 3px;
+  background: linear-gradient(180deg, var(--horizon), #1b3248);
+  box-shadow: 0 0 18px 2px rgba(159, 184, 198, 0.35);
+}
+.fs h1 {
+  grid-area: h1;
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-size: clamp(2.4rem, min(5.6vw, 8vh), 5.1rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  max-width: 13.5ch;
+  text-wrap: balance;
+}
+.fs-summary {
+  grid-area: summary;
+  align-self: center;
+  font-size: 18px;
+  line-height: 1.6;
+  color: #d2dce4;
+}
+
+/* The beam: one wedge of lamp light turning from TJ's lamp. It lights the sky only (clipped at the
+   horizon), so the sea, where the controls sit, stays dark. A wedge-sized element, not a full square, keeps
+   its composited layer small (T5); it pauses while the first screen is off screen. */
+.fs-light {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.fs-beam {
+  position: absolute;
+  left: calc(var(--pad) + var(--lamp-size) / 2);
+  top: calc(100% - var(--tj-gap) - var(--lamp-lift) - var(--lamp-size) / 2);
+  width: 0;
+  height: 0;
+}
+.fs-beam::after { /* the lamp's glow */
+  content: "";
+  position: absolute;
+  width: 360px; height: 360px; left: -180px; top: -180px;
+  background: radial-gradient(circle, rgba(255, 181, 71, 0.2), rgba(255, 181, 71, 0.05) 35%, transparent 65%);
+}
+.fs-beam::before {
+  content: "";
+  position: absolute;
+  width: 150vmax; height: 80vmax; left: 0; top: -40vmax;
+  transform-origin: 0 50%;
+  background: conic-gradient(from 0deg at 0 50%, transparent 76deg, rgba(255, 170, 70, 0.13) 85deg,
+    rgba(255, 205, 140, 0.2) 90deg, rgba(255, 170, 70, 0.13) 95deg, transparent 104deg);
+  -webkit-mask: radial-gradient(circle at 0 50%, #000 0, rgba(0, 0, 0, 0.55) 26%, transparent 64%);
+          mask: radial-gradient(circle at 0 50%, #000 0, rgba(0, 0, 0, 0.55) 26%, transparent 64%);
+  filter: blur(3px);
+  animation: fs-sweep 16s linear infinite;
+}
+@keyframes fs-sweep { from { transform: rotate(-147deg); } to { transform: rotate(213deg); } }
+.fs.is-offscreen .fs-beam::before { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .fs-beam::before { animation: none; transform: rotate(-33deg); }
+}
+
+/* ---------------------------------------------------------------- TJ on the horizon */
+.fs-tj {
+  grid-area: tj;
+  margin-top: clamp(18px, 3.6vh, 48px);
+  display: flex;
+  align-items: flex-end;
+  gap: 22px;
+}
+.fs-lamp {
+  position: relative;
+  flex: none;
+  width: var(--lamp-size);
+  height: var(--lamp-size);
+  margin-bottom: var(--lamp-lift);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 38%, #fff3dc, var(--lamp) 60%);
+  box-shadow: 0 0 0 6px rgba(255, 181, 71, 0.18), 0 0 28px 8px rgba(255, 181, 71, 0.45);
+}
+.fs-lamp::after { /* listening: a ring that closes in as you speak */
+  content: "";
+  position: absolute;
+  inset: calc(-14px + var(--in) * 9px);
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 217, 154, 0.85);
+  opacity: 0;
+}
+.fs-says {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.45rem, 2.35vw, 2.15rem);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: var(--lamp-soft);
+  max-width: 30ch;
+  text-wrap: pretty;
+}
+.fs-says b { color: #fff1d6; font-weight: 700; }
+
+/* voice on: the lamp is TJ's voice (T6) */
+.fs[data-voice="listening"] .fs-lamp::after { opacity: calc(0.35 + var(--in) * 0.65); }
+.fs[data-voice="listening"] .fs-beam { opacity: 0.35; }
+.fs[data-voice="speaking"] .fs-lamp { transform: scale(calc(1 + var(--out) * 0.7)); }
+.fs[data-voice="speaking"] .fs-beam { opacity: calc(0.55 + var(--out) * 0.45); } /* never brighter than T2 measured */
+.fs[data-voice="thinking"] .fs-lamp,
+.fs[data-voice="connecting"] .fs-lamp { animation: fs-think 1.6s ease-in-out infinite; }
+@keyframes fs-think { 50% { box-shadow: 0 0 0 10px rgba(255, 181, 71, 0.1), 0 0 36px 12px rgba(255, 181, 71, 0.35); } }
+@media (prefers-reduced-motion: reduce) {
+  .fs[data-voice="speaking"] .fs-lamp { transform: none; }
+  .fs[data-voice] .fs-lamp { animation: none; }
+}
+.fs-live { flex: 1; min-width: 0; max-width: 40ch; }
+.fs-live-status { display: block; font-weight: 600; font-size: 15px; line-height: 1.3; color: var(--moon); margin-bottom: 6px; }
+/* rolling caption: the newest words at the bottom, older lines fade out the top, so it never climbs into the tagline */
+.fs-live-words {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  height: calc(2 * 1.18em);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.45rem, 2.35vw, 2.15rem);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: var(--lamp-caption);
+  -webkit-mask: linear-gradient(180deg, transparent 0, #000 0.7em);
+          mask: linear-gradient(180deg, transparent 0, #000 0.7em);
+}
+
+/* ---------------------------------------------------------------- sea */
+.fs-sea {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(18px, 4vh, 56px);
+  padding: clamp(20px, 3vh, 30px) var(--pad) clamp(16px, 2.6vh, 28px);
+  background: linear-gradient(180deg, #1b3248 0, var(--sea) 70%);
+}
+.fs-sea::before { /* the sea's slow shimmer, and the lamp's reflection */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    repeating-linear-gradient(180deg, rgba(159, 184, 198, 0.1) 0 1px, transparent 1px 9px),
+    radial-gradient(60% 40% at 12% 0%, rgba(255, 181, 71, 0.16), transparent 70%);
+  -webkit-mask: linear-gradient(180deg, #000 0%, transparent 85%);
+          mask: linear-gradient(180deg, #000 0%, transparent 85%);
+}
+.fs-ask { width: min(50rem, 100%); }
+.fs-ask-row { display: flex; align-items: center; gap: 12px; }
+.fs-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 7px 7px 22px;
+  border-radius: 999px;
+  background: rgba(8, 18, 31, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(184, 199, 211, 0.28), 0 18px 40px -18px rgba(0, 0, 0, 0.6);
+}
+.fs-field:focus-within { box-shadow: inset 0 0 0 1.5px var(--moon), 0 18px 40px -18px rgba(0, 0, 0, 0.6); }
+.fs-field input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font: 500 18px/1.2 var(--font-sans);
+  color: var(--moon);
+  padding: 12px 0;
+  caret-color: var(--lamp);
+}
+.fs-field input::placeholder { color: var(--fog-dim); }
+.fs-field input:disabled { opacity: 0.6; }
+.fs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 0;
+  font: 600 16px/1 var(--font-sans);
+  white-space: nowrap;
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+.fs-btn svg { width: 19px; height: 19px; }
+.fs-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.fs-btn-send { background: transparent; color: var(--moon); box-shadow: inset 0 0 0 1px rgba(184, 199, 211, 0.35); }
+.fs-btn-send:not(:disabled):hover { box-shadow: inset 0 0 0 1px var(--moon); }
+.fs-btn-talk { background: var(--lamp); color: var(--lamp-ink); box-shadow: 0 8px 24px -8px rgba(255, 181, 71, 0.7); }
+.fs-btn-talk:hover { background: #ffc46b; }
+.fs-btn-end { background: transparent; color: var(--moon); box-shadow: inset 0 0 0 1.5px var(--lamp); }
+.fs-btn-end:hover { background: rgba(255, 181, 71, 0.12); }
+.fs-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 26px;
+  margin: clamp(10px, 1.8vh, 18px) 0 0 22px;
+  list-style: none;
+  font-size: 15.5px;
+  color: var(--fog);
+}
+.fs-suggest button { display: inline-flex; gap: 8px; align-items: baseline; text-align: left; }
+.fs-suggest button::before { content: ""; flex: none; width: 14px; height: 1px; background: currentColor; transform: translateY(-4px); opacity: 0.7; }
+.fs-suggest button:hover { color: var(--lamp-soft); }
+.fs-voice-error { margin: 12px 0 0 22px; font-size: 15.5px; color: var(--moon); }
+
+/* the latest exchange, answered in place */
+.fs-exchange { margin-top: clamp(16px, 2.6vh, 26px); max-width: 44rem; }
+.fs-question { font-weight: 600; font-size: 17px; color: var(--moon); }
+.fs-question::before { content: "You asked "; font-weight: 500; color: var(--fog); }
+.fs-answer { display: flex; gap: 16px; margin-top: 12px; }
+.fs-answer .fs-dot { flex: none; width: 10px; height: 10px; margin-top: 0.55em; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 0 4px rgba(255, 181, 71, 0.2); }
+.fs-answer-body { min-width: 0; font-size: 17px; line-height: 1.6; color: #e1e8ee; }
+.fs-answer-body strong { color: #fff; font-weight: 650; }
+.fs-answer-body a { color: var(--lamp-soft); }
+.fs-thinking { color: var(--fog); }
+.fs-sources { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 12px; }
+.fs-sources button {
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 14px;
+  color: var(--moon);
+  box-shadow: inset 0 0 0 1px rgba(184, 199, 211, 0.35);
+}
+.fs-sources button:hover { box-shadow: inset 0 0 0 1px var(--moon); }
+.fs-more { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 14px; font-size: 15px; color: var(--fog); }
+.fs-more button, .fs-more a { text-decoration: underline; text-underline-offset: 0.22em; }
+.fs-more button:hover, .fs-more a:hover { color: var(--moon); }
+
+/* ---------------------------------------------------------------- byline */
+.fs-byline {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 18px;
+  row-gap: 6px;
+  font-size: 15px;
+  color: var(--fog);
+}
+.fs-byline > :not(.fs-portrait) { grid-column: 2; }
+/* no photo: the slot isn't rendered, so the text takes the whole line (T8) */
+.fs-byline:not(:has(.fs-portrait)) { grid-template-columns: 1fr; }
+.fs-byline:not(:has(.fs-portrait)) > * { grid-column: 1; }
+.fs-portrait {
+  grid-row: 1 / span 3;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1.5px rgba(238, 241, 236, 0.35);
+}
+.fs-byline strong { color: var(--moon); font-weight: 600; }
+.fs-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; }
+.fs-links a { text-decoration: none; }
+.fs-links a:hover { color: var(--moon); text-decoration: underline; }
+.fs-copy { display: inline-flex; align-items: center; gap: 6px; }
+.fs-copy button { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; color: var(--fog); }
+.fs-copy button:hover { color: var(--moon); box-shadow: inset 0 0 0 1px rgba(184, 199, 211, 0.35); }
+
+/* ---------------------------------------------------------------- phone */
+@media (max-width: 720px) {
+  .fs { --lamp-size: 14px; --lamp-lift: 8px; --tj-gap: 16px; }
+  .fs-nav ul { display: none; }
+  .fs-sky { grid-template-columns: minmax(0, 1fr); grid-template-areas: "h1" "tj"; padding-top: 10px; }
+  .fs h1 { font-size: clamp(2.15rem, 10.5vw, 2.55rem); line-height: 1; max-width: 12ch; }
+  .fs-summary { display: none; }
+  .fs-tj { gap: 14px; margin-top: 22px; }
+  .fs-says { font-size: 1.5rem; }
+  .fs-live-words { font-size: 1.5rem; height: calc(3 * 1.18em); }
+  .fs-sea { padding: 20px var(--pad); gap: 20px; }
+  .fs-ask-row { flex-direction: column; align-items: stretch; gap: 10px; }
+  .fs-field { padding: 5px 5px 5px 16px; }
+  .fs-field input { font-size: 16px; }
+  .fs-btn { height: 44px; padding: 0 16px; font-size: 15px; }
+  .fs-btn-talk, .fs-btn-end { height: 50px; font-size: 16px; }
+  .fs-btn-send { width: 44px; padding: 0; }
+  .fs-btn-send span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* icon only, still named "Ask" */
+  .fs-suggest { margin: 14px 0 0 4px; flex-direction: column; gap: 8px; font-size: 15px; }
+  .fs-suggest li:nth-child(3) { display: none; }
+  .fs-voice-error { margin-left: 4px; }
+  .fs-byline { font-size: 14px; column-gap: 14px; align-items: start; }
+  .fs-portrait { width: 52px; height: 52px; }
+  .fs-links { column-gap: 18px; }
+}
+
+@media print {
+  .fs { min-height: 0; background: none; color: #000; }
+  .fs-sky, .fs-sea { background: none; }
+  .fs-light, .fs-sky::after, .fs-sea::before, .fs-tj, .fs-ask, .fs-exchange { display: none; }
+  .fs h1, .fs-summary, .fs-byline, .fs-byline strong { color: #000; }
+}

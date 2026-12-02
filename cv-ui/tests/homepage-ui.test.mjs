@@ -12,6 +12,7 @@ const DESKTOP = { width: 1440, height: 900 }
 const PHONE = { width: 390, height: 844 }
 const LAUNCHER = 'button[aria-label^="Ask TJ"]'
 const PILL = '[aria-controls="home-toc-menu"]'
+const HERO_INPUT = 'input[aria-label="Ask TJ about Taher\'s work"]'
 
 let server, browser, BASE
 
@@ -33,6 +34,13 @@ async function open(path = '/', { viewport = DESKTOP, reducedMotion = 'no-prefer
   await page.goto(BASE + path)
   await page.waitForLoadState('networkidle')
   return { ctx, page }
+}
+
+/** The docked pill takes over from the first screen's own chat once that scrolls away; open the panel there. */
+async function openPanel(page) {
+  await page.evaluate(() => document.getElementById('experience').scrollIntoView())
+  await page.locator(LAUNCHER).click()
+  await page.locator('[role="dialog"]').waitFor()
 }
 
 const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
@@ -114,11 +122,11 @@ test('a failed chat message offers retry and email; retry re-sends with clean hi
         ? route.fulfill({ status: 500, body: 'boom' })
         : route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: 'data: {"text":"Here is the answer."}\n\ndata: [DONE]\n\n' })
     })
-    await page.locator(LAUNCHER).click()
+    await openPanel(page)
     await page.locator('input[aria-label="Type your question..."]').fill('What does Taher do?')
     await page.keyboard.press('Enter')
 
-    const retry = page.getByRole('button', { name: 'Try again' })
+    const retry = page.locator('[role="dialog"]').getByRole('button', { name: 'Try again' }) // the first screen shows the same thread
     await retry.waitFor()
     assert.ok(await page.locator('[role="dialog"] a', { hasText: 'Email Taher instead' }).isVisible())
 
@@ -145,13 +153,21 @@ test('the hero headline is static text', async () => {
   } finally { await ctx.close() }
 })
 
-test('phone first viewport: nothing fixed covers the hero links, and the hero CTA opens the chat', async () => {
+test('phone first viewport: the first screen answers in place, nothing fixed covers it, and the docked pill takes over below it', async () => {
   const { ctx, page } = await open('/', { viewport: PHONE })
   try {
-    assert.equal(await page.locator(LAUNCHER).count(), 0, 'launcher shown while the hero CTA is on screen')
-    await page.locator('[data-chat-cta]').click()
-    await page.locator('[role="dialog"]').waitFor()
-    await page.getByRole('button', { name: 'Close chat', exact: true }).click()
+    await page.route('**/api/chat', (route) => route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: 'data: {"text":"Here is the answer."}\n\ndata: [DONE]\n\n' }))
+    assert.equal(await page.locator(LAUNCHER).count(), 0, 'docked pill shown while the first screen is on screen')
+    for (const sel of [HERO_INPUT, '.fs-btn-talk']) {
+      const box = await page.locator(sel).boundingBox()
+      assert.ok(box.y + box.height <= PHONE.height, `${sel} below the fold`)
+      const onTop = await page.evaluate(([s, x, y]) => !!document.elementFromPoint(x, y)?.closest(s), [sel, box.x + box.width / 2, box.y + box.height / 2])
+      assert.ok(onTop, `something covers ${sel}`)
+    }
+    await page.locator(HERO_INPUT).fill('What did Taher build at Apple?')
+    await page.keyboard.press('Enter')
+    await page.locator('.fs-exchange', { hasText: 'Here is the answer.' }).waitFor()
+    assert.equal(await page.locator('[role="dialog"]').count(), 0, 'asking on the first screen opened the panel')
     await page.evaluate(() => document.getElementById('experience').scrollIntoView())
     await page.locator(LAUNCHER).waitFor()
   } finally { await ctx.close() }
@@ -188,8 +204,7 @@ test('handoff from closed: opens the chat and sends the question once', async ()
 test('handoff while open and idle: sends once', async () => {
   const { ctx, page, asked, ask, answered } = await handoff()
   try {
-    await page.locator(LAUNCHER).click()
-    await page.locator('[role="dialog"]').waitFor()
+    await openPanel(page)
     await ask('Why should I hire Taher?')
     await answered(1)
     await page.waitForTimeout(400)
@@ -241,7 +256,186 @@ test('closing the panel mid-reply does not drop the reply', async () => {
     await page.locator('[role="dialog"]').waitFor({ state: 'detached' })
     release()
     await page.waitForTimeout(600)
-    await page.locator(LAUNCHER).click()
+    await openPanel(page)
     await answered(1)
   } finally { await ctx.close() }
+})
+
+// ---------------------------------------------------------------------------------------------------------
+// The first screen (phase 9, the Automated Light). Its chat and the docked panel share one conversation
+// (ChatProvider); the layout flows so it holds at every common size (T9); its text keeps AA wherever the
+// beam is (T2). docs/plans/phase-9-redesign-automated-light.md
+// ---------------------------------------------------------------------------------------------------------
+async function shared({ hold = false } = {}) {
+  const { ctx, page } = await open('/')
+  const asked = []; const tokens = []; const bodies = []
+  let release; const gate = new Promise((r) => { release = r })
+  await page.route('**/api/chat', async (route) => {
+    const body = JSON.parse(route.request().postData() ?? '{}')
+    bodies.push(body); asked.push(body.messages.at(-1).content)
+    if (hold && asked.length === 1) await gate
+    const n = asked.length // several chunks, so the word-by-word drain runs while both shells render
+    return route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' },
+      body: `data: {"text":"Answer "}\n\ndata: {"text":"${n}"}\n\ndata: {"text":"."}\n\ndata: [DONE]\n\n` })
+  })
+  await page.route('**/api/voice-token', (route) => { tokens.push(1); return route.fulfill({ status: 429, contentType: 'application/json', body: '{"error":"rate_limited"}' }) })
+  const firstScreenHas = (text) => page.locator('.fs-exchange', { hasText: text }).waitFor()
+  const panelHas = (text) => page.locator('[role="dialog"]', { hasText: text }).waitFor()
+  const askFirstScreen = async (q) => { await page.locator(HERO_INPUT).fill(q); await page.locator('.fs-ask button[type="submit"]').click() }
+  return { ctx, page, asked, tokens, bodies, release, firstScreenHas, panelHas, askFirstScreen }
+}
+
+test('asked on the first screen: TJ answers there, and the panel shows the same thread', async () => {
+  const { ctx, page, asked, firstScreenHas, panelHas, askFirstScreen } = await shared()
+  try {
+    await askFirstScreen('What did Taher build at Apple?')
+    await firstScreenHas('Answer 1.')
+    assert.equal(await page.locator('[role="dialog"]').count(), 0, 'the panel opened')
+    await openPanel(page)
+    await panelHas('Answer 1.')
+    const bubbles = (await page.locator('[role="dialog"] .justify-end').allTextContents()).map((t) => t.trim())
+    assert.deepEqual(bubbles, ['What did Taher build at Apple?'])
+    assert.deepEqual(asked, ['What did Taher build at Apple?'])
+  } finally { await ctx.close() }
+})
+
+test('asked in the panel: the first screen shows it, and its follow-up carries the history', async () => {
+  const { ctx, page, asked, bodies, firstScreenHas, askFirstScreen } = await shared()
+  try {
+    await openPanel(page)
+    await page.locator('input[aria-label="Type your question..."]').fill('Why should I hire Taher?')
+    await page.keyboard.press('Enter')
+    await page.locator('[role="dialog"]', { hasText: 'Answer 1.' }).waitFor()
+    await page.locator('button[aria-label="Close chat with TJ"]').click()
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await firstScreenHas('Why should I hire Taher?')
+    await askFirstScreen('And his projects?')
+    await firstScreenHas('Answer 2.')
+    assert.deepEqual(asked, ['Why should I hire Taher?', 'And his projects?'])
+    assert.deepEqual(bodies.at(-1).messages.map((m) => m.content), ['Why should I hire Taher?', 'Answer 1.', 'And his projects?'])
+    // more than one exchange: the first screen offers the whole conversation
+    await page.getByRole('button', { name: 'See the whole conversation' }).click()
+    await page.locator('[role="dialog"]').waitFor()
+  } finally { await ctx.close() }
+})
+
+test('while a reply streams, neither place can send over it; a handoff still waits and sends once', async () => {
+  const { ctx, page, asked, release, askFirstScreen, firstScreenHas } = await shared({ hold: true })
+  try {
+    await askFirstScreen('First?')
+    await page.waitForFunction((sel) => document.querySelector(sel)?.disabled === true, HERO_INPUT)
+    await openPanel(page)
+    assert.ok(await page.locator('input[aria-label="Type your question..."]').isDisabled(), 'panel input enabled mid-reply')
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('tj:open-chat', { detail: { query: 'Second?' } })))
+    await page.waitForTimeout(400)
+    assert.deepEqual(asked, ['First?'])
+    release()
+    await firstScreenHas('Answer 2.')
+    await page.waitForTimeout(300)
+    assert.deepEqual(asked, ['First?', 'Second?'])
+  } finally { await ctx.close() }
+})
+
+test('a reload restores the thread on the first screen', async () => {
+  const { ctx, page, firstScreenHas, askFirstScreen } = await shared()
+  try {
+    await askFirstScreen('What did Taher build at Apple?')
+    await firstScreenHas('Answer 1.')
+    await page.waitForTimeout(300)
+    await page.reload(); await page.waitForLoadState('networkidle')
+    await firstScreenHas('Answer 1.')
+  } finally { await ctx.close() }
+})
+
+test('voice: one session whichever place starts it, and the other place shows it', async () => {
+  const { ctx, page, tokens } = await shared()
+  try {
+    await page.locator('.fs-btn-talk').click()
+    await page.locator('.fs-voice-error', { hasText: '3 voice sessions per day' }).waitFor()
+    await openPanel(page)
+    await page.locator('[role="dialog"] [role="alert"]', { hasText: '3 voice sessions per day' }).waitFor()
+    assert.equal(await page.locator('[role="dialog"] button[aria-label="Talk to TJ"]').count(), 0, 'panel offers a second voice start')
+    assert.equal(tokens.length, 1, `voice-token requested ${tokens.length} times`)
+    // after the error clears, both places return to text together
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await page.locator('.fs-btn-talk').waitFor({ timeout: 6000 })
+  } finally { await ctx.close() }
+})
+
+test('the first screen holds together at common sizes: no overlaps, and Talk to TJ above the fold', async () => {
+  const sizes = [[1920, 1080], [1440, 900], [1366, 768], [1280, 720], [1024, 768], [768, 1024], [414, 896], [390, 844], [375, 667], [360, 740]]
+  for (const [width, height] of sizes) {
+    const { ctx, page } = await open('/', { viewport: { width, height } })
+    try {
+      await page.evaluate(() => document.fonts.ready)
+      const r = await page.evaluate(() => {
+        const vis = (e) => e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0
+        const textBox = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect() }
+        const box = {}
+        for (const [k, s] of Object.entries({ nav: '.fs-nav', h1: '.fs h1', summary: '.fs-summary', tj: '.fs-tj', ask: '.fs-ask', byline: '.fs-byline' })) {
+          const e = document.querySelector(s)
+          if (vis(e)) box[k] = ['h1', 'summary', 'tj', 'byline'].includes(k) ? textBox(e) : e.getBoundingClientRect()
+        }
+        const keys = Object.keys(box); const hits = []
+        for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) {
+          const a = box[keys[i]], c = box[keys[j]]
+          if (Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 0 && Math.min(a.right, c.right) - Math.max(a.left, c.left) > 0) hits.push(`${keys[i]}/${keys[j]}`)
+        }
+        return { hits, talk: document.querySelector('.fs-btn-talk').getBoundingClientRect().bottom, byline: box.byline.bottom, scrollW: document.documentElement.scrollWidth }
+      })
+      assert.deepEqual(r.hits, [], `${width}x${height}: overlapping blocks`)
+      assert.ok(r.talk <= height, `${width}x${height}: Talk to TJ below the fold`)
+      assert.ok(r.scrollW <= width, `${width}x${height}: page scrolls sideways`)
+      // the byline is allowed below the fold only on the two small phones (plan, T9)
+      if (height >= 768 || width >= 390) assert.ok(r.byline <= height, `${width}x${height}: byline below the fold`)
+    } finally { await ctx.close() }
+  }
+})
+
+test('first-screen text keeps AA contrast wherever the beam is, in both colour schemes', async () => {
+  const lum = (r, g, b) => [r, g, b].map((c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }).reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0)
+  const failures = []
+  for (const scheme of ['light', 'dark']) {
+    for (const viewport of [DESKTOP, PHONE]) {
+      const ctx = await browser.newContext({ viewport, colorScheme: scheme, reducedMotion: 'reduce' })
+      const page = await ctx.newPage()
+      try {
+        await page.goto(BASE + '/'); await page.waitForLoadState('networkidle'); await page.evaluate(() => document.fonts.ready)
+        await page.addStyleTag({ content: '.fs-beam::before { animation: none !important; transform: rotate(var(--beam-angle, -33deg)) !important; }' })
+        const runs = await page.evaluate(() => {
+          const out = []; const walker = document.createTreeWalker(document.querySelector('.fs'), NodeFilter.SHOW_TEXT)
+          for (let n; (n = walker.nextNode());) {
+            if (!n.textContent.trim()) continue
+            const el = n.parentElement; const cs = getComputedStyle(el)
+            if (cs.display === 'none' || el.closest('[aria-hidden="true"]')) continue
+            const g = document.createRange(); g.selectNodeContents(n)
+            const rects = [...g.getClientRects()].filter((b) => b.width > 2 && b.height > 2 && b.bottom <= innerHeight).map((b) => [b.left, b.top, b.width, b.height])
+            if (!rects.length) continue
+            const fs = parseFloat(cs.fontSize); const fw = +cs.fontWeight
+            out.push({ text: n.textContent.trim().slice(0, 40), fg: cs.color.match(/[\d.]+/g).slice(0, 3).map(Number), need: fs >= 24 || (fs >= 18.66 && fw >= 700) ? 3 : 4.5, rects })
+          }
+          return out
+        })
+        await page.addStyleTag({ content: '.fs *, .fs *::placeholder { color: transparent !important; -webkit-text-fill-color: transparent !important; transition: none !important; }' })
+        for (let angle = -120; angle < 240; angle += 30) {
+          await page.evaluate((a) => document.querySelector('.fs-beam').style.setProperty('--beam-angle', a + 'deg'), angle)
+          const b64 = (await page.screenshot()).toString('base64')
+          const worst = await page.evaluate(async ([b64, runs]) => {
+            const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode()
+            const c = new OffscreenCanvas(img.width, img.height); const x = c.getContext('2d'); x.drawImage(img, 0, 0)
+            const d = x.getImageData(0, 0, img.width, img.height).data; const W = img.width
+            return runs.map((run) => { const pts = []
+              for (const [l, t, w, h] of run.rects) for (let y = Math.ceil(t); y < t + h - 1; y += 2) for (let xx = Math.ceil(l); xx < l + w - 1; xx += 2) { const o = (y * W + xx) * 4; pts.push([d[o], d[o + 1], d[o + 2]]) }
+              return pts })
+          }, [b64, runs])
+          runs.forEach((run, i) => {
+            const lf = lum(...run.fg)
+            for (const p of worst[i]) { const lb = lum(...p); const r = (Math.max(lf, lb) + 0.05) / (Math.min(lf, lb) + 0.05)
+              if (r < run.need) { failures.push(`${scheme} ${viewport.width} beam ${angle}°: "${run.text}" ${r.toFixed(2)} < ${run.need}`); break } }
+          })
+        }
+      } finally { await ctx.close() }
+    }
+  }
+  assert.deepEqual([...new Set(failures)], [])
 })

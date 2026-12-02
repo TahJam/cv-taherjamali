@@ -2,7 +2,7 @@
  *  src/i18n.ts, removed in Phase 1.) */
 export const CHAT_STRINGS = {
   title: 'TJ',
-  launcherLabel: "Ask TJ, Taher's AI, about his work",
+  launcherLabel: "Ask TJ, Taher's AI, about his work, by text or voice",
   subtitle: 'Ask me about my experience',
   greeting: "Hi! I'm **TJ**, the AI version of Taher. Ask me anything: experience, projects, what drives me.",
   placeholder: 'Type your question...',

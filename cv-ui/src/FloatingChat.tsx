@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   X,
   Send,
@@ -14,9 +14,10 @@ import {
   PhoneOff,
   RotateCcw,
 } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
+import MessageMarkdown from './chat/MessageMarkdown';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { getSectionLabels, getPageTitles } from './articles/registry';
+import { getPageTitles } from './articles/registry';
+import { goToSource, sourceLabel } from './chat/sources';
 import VoiceOrb from './VoiceOrb';
 import { useChat } from './chat/chat-context';
 
@@ -46,39 +47,6 @@ function useIsMobile() {
   return isMobile;
 }
 
-/** Auto-close unclosed bold markers for progressive markdown rendering during streaming */
-function autoCloseMarkdown(text: string): string {
-  const boldCount = (text.match(/\*\*/g) || []).length;
-  if (boldCount % 2 === 1) text += '**';
-  return text;
-}
-
-/** Convert bare URLs in text to markdown links so ReactMarkdown renders them */
-function linkifyUrls(text: string): string {
-  // First: fix malformed markdown links — [text](url without closing )
-  let fixed = text.replace(
-    /\[([^\]]+)\]\((https?:\/\/[^\s)]+)(?:\)\s*)?/g,
-    (_match, label, url) => {
-      const cleanUrl = url.replace(/[.,;:!?]+$/, '');
-      return `[${label}](${cleanUrl})`;
-    },
-  );
-
-  // Then: linkify bare URLs not already inside markdown link syntax
-  fixed = fixed.replace(
-    /(https?:\/\/[^\s)]+|(?:[\w-]+\.)+(?:io|com|org|net|dev|app|co)(?:\/[^\s)]*)?)/g,
-    (match, _url, offset) => {
-      // Skip if inside a markdown link: check for [...]( before or [ before
-      const before = fixed.slice(Math.max(0, offset - 200), offset);
-      if (/\]\($/.test(before)) return match;
-      if (/\[[^\]]*$/.test(before)) return match;
-      return `[${match}](${match.startsWith('http') ? match : `https://${match}`})`;
-    },
-  );
-
-  return fixed;
-}
-
 export default function FloatingChat() {
   // The conversation, stream, voice session and handoff live in ChatProvider (phase 9 T4 spike), shared with
   // the first screen; this panel keeps only its own UI state.
@@ -103,7 +71,6 @@ export default function FloatingChat() {
   const isAtBottomRef = useRef(true);
 
   const isMobile = useIsMobile();
-  const reduceMotion = useReducedMotion();
 
   const userMessageCount = messages.filter((m) => m.role === 'user').length;
 
@@ -161,9 +128,9 @@ export default function FloatingChat() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // On phones, a page's own "ask the AI" CTA ([data-chat-cta]) stands in for the launcher while it's
-  // on screen, so the fixed circle doesn't sit on top of the hero's links. Pages without one keep it.
-  // null = not measured yet: keep the launcher hidden on phones until we know, so it never flashes in.
+  // A page's own chat ([data-chat-cta], the homepage's first screen) stands in for the docked pill while
+  // it's on screen, at every width; the pill takes over once it scrolls away. Pages without one keep it.
+  // null = not measured yet: keep the pill hidden until we know, so it never flashes in.
   const [ctaInView, setCtaInView] = useState<boolean | null>(null);
   useEffect(() => {
     const cta = document.querySelector('[data-chat-cta]');
@@ -176,7 +143,7 @@ export default function FloatingChat() {
     io.observe(cta);
     return () => io.disconnect();
   }, [location.pathname]);
-  const hideLauncher = isMobile && ctaInView !== false && !isOpen;
+  const hideLauncher = ctaInView !== false && !isOpen;
 
   const sendMessage = (messageText?: string) => {
     const text = messageText || input.trim();
@@ -198,85 +165,40 @@ export default function FloatingChat() {
 
   return (
     <>
-      {/* Chat Button — hidden on phones while the page's own chat CTA is on screen */}
+      {/* Docked TJ: a lamp pill that takes over once the page's own chat (the first screen) is off screen */}
       <AnimatePresence>
       {!hideLauncher && (
         <motion.button
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.8 }}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 12 }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           onClick={() => {
             setIsOpen(!isOpen);
           }}
           data-print-hide
-          className="group/launcher fixed z-50 w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow"
+          className="fixed z-50 h-14 rounded-full inline-flex items-center gap-3 pl-[18px] pr-5 bg-sky-top text-moon border border-white/10 font-semibold shadow-[0_14px_36px_-12px_rgba(14,29,51,0.55)] hover:bg-sky-mid transition-colors"
           style={{
             bottom: 'max(1.5rem, env(safe-area-inset-bottom, 0px) + 0.5rem)',
             right: 'max(1.5rem, env(safe-area-inset-right, 0px) + 0.5rem)',
           }}
           aria-label={isOpen ? 'Close chat with TJ' : t.launcherLabel}
         >
-          {/* Says what the circle is: an AI that answers questions about Taher, not a live human chat */}
-          {!isOpen && (
-            <span
-              aria-hidden="true"
-              className="hidden sm:block pointer-events-none absolute right-full mr-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-lg bg-card border border-border px-3 py-1.5 text-sm font-medium text-foreground shadow-lg opacity-0 translate-x-1 transition-all duration-200 group-hover/launcher:opacity-100 group-hover/launcher:translate-x-0 group-focus-visible/launcher:opacity-100 group-focus-visible/launcher:translate-x-0"
-            >
-              {t.launcherLabel}
-            </span>
+          {isOpen ? (
+            <>
+              <X className="w-5 h-5" aria-hidden="true" />
+              <span>Close</span>
+            </>
+          ) : (
+            <>
+              <span
+                className="w-3 h-3 rounded-full bg-lamp shadow-[0_0_0_4px_rgba(255,181,71,0.2),0_0_16px_4px_rgba(255,181,71,0.4)]"
+                aria-hidden="true"
+              />
+              <span>Ask TJ</span>
+              <span className="hidden sm:inline text-fog font-medium text-sm">text or voice</span>
+            </>
           )}
-          <AnimatePresence mode="wait">
-            {isOpen ? (
-              <motion.div
-                key="close"
-                initial={{ rotate: -90, opacity: 0 }}
-                animate={{ rotate: 0, opacity: 1 }}
-                exit={{ rotate: 90, opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className="w-full h-full rounded-full bg-lamp flex items-center justify-center"
-              >
-                <X className="w-6 h-6 text-lamp-ink" aria-hidden="true" />
-              </motion.div>
-            ) : (
-              <motion.div
-                key="open"
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.8, opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className="relative w-full h-full"
-              >
-                {/* Avatar — monogram placeholder until a real headshot is wired in (same as hero) */}
-                <div
-                  className="w-full h-full rounded-full bg-lamp flex items-center justify-center text-lamp-ink font-display font-bold text-lg"
-                  aria-hidden="true"
-                >
-                  TJ
-                </div>
-                {/* Pulse ring: a short "this is here" hint after the launcher appears (two
-                    ripples, then gone), not a loop competing with the page. Not rendered under
-                    reduced motion, where MotionConfig would still animate its opacity. */}
-                {!reduceMotion && <motion.div
-                  className="absolute inset-0 rounded-full border-2 border-primary pointer-events-none"
-                  initial={{ scale: 1, opacity: 0 }}
-                  animate={{
-                    scale: [1, 1.25],
-                    opacity: [0.6, 0],
-                  }}
-                  transition={{
-                    duration: 1.4,
-                    delay: 1.2,
-                    repeat: 1,
-                    repeatDelay: 0.4,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                />}
-              </motion.div>
-            )}
-          </AnimatePresence>
         </motion.button>
       )}
       </AnimatePresence>
@@ -448,45 +370,10 @@ export default function FloatingChat() {
                         aria-busy={isStreaming && i === messages.length - 1 && message.role === 'assistant' ? true : undefined}
                       >
                         {message.role === 'assistant' ? (
-                          <ReactMarkdown
-                            components={{
-                              strong: ({ children }) => (
-                                <strong className="font-semibold text-primary">
-                                  {children}
-                                </strong>
-                              ),
-                              p: ({ children }) => (
-                                <p className="mb-3 last:mb-0">{children}</p>
-                              ),
-                              a: ({ href, children }) => (
-                                <a
-                                  href={href}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-primary underline hover:text-primary/80 transition-colors"
-                                >
-                                  {children}
-                                </a>
-                              ),
-                            }}
-                            urlTransform={(url) => {
-                              // Auto-linkify emails
-                              if (url.includes('@') && !url.startsWith('mailto:')) {
-                                return `mailto:${url}`;
-                              }
-                              // Add https:// if missing
-                              if (!url.startsWith('http') && !url.startsWith('mailto:')) {
-                                return `https://${url}`;
-                              }
-                              return url;
-                            }}
-                          >
-                            {linkifyUrls(
-                              isStreaming && i === messages.length - 1
-                                ? autoCloseMarkdown(message.content)
-                                : message.content
-                            )}
-                          </ReactMarkdown>
+                          <MessageMarkdown
+                            content={message.content}
+                            streaming={isStreaming && i === messages.length - 1}
+                          />
                         ) : (
                           message.content
                         )}
@@ -516,32 +403,14 @@ export default function FloatingChat() {
                       {/* RAG source badges — shown after streaming completes */}
                       {message.role === 'assistant' && message.ragSources && message.ragSources.length > 0 && !isLoading && !isStreaming && (
                         <div className="flex flex-wrap gap-1.5 mt-2 px-1">
-                          {message.ragSources.map((source, si) => {
-                            const targetPath = source.page_path;
-                            const sectionLabels = getSectionLabels()[targetPath] || {};
-                            const anchorId = source.section_anchor.replace(/^#/, '');
-                            const sectionName = sectionLabels[anchorId] || '';
-                            const articleName = getPageTitles()[targetPath] || source.article_id.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-                            const isCurrentPage = location.pathname === targetPath;
-
-                            return (
+                          {message.ragSources.map((source, si) => (
                               <button
                                 key={`${source.article_id}-${source.section_id}-${si}`}
-                                onClick={() => {
-                                  if (isCurrentPage && source.section_anchor) {
-                                    const el = document.querySelector(source.section_anchor);
-                                    if (el instanceof HTMLElement) {
-                                      el.scrollIntoView({ behavior: 'instant' });
-                                      el.classList.remove('hash-highlight');
-                                      void el.offsetWidth;
-                                      el.classList.add('hash-highlight');
-                                      el.addEventListener('animationend', () => el.classList.remove('hash-highlight'), { once: true });
-                                    }
-                                  } else if (targetPath) {
-                                    if (isMobile) setIsOpen(false);
-                                    navigate(targetPath + (source.section_anchor || ''));
-                                  }
-                                }}
+                                onClick={() => goToSource(source, {
+                                  pathname: location.pathname,
+                                  navigate,
+                                  onLeave: () => { if (isMobile) setIsOpen(false); },
+                                })}
                                 className={`flex items-start gap-1.5 rounded-full font-medium text-left bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 hover:border-primary/40 active:bg-primary/30 transition-colors duration-200 ${
                                   isMobile
                                     ? 'px-3 py-1.5 text-xs'
@@ -549,10 +418,9 @@ export default function FloatingChat() {
                                 }`}
                               >
                                 <FileText className="w-3 h-3 shrink-0" />
-                                {articleName}{sectionName ? ` · ${sectionName}` : ''}
+                                {sourceLabel(source)}
                               </button>
-                            );
-                          })}
+                          ))}
                         </div>
                       )}
                     </div>
