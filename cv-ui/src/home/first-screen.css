@@ -369,6 +369,10 @@
 @media print {
   .fs { min-height: 0; background: none; color: #000; }
   .fs-sky, .fs-sea { background: none; }
-  .fs-light, .fs-sky::after, .fs-sea::before, .fs-tj, .fs-ask, .fs-exchange { display: none; }
+  .fs-light, .fs-sky::after, .fs-sea::before, .fs-tj, .fs-ask, .fs-exchange, .fs-copy button { display: none; }
   .fs h1, .fs-summary, .fs-byline, .fs-byline strong { color: #000; }
+  .fs-sky { grid-template-columns: 1fr !important; grid-template-areas: "h1" "summary" "tj" !important; }
+  .fs h1 { max-width: 14ch; }
+  .fs-summary { display: block !important; margin-top: 16px; max-width: 60ch; } /* the phone layout hides it; paper keeps it */
+  .fs-sea { padding-top: 8px; }
 }

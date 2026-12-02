@@ -484,6 +484,22 @@ section[id], footer[id] {
    skip link) and the decorative hero layers carry data-print-hide; content-visibility is
    forced on so skipped sections always render. */
 @media print {
+  /* paper is daylight, whatever the screen's colour scheme */
+  :root, :root.dark, :root.light {
+    --background: 0 0% 100%;
+    --foreground: 210 56% 14%;
+    --muted: 198 24% 93%;
+    --muted-foreground: 208 21% 30%;
+    --primary: 208 63% 31%;
+    --primary-foreground: 0 0% 100%;
+    --accent: 207 33% 36%;
+    --border: 201 20% 81%;
+    --card: 0 0% 100%;
+    --card-foreground: 210 56% 14%;
+    --lamp-text: #985300;
+    --dawn: #ffffff;
+    color-scheme: light;
+  }
   [data-print-hide] {
     display: none !important;
   }

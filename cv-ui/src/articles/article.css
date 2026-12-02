@@ -122,5 +122,8 @@
 @media print {
   .cs-band, .cs-close { margin-inline: 0; background: none; color: #000; padding: 0 0 16px; }
   .cs-band::after, .cs-tj, .cs-close-ask { display: none; }
+  .cs-inner { padding-inline: 0; }
+  .cs-status::before { display: none; }
+  .cs-meta a, .cs-kicker a { color: #000; }
   .cs-band h1, .cs-subtitle, .cs-meta, .cs-kicker, .cs-close-title, .cs-close-tagline, .cs-close-links, .cs-close-copy { color: #000; }
 }

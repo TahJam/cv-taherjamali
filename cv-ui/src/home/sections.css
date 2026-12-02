@@ -126,6 +126,8 @@
 @media print {
   .hs-dawn { background: none; }
   .hs-contours, .hs-ask, .hs-close-ask { display: none; }
-  .hs-close { background: none; color: #000; padding-top: 24px; }
+  .hs-close { background: none; color: #000; padding-top: 24px; break-inside: avoid; }
+  .hs-copyright { margin-top: 24px; }
+  .hs h2, .hs h3, .hs-where, .hs-side { break-after: avoid; }
   .hs-close h2, .hs-close p, .hs-close-links, .hs-copyright { color: #000; }
 }

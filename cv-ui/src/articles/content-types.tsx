@@ -1283,13 +1283,14 @@ export function FloatingToc({ ctas }: { ctas?: TocCta[] } = {}) {
   return (
     <>
       {/* Desktop: sticky sidebar */}
-      <div className={`hidden xl:block fixed top-24 left-[max(1rem,calc(50%-38rem))] w-52 max-h-[calc(100vh-8rem)] overflow-y-auto scrollbar-thin transition-opacity duration-200 ${pastBand ? 'opacity-100' : 'opacity-0 pointer-events-none'}`} inert={!pastBand}>
+      <div data-print-hide className={`hidden xl:block fixed top-24 left-[max(1rem,calc(50%-38rem))] w-52 max-h-[calc(100vh-8rem)] overflow-y-auto scrollbar-thin transition-opacity duration-200 ${pastBand ? 'opacity-100' : 'opacity-0 pointer-events-none'}`} inert={!pastBand}>
         {tocNav}
         {ctaBlock}
       </div>
 
       {/* Mobile/Tablet: hamburger in header + slide-down panel */}
       <button
+        data-print-hide
         onClick={() => setTocOpen(o => !o)}
         className="xl:hidden fixed top-[1.05rem] left-4 z-[60] w-9 h-9 rounded-lg bg-card border border-border flex items-center justify-center hover:border-primary/50 transition-colors"
         aria-label="Toggle table of contents"
