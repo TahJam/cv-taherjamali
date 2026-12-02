@@ -17,72 +17,8 @@ import {
 import ReactMarkdown from 'react-markdown';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { getSectionLabels, getPageTitles } from './articles/registry';
-import type { RagSource } from './types';
-import { useVoiceMode } from './useVoiceMode';
 import VoiceOrb from './VoiceOrb';
-import { OPEN_CHAT_EVENT, type OpenChatDetail } from './open-chat';
-
-// English-only chat UI strings. This used to come from src/i18n.ts (bilingual,
-// removed in Phase 1) — inlined here since it's ~15 strings for a
-// single-language site, not worth a translation layer.
-const CHAT_STRINGS = {
-  title: 'TJ',
-  launcherLabel: "Ask TJ, Taher's AI, about his work",
-  subtitle: 'Ask me about my experience',
-  greeting: "Hi! I'm **TJ**, the AI version of Taher. Ask me anything: experience, projects, what drives me.",
-  placeholder: 'Type your question...',
-  error: "That message didn't go through.",
-  offline: "You're offline, so that message didn't go through. Reconnect and try again.",
-  retry: 'Try again',
-  emailInstead: 'Email Taher instead',
-  contactCtaTitle: 'Want to talk directly?',
-  email: 'taher2152@gmail.com',
-  typingIndicator: 'Typing...',
-  voiceStart: 'Talk to TJ',
-  voiceEnd: 'End voice',
-  voiceStatus: {
-    connecting: 'Connecting…',
-    listening: 'Listening',
-    thinking: 'Thinking…',
-    speaking: 'Speaking',
-    idle: 'Tap to start',
-    error: 'Something went wrong',
-  },
-  voiceErrors: {
-    micDenied: 'Microphone access was denied. Enable it in your browser settings to use voice.',
-    rateLimited: "You've hit the limit of 3 voice sessions per day. The text chat is still open.",
-    unsupported: "This browser doesn't support voice mode. Try the text chat instead.",
-    connection: 'Voice connection failed. Please try again.',
-  },
-  prompts: [
-    { icon: 'briefcase', label: 'AI Experience', query: "What is Taher's experience with AI and automation?" },
-    { icon: 'rocket', label: 'Top Projects', query: "What are Taher's most notable projects?" },
-    { icon: 'help', label: 'Why hire him?', query: 'Why should I hire Taher?' },
-    { icon: 'mail', label: 'Contact', query: 'How can I contact Taher?' },
-  ],
-}
-
-
-
-interface Message {
-  role: 'user' | 'assistant';
-  content: string;
-  ragSources?: RagSource[];
-  ragDegraded?: boolean;
-  /** Set on the assistant bubble that replaced a reply which never arrived. */
-  failed?: boolean;
-}
-
-/** History sent to the API: drops failed replies and the question each one belongs to, so a
- *  retry (or the next question) never carries the error text or a duplicate question. */
-function historyForApi(list: Message[], greeting: string): Message[] {
-  return list.filter(
-    (m, i) =>
-      !m.failed &&
-      !(m.role === 'user' && list[i + 1]?.failed) &&
-      (m.role !== 'assistant' || m.content !== greeting),
-  );
-}
+import { useChat } from './chat/chat-context';
 
 const PromptIcon = ({ icon }: { icon: string }) => {
   const icons = {
@@ -143,52 +79,11 @@ function linkifyUrls(text: string): string {
   return fixed;
 }
 
-const STORAGE_KEY = 'tj-chat';
-
-function loadSession(fallbackGreeting: string): { messages: Message[]; sessionId: string; showPrompts: boolean } {
-  try {
-    const raw = sessionStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const data = JSON.parse(raw);
-      if (Array.isArray(data.messages) && data.messages.length > 0 && typeof data.sessionId === 'string') {
-        const hasUserMessages = data.messages.some((m: Message) => m.role === 'user');
-        return { messages: data.messages, sessionId: data.sessionId, showPrompts: !hasUserMessages };
-      }
-    }
-  } catch { /* ignore corrupt storage */ }
-  const sessionId = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-  return { messages: [{ role: 'assistant', content: fallbackGreeting }], sessionId, showPrompts: true };
-}
-
-function saveSession(messages: Message[], sessionId: string) {
-  try {
-    // Don't persist empty assistant messages (loading placeholders)
-    const clean = messages.filter((m) => m.content !== '');
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ messages: clean, sessionId }));
-  } catch { /* storage full or unavailable */ }
-}
-
 export default function FloatingChat() {
-  const t = CHAT_STRINGS;
-  const [isOpen, setIsOpen] = useState(() => window.location.hash === '#chat');
-  // A question handed over by a page (open-chat.ts), sent once the chat is idle
-  const [pendingQuery, setPendingQuery] = useState<string | null>(null);
-
-  // Open chat when navigating to #chat, or when a page CTA asks (App's "Ask my AI" button)
-  useEffect(() => {
-    const onHash = () => { if (window.location.hash === '#chat') setIsOpen(true) }
-    const onOpen = (e: Event) => {
-      setIsOpen(true)
-      const query = (e as CustomEvent<OpenChatDetail | undefined>).detail?.query?.trim()
-      if (query) setPendingQuery(query)
-    }
-    window.addEventListener('hashchange', onHash)
-    window.addEventListener(OPEN_CHAT_EVENT, onOpen)
-    return () => {
-      window.removeEventListener('hashchange', onHash)
-      window.removeEventListener(OPEN_CHAT_EVENT, onOpen)
-    }
-  }, [])
+  // The conversation, stream, voice session and handoff live in ChatProvider (phase 9 T4 spike), shared with
+  // the first screen; this panel keeps only its own UI state.
+  const chat = useChat();
+  const { t, isOpen, setIsOpen, messages, isLoading, isStreaming, showPrompts, voice, voiceActive, voiceStatus, startVoice, endVoice, retryLast } = chat;
 
   const [immersive, setImmersive] = useState(false);
 
@@ -199,26 +94,10 @@ export default function FloatingChat() {
     return () => window.removeEventListener('immersive', onImmersive)
   }, [])
 
-  const [session] = useState(() => loadSession(t.greeting));
-  const [messages, setMessages] = useState<Message[]>(session.messages);
   const [input, setInput] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [isStreaming, setIsStreaming] = useState(false);
-  const [showPrompts, setShowPrompts] = useState(session.showPrompts);
-  const [sessionId] = useState(session.sessionId);
-
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
-
-  // Word-by-word streaming refs
-  const fullTextRef = useRef('');        // full accumulated text from SSE
-  const drainPosRef = useRef(0);         // how far we've rendered into fullTextRef
-  const isStreamingRef = useRef(false);
-  const drainTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const pendingRagSourcesRef = useRef<RagSource[]>([]);
-  const pendingRagDegradedRef = useRef(false);
-  const abortRef = useRef<AbortController | null>(null);
 
   // Scroll-up detection: don't yank user back down during streaming
   const isAtBottomRef = useRef(true);
@@ -226,57 +105,7 @@ export default function FloatingChat() {
   const isMobile = useIsMobile();
   const reduceMotion = useReducedMotion();
 
-
-  // --- Voice mode (Phase 5b) ---
-  const voice = useVoiceMode();
-  const [voiceActive, setVoiceActive] = useState(false);
-  const voiceStatus = voice.state.status;
-
-  // Fold the spoken exchange back into the text conversation when voice ends,
-  // so the two modes are one continuous conversation rather than two.
-  const endVoice = () => {
-    const spoken = voice.state.transcript;
-    voice.stop();
-    setVoiceActive(false);
-    if (spoken.length > 0) {
-      setMessages((prev) => [
-        ...prev,
-        ...spoken.map((e) => ({ role: e.role, content: e.text }) as Message),
-      ]);
-      setShowPrompts(false);
-    }
-  };
-
-  const startVoice = () => {
-    setVoiceActive(true);
-    voice.start(
-      messages.filter((m) => m.content && m.content !== t.greeting),
-      sessionId,
-      location.pathname,
-    );
-  };
-
-  // A failed session shouldn't strand the user in the orb view.
-  useEffect(() => {
-    if (voiceActive && voiceStatus === 'error') {
-      const id = setTimeout(() => setVoiceActive(false), 3500);
-      return () => clearTimeout(id);
-    }
-  }, [voiceActive, voiceStatus]);
-
-  // Emit chatToggle event for ambient music ducking
-  useEffect(() => {
-    window.dispatchEvent(new CustomEvent('chatToggle', { detail: { open: isOpen } }));
-  }, [isOpen]);
-
   const userMessageCount = messages.filter((m) => m.role === 'user').length;
-
-  // Cleanup drain timer on unmount
-  useEffect(() => {
-    return () => {
-      if (drainTimerRef.current) clearInterval(drainTimerRef.current);
-    };
-  }, []);
 
   // Track whether user has scrolled up (to suppress auto-scroll during streaming)
   useEffect(() => {
@@ -290,7 +119,6 @@ export default function FloatingChat() {
     return () => container.removeEventListener('scroll', onScroll);
   }, [isOpen]);
 
-  // Scroll automático: only if user hasn't scrolled up
   useEffect(() => {
     if (!isOpen || !isAtBottomRef.current) return;
     messagesEndRef.current?.scrollIntoView({
@@ -299,21 +127,13 @@ export default function FloatingChat() {
     });
   }, [messages, isLoading, isStreaming, isOpen]);
 
-  // Focus en input al abrir
   useEffect(() => {
     if (isOpen && !isMobile) {
       inputRef.current?.focus();
     }
   }, [isOpen, isMobile]);
 
-  // Escuchar evento global para abrir chat desde otros componentes
-  useEffect(() => {
-    const handleOpenChat = () => setIsOpen(true);
-    window.addEventListener('openChat', handleOpenChat);
-    return () => window.removeEventListener('openChat', handleOpenChat);
-  }, []);
-
-  // Bloquear scroll del body cuando el chat está abierto en móvil
+  // Lock body scroll while the chat is open on phones
   useEffect(() => {
     if (isMobile && isOpen) {
       const scrollY = window.scrollY;
@@ -321,15 +141,12 @@ export default function FloatingChat() {
       document.body.style.position = 'fixed';
       document.body.style.width = '100%';
       document.body.style.top = `-${scrollY}px`;
-
-      // Prevenir cualquier scroll del body
       const preventScroll = (e: TouchEvent) => {
         if (!(e.target as HTMLElement).closest('.custom-scrollbar')) {
           e.preventDefault();
         }
       };
       document.addEventListener('touchmove', preventScroll, { passive: false });
-
       return () => {
         document.removeEventListener('touchmove', preventScroll);
         document.body.style.overflow = '';
@@ -341,13 +158,6 @@ export default function FloatingChat() {
     }
   }, [isMobile, isOpen]);
 
-  // Persist messages to sessionStorage
-  useEffect(() => {
-    if (!isLoading) {
-      saveSession(messages, sessionId);
-    }
-  }, [messages, isLoading, sessionId]);
-
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -357,219 +167,20 @@ export default function FloatingChat() {
   const [ctaInView, setCtaInView] = useState<boolean | null>(null);
   useEffect(() => {
     const cta = document.querySelector('[data-chat-cta]');
-    if (!cta) { setCtaInView(false); return; }
+    if (!cta) {
+      // no CTA on this page: show the launcher (from a frame callback, not synchronously in the effect)
+      const id = requestAnimationFrame(() => setCtaInView(false));
+      return () => cancelAnimationFrame(id);
+    }
     const io = new IntersectionObserver(([entry]) => setCtaInView(entry.isIntersecting));
     io.observe(cta);
     return () => io.disconnect();
   }, [location.pathname]);
   const hideLauncher = isMobile && ctaInView !== false && !isOpen;
 
-  /** Drain fullTextRef character-by-character for smooth typing effect */
-  const startDrain = () => {
-    if (drainTimerRef.current) return; // already draining
-    drainTimerRef.current = setInterval(() => {
-      const full = fullTextRef.current;
-      const pos = drainPosRef.current;
-
-      if (pos < full.length) {
-        drainPosRef.current = pos + 1;
-
-        const currentText = full.slice(0, drainPosRef.current);
-        const sources = pendingRagSourcesRef.current;
-        const degraded = pendingRagDegradedRef.current;
-        setMessages((prev) => {
-          const newMessages = [...prev];
-          newMessages[newMessages.length - 1] = {
-            role: 'assistant',
-            content: currentText,
-            ragSources: sources.length > 0 ? sources : undefined,
-            ragDegraded: degraded || undefined,
-          };
-          return newMessages;
-        });
-      } else if (!isStreamingRef.current) {
-        // Fully drained and stream done — stop
-        if (drainTimerRef.current) {
-          clearInterval(drainTimerRef.current);
-          drainTimerRef.current = null;
-        }
-        setIsStreaming(false);
-      }
-      // pos === full.length but stream active — wait for more text
-    }, 30);
-  };
-
-  const sendMessage = async (messageText?: string, baseHistory?: Message[]) => {
+  const sendMessage = (messageText?: string) => {
     const text = messageText || input.trim();
-    if (!text || isLoading) return;
-
-    if (!baseHistory) setInput('');
-    setShowPrompts(false);
-    setMessages((prev) => [...(baseHistory ?? prev), { role: 'user', content: text }]);
-    setIsLoading(true);
-
-    // Reset streaming state
-    fullTextRef.current = '';
-    drainPosRef.current = 0;
-    isStreamingRef.current = false;
-    pendingRagSourcesRef.current = [];
-    pendingRagDegradedRef.current = false;
-    if (drainTimerRef.current) {
-      clearInterval(drainTimerRef.current);
-      drainTimerRef.current = null;
-    }
-
-    // Add empty assistant message BEFORE fetch so loading indicator shows
-    setMessages((prev) => [...prev, { role: 'assistant', content: '' }]);
-
-    try {
-      if (!navigator.onLine) {
-        throw new Error('offline');
-      }
-
-      abortRef.current?.abort();
-      const controller = new AbortController();
-      abortRef.current = controller;
-
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          messages: historyForApi([...(baseHistory ?? messages), { role: 'user', content: text }], t.greeting),
-          sessionId,
-          currentPage: location.pathname,
-        }),
-      });
-
-      if (!response.ok) throw new Error('Failed to send message');
-
-      const reader = response.body?.getReader();
-      const decoder = new TextDecoder();
-
-      if (!reader) throw new Error('No reader available');
-
-      let buffer = '';
-      let fullText = '';
-      let currentEventType = '';
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-
-        // Process complete lines only
-        let newlineIndex;
-        while ((newlineIndex = buffer.indexOf('\n')) !== -1) {
-          const line = buffer.slice(0, newlineIndex).trim();
-          buffer = buffer.slice(newlineIndex + 1);
-
-          // Parse SSE event type
-          if (line.startsWith('event: ')) {
-            currentEventType = line.slice(7);
-            continue;
-          }
-
-          if (line.startsWith('data: ') && line !== 'data: [DONE]') {
-            try {
-              const data = JSON.parse(line.slice(6));
-
-              if (currentEventType === 'rag-sources') {
-                pendingRagSourcesRef.current = data as RagSource[];
-                currentEventType = '';
-                continue;
-              }
-
-              if (currentEventType === 'rag-status') {
-                pendingRagDegradedRef.current = data.status === 'degraded';
-                currentEventType = '';
-                continue;
-              }
-
-              currentEventType = '';
-
-              if (data.text) {
-                if (data.replace) {
-                  // Leak blocked — bypass buffer, render immediately
-                  fullText = data.text;
-                  fullTextRef.current = data.text;
-                  drainPosRef.current = data.text.length;
-                  const sources = pendingRagSourcesRef.current;
-                  const degraded = pendingRagDegradedRef.current;
-                  setMessages((prev) => {
-                    const newMessages = [...prev];
-                    newMessages[newMessages.length - 1] = {
-                      role: 'assistant',
-                      content: data.text,
-                      ragSources: sources.length > 0 ? sources : undefined,
-                      ragDegraded: degraded || undefined,
-                    };
-                    return newMessages;
-                  });
-                } else {
-                  // First chunk — activate streaming
-                  if (!isStreamingRef.current) {
-                    isStreamingRef.current = true;
-                    setIsStreaming(true);
-                  }
-
-                  fullText += data.text;
-                  fullTextRef.current = fullText;
-                  startDrain();
-                }
-              }
-            } catch {
-              // Skip malformed JSON
-              currentEventType = '';
-            }
-          }
-        }
-      }
-
-      // Stream ended — signal drain to flush remaining words
-      isStreamingRef.current = false;
-
-      // Fallback: if stream ended but no text was received, show error
-      if (!fullText) {
-        const errorMsg = t.error;
-        setMessages((prev) => {
-          const last = prev[prev.length - 1];
-          if (last?.role === 'assistant' && last.content === '') {
-            return [
-              ...prev.slice(0, -1),
-              { role: 'assistant', content: errorMsg, failed: true },
-            ];
-          }
-          return prev;
-        });
-      }
-    } catch (err) {
-      if (err instanceof Error && err.name === 'AbortError') return;
-      const isOffline = !navigator.onLine || (err instanceof Error && err.message === 'offline');
-      const errorMsg = isOffline ? t.offline : t.error;
-      // Clear streaming state on error
-      fullTextRef.current = '';
-      drainPosRef.current = 0;
-      if (drainTimerRef.current) {
-        clearInterval(drainTimerRef.current);
-        drainTimerRef.current = null;
-      }
-      setIsStreaming(false);
-      isStreamingRef.current = false;
-      setMessages((prev) => {
-        const last = prev[prev.length - 1];
-        if (last?.role === 'assistant' && last.content === '') {
-          return [
-            ...prev.slice(0, -1),
-            { role: 'assistant', content: errorMsg, failed: true },
-          ];
-        }
-        return [...prev, { role: 'assistant', content: errorMsg, failed: true }];
-      });
-    } finally {
-      setIsLoading(false);
-    }
+    if (chat.send(text) && !messageText) setInput('');
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -579,24 +190,8 @@ export default function FloatingChat() {
     }
   };
 
-  // Send a handed-over question exactly once, waiting out any reply still in flight
-  useEffect(() => {
-    if (!pendingQuery || isLoading) return
-    setPendingQuery(null)
-    sendMessage(pendingQuery)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pendingQuery, isLoading])
-
   const handlePromptClick = (query: string) => {
     sendMessage(query);
-  };
-
-  // Re-send the question whose reply failed, without the failed pair in the history.
-  const retryLast = () => {
-    const last = messages.length - 1;
-    const question = messages[last - 1];
-    if (!messages[last]?.failed || question?.role !== 'user') return;
-    sendMessage(question.content, messages.slice(0, last - 1));
   };
 
   if (immersive) return null;
@@ -614,7 +209,6 @@ export default function FloatingChat() {
           whileTap={{ scale: 0.95 }}
           transition={{ type: 'spring', stiffness: 260, damping: 20 }}
           onClick={() => {
-            if (isOpen) abortRef.current?.abort();
             setIsOpen(!isOpen);
           }}
           data-print-hide
@@ -745,7 +339,6 @@ export default function FloatingChat() {
                 {isMobile && (
                   <button
                     onClick={() => {
-                      abortRef.current?.abort();
                       setIsOpen(false);
                     }}
                     className="w-10 h-10 rounded-full bg-muted/50 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"

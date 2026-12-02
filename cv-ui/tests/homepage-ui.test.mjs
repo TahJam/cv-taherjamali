@@ -229,3 +229,19 @@ test('handoff: a double dispatch sends once, and no question only opens the pane
     assert.deepEqual(asked, ['Same?'])
   } finally { await ctx.close() }
 })
+
+// The conversation lives in ChatProvider (phase 9, D1), so closing the panel only closes the panel: a reply
+// still streaming finishes, and is there when the panel (or the first screen) shows the thread again.
+test('closing the panel mid-reply does not drop the reply', async () => {
+  const { ctx, page, release, ask, answered } = await handoff({ hold: true })
+  try {
+    await ask('First question?')
+    await page.waitForFunction(() => document.querySelectorAll('[role="dialog"] .justify-end').length === 1)
+    await page.locator('button[aria-label="Close chat with TJ"]').click()
+    await page.locator('[role="dialog"]').waitFor({ state: 'detached' })
+    release()
+    await page.waitForTimeout(600)
+    await page.locator(LAUNCHER).click()
+    await answered(1)
+  } finally { await ctx.close() }
+})
