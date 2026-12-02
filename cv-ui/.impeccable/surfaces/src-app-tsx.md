@@ -50,8 +50,10 @@ they can type or talk. A recruiter gets title, employer, availability and contac
 engineer asks TJ or scrolls into daylight, where every role and project has its own "Ask TJ" line.
 
 FIRST VIEWPORT: nav (name wordmark left, sections right). The tagline at about 5rem in the sky, upper
-left, the summary in the right of the sky. The horizon at about 63% height; TJ's lamp sits on it at the
-left margin, with TJ's greeting in amber display type above the line. On the sea: the ask field with Ask
+left, the summary in the right of the sky. The first screen flows as three rows (nav, sky, sea): the sky
+takes the spare height and its bottom edge is the horizon (about two-thirds down at 1440×900), so nothing
+collides at any screen size. TJ's lamp sits on the horizon at the left margin, with TJ's greeting in amber
+display type above the line; while voice is on, the greeting becomes a two-line rolling caption. On the sea: the ask field with Ask
 and a lamp-amber Talk to TJ button (the primary action), and three suggested questions. At the bottom, beside the photo slot when a photo is set:
 role, employer, location, availability, email, GitHub, LinkedIn. On a phone, Talk to TJ is a full-width
 button under the field and the summary moves below the fold.
