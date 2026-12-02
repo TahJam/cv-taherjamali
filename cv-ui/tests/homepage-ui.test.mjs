@@ -79,18 +79,18 @@ for (const path of ['/', '/building-this-site']) {
   })
 }
 
-test('print hides the floating chrome and the hero canvas', async () => {
+test('print hides the floating chrome', async () => {
   const { ctx, page } = await open('/')
   try {
     await page.emulateMedia({ media: 'print' })
     const visible = await page.evaluate(() =>
-      ['button[aria-label="Toggle theme"]', 'button[aria-label^="Ask TJ"]', 'header canvas', 'a[href="#main-content"]']
+      ['button[aria-label="Toggle theme"]', 'button[aria-label^="Ask TJ"]', 'a[href="#main-content"]']
         .filter((sel) => { const el = document.querySelector(sel); return el && el.getBoundingClientRect().width > 0 }))
     assert.deepEqual(visible, [])
   } finally { await ctx.close() }
 })
 
-test('reduced motion: content is never hidden, the pulse ring is gone, the hero canvas stays idle', async () => {
+test('reduced motion: content is never hidden, the pulse ring is gone', async () => {
   const { ctx, page } = await open('/', { reducedMotion: 'reduce' })
   try {
     await page.waitForTimeout(1200)
@@ -100,13 +100,6 @@ test('reduced motion: content is never hidden, the pulse ring is gone, the hero 
     }).length)
     assert.equal(hidden, 0, 'a section heading is at opacity 0')
     assert.equal(await page.locator(`${LAUNCHER} div.border-primary`).count(), 0, 'pulse ring rendered')
-    const painted = await page.evaluate(() => {
-      const c = document.querySelector('header canvas')
-      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data
-      for (let i = 3; i < d.length; i += 4) if (d[i]) return true
-      return false
-    })
-    assert.equal(painted, false, 'hero canvas animated')
   } finally { await ctx.close() }
 })
 

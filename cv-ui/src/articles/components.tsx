@@ -49,7 +49,7 @@ export { H2 as AnchorHeading } from './content-types'
 export function ArticleLayout({ children }: { children: React.ReactNode }) {
   return (
     <EditorModeProvider>
-      <div className="min-h-screen bg-background text-foreground bg-[length:24px_24px] [background-image:radial-gradient(circle,hsl(var(--dot-grid))_1px,transparent_1px)]">
+      <div className="min-h-screen bg-background text-foreground">
         <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
           {children}
         </main>
@@ -330,7 +330,7 @@ interface CaseStudyCtaProps {
 export function CaseStudyCta({ heading, body, ctaLabel, ctaHref, external, secondaryLabel, secondaryHref }: CaseStudyCtaProps) {
   return (
     <EditorLabel name="CaseStudyCta">
-      <div className="my-10 relative rounded-2xl p-[1.5px] bg-gradient-theme">
+      <div className="my-10 relative rounded-2xl p-[1.5px] bg-border">
         <div className="p-6 sm:p-8 rounded-[calc(1rem-1.5px)] bg-card">
           <p className="font-display font-semibold text-foreground text-lg mb-2">{heading}</p>
           {body && <p className="text-muted-foreground leading-relaxed mb-4">{body}</p>}

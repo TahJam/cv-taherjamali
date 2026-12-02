@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { Link } from 'react-router-dom'
 import {
-  Mail, MapPin, Github, GraduationCap, Briefcase, FolderGit2, Code, List, BadgeCheck, ArrowRight, ChevronDown,
+  Mail, MapPin, Github, GraduationCap, Briefcase, FolderGit2, Code, List, ArrowRight, ChevronDown,
   Copy, Check, FileDown,
 } from 'lucide-react'
 import { useHomeSeo } from './articles/use-article-seo'
@@ -25,103 +25,6 @@ function useHydrated() {
   const [hydrated, setHydrated] = useState(false)
   useEffect(() => setHydrated(true), [])
   return hydrated
-}
-
-// ---------------------------------------------------------------------------
-// GridSnakes — subtle animated trails on the dot grid (hero only)
-// ---------------------------------------------------------------------------
-const GRID = 24
-const SNAKE_COUNT = 3
-const SNAKE_LENGTH = 8
-const TICK_MS = 180
-const DIRS: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]]
-
-function GridSnakes() {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const parent = canvas.parentElement
-    if (!parent) return
-
-    const resize = () => {
-      canvas.width = parent.clientWidth
-      canvas.height = parent.clientHeight
-    }
-    resize()
-    window.addEventListener('resize', resize)
-
-    const cols = () => Math.floor(canvas.width / GRID)
-    const rows = () => Math.floor(canvas.height / GRID)
-
-    type Snake = { trail: [number, number][]; dir: [number, number] }
-    const snakes: Snake[] = Array.from({ length: SNAKE_COUNT }, () => {
-      const x = Math.floor(Math.random() * cols())
-      const y = Math.floor(Math.random() * rows())
-      return { trail: [[x, y]], dir: DIRS[Math.floor(Math.random() * 4)] }
-    })
-
-    const tick = () => {
-      const c = cols()
-      const r = rows()
-
-      for (const snake of snakes) {
-        if (Math.random() < 0.3) {
-          snake.dir = DIRS[Math.floor(Math.random() * 4)]
-        }
-        const [hx, hy] = snake.trail[snake.trail.length - 1]
-        let nx = hx + snake.dir[0]
-        let ny = hy + snake.dir[1]
-
-        if (nx < 0) nx = c - 1
-        if (nx >= c) nx = 0
-        if (ny < 0) ny = r - 1
-        if (ny >= r) ny = 0
-
-        snake.trail.push([nx, ny])
-        if (snake.trail.length > SNAKE_LENGTH) snake.trail.shift()
-      }
-
-      const ctx = canvas.getContext('2d')
-      if (!ctx) return
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
-
-      for (const snake of snakes) {
-        for (let i = 0; i < snake.trail.length; i++) {
-          const [gx, gy] = snake.trail[i]
-          const alpha = ((i + 1) / snake.trail.length) * 0.5
-          ctx.beginPath()
-          ctx.arc(gx * GRID + GRID / 2, gy * GRID + GRID / 2, 1.5, 0, Math.PI * 2)
-          ctx.fillStyle = `rgba(0, 217, 255, ${alpha})`
-          ctx.fill()
-        }
-      }
-    }
-
-    let interval: ReturnType<typeof setInterval> | null = null
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const start = () => { if (!interval && !reduceMotion) interval = setInterval(tick, TICK_MS) }
-    const stop = () => { if (interval) { clearInterval(interval); interval = null } }
-
-    const io = new IntersectionObserver(
-      entries => { entries[0].isIntersecting && document.visibilityState === 'visible' ? start() : stop() },
-      { threshold: 0 },
-    )
-    io.observe(canvas)
-
-    const onVisibility = () => { document.visibilityState === 'visible' && canvas.getBoundingClientRect().top < window.innerHeight ? start() : stop() }
-    document.addEventListener('visibilitychange', onVisibility)
-
-    return () => {
-      stop()
-      io.disconnect()
-      document.removeEventListener('visibilitychange', onVisibility)
-      window.removeEventListener('resize', resize)
-    }
-  }, [])
-
-  return <canvas ref={canvasRef} data-print-hide className="absolute inset-0 pointer-events-none z-[1]" />
 }
 
 // ---------------------------------------------------------------------------
@@ -425,15 +328,11 @@ export default function App() {
   })
 
   return (
-    <main className="min-h-screen bg-background bg-[length:24px_24px] [background-image:radial-gradient(circle,hsl(var(--dot-grid))_1px,transparent_1px)]">
+    <main className="min-h-screen bg-background">
       <HomeToc />
 
       {/* Hero */}
       <header className="relative overflow-hidden">
-        <GridSnakes />
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-accent/5 to-transparent" />
-        <div className="absolute top-0 right-[max(0px,calc(50%-40rem))] w-[600px] h-[600px] rounded-full blur-3xl -translate-y-1/3 translate-x-1/3 hidden sm:block animate-[hero-glow_8s_ease-in-out_infinite] motion-reduce:animate-none" data-print-hide style={{ backgroundColor: 'hsl(var(--hero-orb-primary))' }} />
-        <div className="absolute bottom-0 left-[max(0px,calc(50%-40rem))] w-[550px] h-[550px] rounded-full blur-3xl translate-y-1/3 -translate-x-1/3 hidden sm:block animate-[hero-glow_11s_ease-in-out_infinite_reverse] motion-reduce:animate-none" data-print-hide style={{ backgroundColor: 'hsl(var(--hero-orb-accent))' }} />
 
         <div className="relative max-w-5xl mx-auto px-6 pt-16 pb-16 md:pt-32 md:pb-20">
           <div className="flex flex-col md:flex-row items-center gap-6 md:gap-12">
@@ -445,9 +344,7 @@ export default function App() {
               className="relative shrink-0"
             >
               <div className="relative w-28 h-28 sm:w-40 sm:h-40 md:w-48 md:h-48">
-                <div className="absolute inset-0 rounded-full bg-gradient-theme-30 blur-xl" />
-                <div className="absolute inset-0 rounded-full bg-gradient-to-br from-white/20 to-white/5 md:backdrop-blur-sm border border-white/20 shadow-2xl" />
-                <div className="absolute inset-2 rounded-full bg-gradient-theme-50 p-[2px]">
+                <div className="absolute inset-2 rounded-full border border-border">
                   <div className="w-full h-full rounded-full overflow-hidden bg-card">
                     <picture>
                       <source srcSet="/headshot.webp" type="image/webp" />
@@ -462,14 +359,6 @@ export default function App() {
                   </div>
                 </div>
               </div>
-              <motion.div
-                initial={hydrated ? { scale: 0 } : false}
-                animate={{ scale: 1 }}
-                transition={{ delay: 0.4, type: 'spring', stiffness: 200 }}
-                className="absolute -bottom-1 -right-1 w-10 h-10 rounded-full bg-gradient-theme flex items-center justify-center shadow-lg border-2 border-background"
-              >
-                <BadgeCheck className="w-6 h-6 text-white" />
-              </motion.div>
             </motion.div>
 
             <motion.div
