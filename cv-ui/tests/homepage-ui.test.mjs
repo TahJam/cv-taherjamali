@@ -426,7 +426,7 @@ test("voice caption: TJ's words stay on the first screen until his audio ends, n
   } finally { await close() }
 })
 
-test('voice on: the first screen takes no typed questions until voice ends', async () => {
+test('voice on: the first screen takes no typed questions until voice ends, and announces only the status', async () => {
   // The voice session never sees a typed exchange, and its transcript joins the thread when it ends, so a
   // question typed mid-voice would sit before spoken exchanges that happened first.
   const { page, start, close } = await voiceSession()
@@ -434,6 +434,9 @@ test('voice on: the first screen takes no typed questions until voice ends', asy
     await start()
     assert.ok(await page.locator(HERO_INPUT).isDisabled(), 'field accepts typing during voice')
     assert.ok(await page.locator('.fs-ask button[type="submit"]').isDisabled(), 'Ask is enabled during voice')
+    // only the status line is a live region; the caption, rewritten almost every frame, is not announced
+    assert.equal(await page.locator('.fs-live-status').getAttribute('aria-live'), 'polite', 'voice status is not announced')
+    assert.equal(await page.locator('.fs-live-words').evaluate((el) => !!el.closest('[aria-live]')), false, 'the rolling caption sits in a live region')
     await page.locator('.fs-btn-end').click()
     await page.locator(HERO_INPUT).fill('And his projects?')
     assert.ok(await page.locator('.fs-ask button[type="submit"]').isEnabled(), 'Ask stays off after voice ends')

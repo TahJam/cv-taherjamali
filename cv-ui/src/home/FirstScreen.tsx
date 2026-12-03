@@ -168,8 +168,10 @@ export default function FirstScreen() {
         <div className="fs-tj">
           <span className="fs-lamp" aria-hidden="true" />
           {voiceActive ? (
-            <p className="fs-live" aria-live="polite">
-              <span className="fs-live-status">{voiceError ? 'Voice is off' : liveStatus}</span>
+            <p className="fs-live">
+              {/* only the status is announced: the caption changes almost every frame while TJ speaks, and his
+                  audio already says it (the transcript joins the conversation when voice ends). As in VoiceOrb. */}
+              <span className="fs-live-status" aria-live="polite">{voiceError ? 'Voice is off' : liveStatus}</span>
               <span className="fs-live-words"><span>{voice.liveTranscript}</span></span>
             </p>
           ) : (
