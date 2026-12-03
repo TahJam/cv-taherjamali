@@ -209,7 +209,8 @@ export default function FirstScreen() {
               </div>
               {voiceActive ? (
                 <button type="button" className="fs-btn fs-btn-end" onClick={chat.endVoice}>End voice</button>
-              ) : (
+              ) : voice.isSupported && (
+                // no mic or WebSocket in this browser: offer typing only, as the panel does
                 <button type="button" className="fs-btn fs-btn-talk" onClick={chat.startVoice}>
                   <Mic aria-hidden="true" />
                   Talk to TJ

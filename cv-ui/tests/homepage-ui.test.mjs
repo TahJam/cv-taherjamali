@@ -443,6 +443,14 @@ test('voice on: the first screen takes no typed questions until voice ends, and 
   } finally { await close() }
 })
 
+test('no voice support: the first screen offers typing only, like the panel', async () => {
+  const { page, close } = await voiceSession({ initScript: () => Object.defineProperty(navigator, 'mediaDevices', { value: undefined }) })
+  try {
+    assert.equal(await page.locator('.fs-btn-talk').count(), 0, 'Talk to TJ offered without a microphone API')
+    assert.ok(await page.locator(HERO_INPUT).isEnabled(), 'the field is off without voice support')
+  } finally { await close() }
+})
+
 test("voice lamp: the lamp follows TJ's voice level while the caption re-renders the first screen", async () => {
   // The level loop used to restart from zero on every render, and the caption re-renders almost every frame
   // while TJ speaks, so --out never got far above zero and the lamp barely swelled.
