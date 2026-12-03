@@ -384,8 +384,10 @@ test('voice: one session whichever place starts it, and the other place shows it
  * generationComplete, turnComplete), the way the real API finishes generating long before playback ends.
  */
 async function voiceSession({ initScript } = {}) {
+  // --disable-audio-output plays into a fake sink with its own clock. On the real device the audio clock
+  // stalls whenever the machine's audio does, and these tests time the caption and the lamp against it.
   const voiceBrowser = await chromium.launch({
-    args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'],
+    args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required', '--disable-audio-output'],
   })
   const ctx = await voiceBrowser.newContext({ viewport: DESKTOP, colorScheme: 'dark', permissions: ['microphone'] })
   const page = await ctx.newPage()
