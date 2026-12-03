@@ -426,6 +426,20 @@ test("voice caption: TJ's words stay on the first screen until his audio ends, n
   } finally { await close() }
 })
 
+test('voice on: the first screen takes no typed questions until voice ends', async () => {
+  // The voice session never sees a typed exchange, and its transcript joins the thread when it ends, so a
+  // question typed mid-voice would sit before spoken exchanges that happened first.
+  const { page, start, close } = await voiceSession()
+  try {
+    await start()
+    assert.ok(await page.locator(HERO_INPUT).isDisabled(), 'field accepts typing during voice')
+    assert.ok(await page.locator('.fs-ask button[type="submit"]').isDisabled(), 'Ask is enabled during voice')
+    await page.locator('.fs-btn-end').click()
+    await page.locator(HERO_INPUT).fill('And his projects?')
+    assert.ok(await page.locator('.fs-ask button[type="submit"]').isEnabled(), 'Ask stays off after voice ends')
+  } finally { await close() }
+})
+
 test("voice lamp: the lamp follows TJ's voice level while the caption re-renders the first screen", async () => {
   // The level loop used to restart from zero on every render, and the caption re-renders almost every frame
   // while TJ speaks, so --out never got far above zero and the lamp barely swelled.

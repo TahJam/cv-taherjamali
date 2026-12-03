@@ -116,6 +116,10 @@ export default function FirstScreen() {
   useLampLevels(rootRef, voiceActive, voice.getInputLevel, voice.getOutputLevel)
 
   const ask = (text: string) => {
+    // A voice session only learns the conversation when it starts, and its transcript joins the thread when
+    // it ends, so a typed question mid-voice would land out of order. The panel hides its input for the same
+    // reason.
+    if (voiceActive) return
     if (chat.send(text.trim())) setInput('')
   }
 
@@ -192,11 +196,11 @@ export default function FirstScreen() {
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="What did Taher build at Apple?"
                   aria-label="Ask TJ about Taher's work"
-                  disabled={isLoading}
+                  disabled={isLoading || voiceActive}
                   enterKeyHint="send"
                   autoComplete="off"
                 />
-                <button type="submit" className="fs-btn fs-btn-send" disabled={isLoading || !input.trim()}>
+                <button type="submit" className="fs-btn fs-btn-send" disabled={isLoading || voiceActive || !input.trim()}>
                   <ArrowRight aria-hidden="true" />
                   <span>Ask</span>
                 </button>
