@@ -319,6 +319,22 @@ test('asked in the panel: the first screen shows it, and its follow-up carries t
   } finally { await ctx.close() }
 })
 
+test("a suggested question leaves the visitor's half-typed question in the field", async () => {
+  const { ctx, page, asked } = await shared()
+  try {
+    await page.locator(HERO_INPUT).fill('What did he ship')
+    await page.locator('.fs-suggest button').first().click()
+    await page.locator('.fs-exchange', { hasText: 'Answer 1' }).waitFor()
+    assert.equal(asked.length, 1)
+    assert.equal(await page.locator(HERO_INPUT).inputValue(), 'What did he ship', 'the draft was wiped')
+    // the field's own question still clears it once sent
+    await page.locator('.fs-ask button[type="submit"]').click()
+    await page.locator('.fs-exchange', { hasText: 'Answer 2' }).waitFor()
+    assert.equal(asked.at(-1), 'What did he ship')
+    assert.equal(await page.locator(HERO_INPUT).inputValue(), '', 'a sent question stayed in the field')
+  } finally { await ctx.close() }
+})
+
 test('while a reply streams, neither place can send over it; a handoff still waits and sends once', async () => {
   const { ctx, page, asked, release, askFirstScreen, firstScreenHas } = await shared({ hold: true })
   try {

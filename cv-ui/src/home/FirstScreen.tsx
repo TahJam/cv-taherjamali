@@ -115,12 +115,14 @@ export default function FirstScreen() {
 
   useLampLevels(rootRef, voiceActive, voice.getInputLevel, voice.getOutputLevel)
 
-  const ask = (text: string) => {
+  /** Sends a question; true if it went. Only the field's own question clears the field (a suggestion leaves
+   *  the visitor's draft alone). */
+  const ask = (text: string): boolean => {
     // A voice session only learns the conversation when it starts, and its transcript joins the thread when
     // it ends, so a typed question mid-voice would land out of order. The panel hides its input for the same
     // reason.
-    if (voiceActive) return
-    if (chat.send(text.trim())) setInput('')
+    if (voiceActive) return false
+    return chat.send(text.trim())
   }
 
   // The latest exchange: the last question and TJ's answer to it
@@ -188,7 +190,7 @@ export default function FirstScreen() {
             className="fs-ask"
             data-chat-cta
             data-print-hide
-            onSubmit={(e) => { e.preventDefault(); ask(input) }}
+            onSubmit={(e) => { e.preventDefault(); if (ask(input)) setInput('') }}
           >
             <div className="fs-ask-row">
               <div className="fs-field">
