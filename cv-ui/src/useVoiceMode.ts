@@ -87,7 +87,12 @@ export function useVoiceMode() {
   // Track partial transcripts for live display
   const currentTranscriptRef = useRef('');
 
-  // Audio-synced subtitles: track audio duration to pace text display
+  // Audio-synced subtitles: track audio duration to pace text display.
+  // The subtitle keeps its own copy of the reply's text, because generation finishes well before playback
+  // does: `generationComplete` commits the turn, but the caption has to keep revealing until the audio ends.
+  const subtitleTextRef = useRef('');
+  const generationDoneRef = useRef(false);
+  const captionTurnOverRef = useRef(false); // turnComplete seen: the next text or audio is a new reply
   const totalAudioDurationRef = useRef(0);
   const audioStartTimeRef = useRef(0);
   const subtitleRafRef = useRef(0);
@@ -105,7 +110,7 @@ export function useVoiceMode() {
     function tick() {
       const ctx = playbackContextRef.current;
       const totalDuration = totalAudioDurationRef.current;
-      const fullText = currentTranscriptRef.current;
+      const fullText = subtitleTextRef.current;
 
       if (!ctx || totalDuration === 0 || !fullText) {
         subtitleRafRef.current = requestAnimationFrame(tick);
@@ -113,6 +118,11 @@ export function useVoiceMode() {
       }
 
       const elapsed = ctx.currentTime - audioStartTimeRef.current;
+      // The reply is fully generated and its audio has played out: the caption is done
+      if (generationDoneRef.current && elapsed >= totalDuration) {
+        stopSubtitleLoop();
+        return;
+      }
       const progress = Math.min(elapsed / totalDuration, 1);
       const charIndex = Math.floor(progress * fullText.length);
 
@@ -137,6 +147,9 @@ export function useVoiceMode() {
     }
     totalAudioDurationRef.current = 0;
     audioStartTimeRef.current = 0;
+    subtitleTextRef.current = '';
+    generationDoneRef.current = false;
+    captionTurnOverRef.current = false;
     setLiveTranscript('');
   }
 
@@ -666,7 +679,11 @@ export function useVoiceMode() {
     // --- assistant transcript (paces the subtitle loop) ---------------------
     const outputTx = sc.outputTranscription as Record<string, unknown> | undefined;
     if (outputTx?.text) {
+      // A new reply while the last one's caption is still playing out: start the caption over.
+      // (Keyed on turnComplete, not generationComplete: a reply's last transcript can trail its generation.)
+      if (captionTurnOverRef.current) stopSubtitleLoop();
       currentTranscriptRef.current += String(outputTx.text);
+      subtitleTextRef.current += String(outputTx.text);
     }
 
     // --- assistant audio ----------------------------------------------------
@@ -685,8 +702,10 @@ export function useVoiceMode() {
           // PCM16 @ OUTPUT_RATE — 2 bytes/sample. Used to pace subtitles.
           const byteLen = Math.floor(audioData.length * 3 / 4);
           const chunkDuration = (byteLen / 2) / OUTPUT_RATE;
+          if (captionTurnOverRef.current) stopSubtitleLoop();
           if (totalAudioDurationRef.current === 0) {
-            audioStartTimeRef.current = playbackContextRef.current.currentTime;
+            // This chunk plays after anything still queued, so the caption's clock starts there
+            audioStartTimeRef.current = Math.max(playbackContextRef.current.currentTime, nextPlayTimeRef.current);
             startSubtitleLoop();
           }
           totalAudioDurationRef.current += chunkDuration;
@@ -708,11 +727,15 @@ export function useVoiceMode() {
         setTranscript(prev => [...prev, { role: 'assistant', text }]);
       }
       currentTranscriptRef.current = '';
-      stopSubtitleLoop();
+      // Audio may still be playing out; the subtitle loop finishes the caption and clears it itself.
+      // With no audio scheduled (a text-only turn) there is nothing to play out, so clear it now.
+      if (totalAudioDurationRef.current > 0) generationDoneRef.current = true;
+      else stopSubtitleLoop();
     }
 
     // --- turn over: return to listening once playback actually drains -------
     if (sc.turnComplete) {
+      captionTurnOverRef.current = true;
       const pbCtx = playbackContextRef.current;
       if (pbCtx && nextPlayTimeRef.current > pbCtx.currentTime) {
         const delayMs = (nextPlayTimeRef.current - pbCtx.currentTime) * 1000;

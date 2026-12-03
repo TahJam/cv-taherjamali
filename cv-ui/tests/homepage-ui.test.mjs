@@ -362,6 +362,55 @@ test('voice: one session whichever place starts it, and the other place shows it
   } finally { await ctx.close() }
 })
 
+test("voice caption: TJ's words stay on the first screen until his audio ends, not just until the model stops generating", async () => {
+  // Gemini Live finishes generating a reply long before it finishes playing it. The caption used to clear on
+  // generationComplete, so it vanished a second or two into the answer while TJ kept talking.
+  const voiceBrowser = await chromium.launch({
+    args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'],
+  })
+  try {
+    const ctx = await voiceBrowser.newContext({ viewport: DESKTOP, colorScheme: 'dark', permissions: ['microphone'] })
+    const page = await ctx.newPage()
+    await page.route('**/api/voice-token', (route) => route.fulfill({ contentType: 'application/json', body: '{"token":"t","traceId":"x"}' }))
+    await page.route('**/api/voice-trace', (route) => route.fulfill({ contentType: 'application/json', body: '{}' }))
+    let live, setupDone
+    const ready = new Promise((resolve) => { setupDone = resolve })
+    await page.routeWebSocket(/generativelanguage\.googleapis\.com/, (ws) => {
+      live = ws
+      ws.onMessage((m) => { if (String(m).includes('"setup"')) { ws.send(JSON.stringify({ setupComplete: {} })); setupDone() } })
+    })
+    await page.goto(BASE + '/')
+    await page.waitForLoadState('networkidle')
+    await page.locator('.fs-btn-talk').click()
+    await ready
+
+    // One reply: the whole transcript and 4s of audio arrive at once, then generation completes at once
+    const SECONDS = 4, CHUNKS = 8
+    const chunk = Buffer.alloc((24000 * 2 * SECONDS) / CHUNKS).toString('base64') // PCM16 silence @ 24 kHz
+    const words = 'At Apple I built a pentesting agent that scans the platform, decides which model to trust for each finding, and writes up what it found for the team.'
+    live.send(JSON.stringify({ serverContent: { outputTranscription: { text: words } } }))
+    for (let i = 0; i < CHUNKS; i++) {
+      live.send(JSON.stringify({ serverContent: { modelTurn: { parts: [{ inlineData: { mimeType: 'audio/pcm;rate=24000', data: chunk } }] } } }))
+    }
+    live.send(JSON.stringify({ serverContent: { generationComplete: true } }))
+    live.send(JSON.stringify({ serverContent: { turnComplete: true } }))
+
+    const caption = page.locator('.fs-live-words')
+    await page.locator('.fs[data-voice="speaking"]').waitFor()
+    await page.waitForTimeout(1500)
+    const early = (await caption.textContent()).trim()
+    assert.ok(early.length > 0, 'caption cleared while TJ was still speaking')
+    await page.waitForTimeout(1500)
+    const later = (await caption.textContent()).trim()
+    assert.ok(later.length > 0, 'caption cleared before the audio ended')
+    assert.notEqual(later, early, 'caption stopped revealing words mid-reply')
+    // once the audio has played out, the caption clears and TJ listens again
+    await page.locator('.fs[data-voice="listening"]').waitFor({ timeout: 4000 })
+    assert.equal((await caption.textContent()).trim(), '', 'caption left over after the reply ended')
+    await ctx.close()
+  } finally { await voiceBrowser.close() }
+})
+
 test('the first screen holds together at common sizes: no overlaps, and Talk to TJ above the fold', async () => {
   const sizes = [[1920, 1080], [1440, 900], [1366, 768], [1280, 720], [1024, 768], [768, 1024], [414, 896], [390, 844], [375, 667], [360, 740]]
   for (const [width, height] of sizes) {
