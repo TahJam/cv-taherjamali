@@ -219,17 +219,6 @@ function withFigures(text: string) {
   )
 }
 
-/** Questions to hand TJ from each role and project (new UI copy; questions, not claims). */
-const EXPERIENCE_QUESTIONS: ({ label: string; query: string } | undefined)[] = [
-  { label: 'Ask TJ how the pentesting agent decides which model to trust', query: "How does Taher's pentesting agent decide which model to use for each scan?" },
-  { label: 'Ask TJ about his data science work', query: 'What did Taher do as a data scientist at Chirality Research?' },
-]
-const PROJECT_QUESTIONS: ({ label: string; query: string } | undefined)[] = [
-  { label: 'Ask TJ how this site was built', query: 'How was this site built?' },
-  { label: 'Ask TJ what he changed in the fork', query: 'What did Taher change in the career-ops fork?' },
-  { label: 'Ask TJ about the RAG agent', query: "Tell me about Taher's LangChain RAG agent." },
-]
-
 // ---------------------------------------------------------------------------
 // Page
 // ---------------------------------------------------------------------------
@@ -257,7 +246,7 @@ export default function App() {
         </svg>
         <p className="hs-intro">{PROFILE.summary}</p>
         <h2>Experience</h2>
-        {EXPERIENCE.map((entry, i) => (
+        {EXPERIENCE.map((entry) => (
           <article key={entry.company} className="hs-row">
             <div className="hs-side"><b>{entry.period.replace('Present', 'now')}</b>{entry.location}</div>
             <div>
@@ -266,9 +255,7 @@ export default function App() {
               {entry.bullets.map((bullet, bi) => (
                 <p key={bi} className={bi === 0 ? 'hs-text hs-lead' : 'hs-text'}>{withFigures(bullet)}</p>
               ))}
-              {EXPERIENCE_QUESTIONS[i] && (
-                <AskTJ question={EXPERIENCE_QUESTIONS[i].query}>{EXPERIENCE_QUESTIONS[i].label}</AskTJ>
-              )}
+              {entry.ask && <AskTJ question={entry.ask.query}>{entry.ask.label}</AskTJ>}
             </div>
           </article>
         ))}
@@ -277,7 +264,7 @@ export default function App() {
       {/* Projects */}
       <section id="projects" className="hs" style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 1300px' }}>
         <h2>Selected projects</h2>
-        {PROJECTS.map((project, i) => (
+        {PROJECTS.map((project) => (
           <article key={project.title} className="hs-row hs-project">
             <div className="hs-side">
               <ul aria-label="Built with">{project.tech.map((t) => <li key={t}>{t}</li>)}</ul>
@@ -292,7 +279,7 @@ export default function App() {
                     <ArrowRight aria-hidden="true" />
                   </Link>
                 )}
-                {PROJECT_QUESTIONS[i] && <AskTJ question={PROJECT_QUESTIONS[i].query}>{PROJECT_QUESTIONS[i].label}</AskTJ>}
+                {project.ask && <AskTJ question={project.ask.query}>{project.ask.label}</AskTJ>}
               </div>
             </div>
           </article>
