@@ -1,7 +1,8 @@
 # Phase 9 — Redesign: the Automated Light
 
-**Status:** Approved (2026-12-02). Taher accepted D1–D6 as recommended and added D7, the headshot slot.
-Test stage done (2026-12-02): every check passes, after four plan changes (§5.1). Next: Implement.
+**Status:** ✅ Done (2026-12-03). Approved 2026-12-02 (Taher accepted D1–D6 as recommended and added D7,
+the headshot slot). Test stage and Implement done 2026-12-02 (§5.1, §7). Manual test passed 2026-12-03 after
+one fix (§7.7).
 
 **Goal:** replace the look inherited from the santifer.io fork (and the rejected phase 8 report look) with a
 world that puts **TJ front and centre** and says outright that visitors can **talk to it by text or voice**.
@@ -408,3 +409,24 @@ None of this makes a claim about Taher; it's questions and labels.
 - **Bold figures.** The emphasis bolds the number only, so "**24**-case" reads slightly split.
 - **Old sessions.** A visitor's stored conversation from before this change keeps the old greeting. It isn't filtered from the API history until a new session starts.
 - **Unused fork blocks.** `content-types.tsx` still has blocks neither case study uses (InfoCard, Manifesto, the download buttons and others). They are restyled only by the token change.
+- **Voice on the first screen shows only the caption while it runs.** The spoken exchange joins the text conversation (and the sea below the field) when the visitor ends voice, as designed in phase 5b. Showing it below the field as it happens is a possible follow-up; not decided.
+
+### 7.7 Manual test (2026-12-03)
+
+Taher ran the manual test on the built site. One bug, fixed in `f9d8393`:
+
+- **The voice caption vanished mid-answer.** TJ's words appeared under the lamp, then disappeared while he
+  was still talking.
+  - **Cause:** `useVoiceMode` cleared the caption on `generationComplete`. Gemini Live finishes generating
+    a reply well before it finishes playing it, so the caption went blank partway through the audio. It
+    dates from phase 5b and affected the panel's `VoiceOrb` too; the first screen just made it obvious.
+  - **Fix:** the caption keeps its own copy of the reply and keeps revealing it in step with the audio. It
+    clears once playback ends. A new reply restarts it only after `turnComplete`, so a transcript fragment
+    that trails its own generation can't restart it. Barge-in still clears it at once.
+  - **Test:** a new `test:ui` check drives a scripted Gemini Live session through Playwright's WebSocket
+    routing and a fake microphone. The 4 seconds of audio arrive at once and generation completes at once,
+    the worst case. It fails on the old hook ("caption cleared while TJ was still speaking") and passes on
+    the fix.
+
+`test:ui`: 25/25 (was 24). Typecheck clean; lint has no new findings (the hook's two
+`exhaustive-deps` warnings predate this phase).
