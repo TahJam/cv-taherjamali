@@ -293,3 +293,118 @@ Branch: `phase-9-automated-light`, cut from `ui-overhaul` before the first commi
 7. `feat(articles): case studies and chat panel in the world`
 8. `feat(print): daylight print`
 9. `docs(design): DESIGN.md from the built world`
+
+## 7. Implementation notes (2026-12-02)
+
+### 7.1 Commits as landed
+
+Steps 2–8 landed as planned (`54a7733` … `9c18f5f`). The finish added five more:
+- `ace0281`: detector fixes, measured section-size estimates
+- `c43a5ae`: the `/ops` font exception, recorded in the root detector config too
+- `275385e`: the first finish-review fix batch (§7.4)
+- `e6a7936`: the second fix batch (§7.4)
+- the `docs(design)` commit: `DESIGN.md`, its sidecar, and these notes
+
+Every commit passed typecheck, lint (no new findings, compared per file against the committed version), `test:ui`, and the `/ops` pixel diff (0 px after each theme-touching commit).
+
+### 7.2 Found while building
+
+- **The voice orb (regression from Step 3, fixed in Step 7).** `VoiceOrb` read `--gradient-from` and `--gradient-to`, so retiring them left it on the fork's cyan and purple fallbacks. It now draws in the lamp's amber.
+- **The Ask button's name.** It was labelled "Ask TJ", which collided with the docked pill's selector and duplicated its name. It is now named by its visible text, "Ask", which on phones is visually hidden but still read out.
+- **The docked pill.** It hides at every width while the first screen's chat is on screen, not just on phones, and takes over once that scrolls away. On pages with no first-screen chat (the case studies) it is always shown.
+- **Hidden lint finding.** Moving the handoff effect, and its `eslint-disable`, into the provider exposed a pre-existing `setState`-in-effect in the launcher. React's linter skips components that carry a hooks-rule disable. Fixed with a frame callback.
+- **Real copy is longer than the sketch's.**
+  - The byline uses `PROFILE.title`, `EXPERIENCE[0].company` and the availability sentence verbatim, where the sketch had shortened them.
+  - The phone gaps were tightened so the contact links stay above the fold at 390×844. The size test now asserts the links row explicitly.
+- **Wide screens.** At 1536px and up, the section-index sidebar collided with the headings. Content now pads to `max(1rem, 50vw − 46rem) + 13.5rem`, the sidebar's own formula, which leaves 110px clearance at every width.
+- **Case-study sidebar.** It is daylight text, so it now waits, `inert` and transparent, until the night band has scrolled away.
+- **Chat panel stacking.** On phones the case studies' contents button sat above the full-screen chat panel. The panel is now z-70.
+- **The contrast sweep's own artifacts.** Fixed one by one, so 0 failures means 0:
+  - `content-visibility` left far-off sections unpainted
+  - `transition-all` caught text mid-fade
+  - SVG text is painted by `fill`, not `color`
+  - fixed chrome landed at arbitrary spots in full-page captures
+  - the case-study sidebar sits at opacity 0
+- **Print.** Paper is daylight whatever the screen's scheme: the tokens are forced in `@media print`. The summary stays on paper even though A4 width triggers the phone layout. Headings keep with their first lines, without forcing whole roles onto new pages.
+
+### 7.3 Tests
+
+`test:ui`: 24 tests, up from 13. New ones cover:
+- closing the panel mid-reply
+- the phone first screen answering in place
+- the shared conversation in both directions, mid-reply, after a reload, and in voice
+- 10 viewports (overlaps, Talk to TJ and the contact links above the fold, no sideways scroll)
+- first-screen AA contrast at 12 beam angles in both schemes
+- the photo slot in both states
+- the "Ask TJ" handoff from the daylight sections and from a case-study band
+
+`test:articles`: 17/17 (content untouched).
+
+Contrast, from the scratch sweep `process/scratch/phase-9/t2-real.mjs`:
+- **Homepage:** 452 text runs, 0 below AA, in both schemes, with the beam at every angle.
+- **Case studies:** 556 and 488 runs, 0 below AA. The only flags are phone body text scrolled under the fixed docked pill.
+
+### 7.4 Finish review
+
+The shipped finish reviewer ran against the direction contract, with the chosen sketch as the critique reference (code-led, so there was no comp). Its first verdict was **fix**, and every item went into `275385e`:
+
+| # | Finding | Outcome |
+|---|---|---|
+| — | FORM's seed reference was spelled with a space | Respelled; the checker now passes |
+| 1 | Hard seam where the night ends and the daylight starts | A dusk band (sea → dusk → dawn → fog paper) |
+| 2 | The phone dropped the summary entirely | It now opens the daylight section on phones |
+| 3 | Phone contact row below the fold | My capture tool used a 900px-tall viewport. At 390×844 it was already in, and is now asserted |
+| 4 | The beam was cut by an edge under the nav | The light reaches up under the nav; the horizon is still the cut |
+| 5 | TJ's persona and "text or voice" drifted in the panel and on the phone pill | One greeting; the subtitle and the phone pill both say text or voice |
+| 6 | Homepage source badges read "Taher Jamali" | Now "Taher's CV · Experience" and similar |
+| 7 | No case studies in the first-screen nav | A "Case studies" disclosure lists both |
+| 8 | "Live — open the chat to try it" was an instruction with no control | Cut: the band's amber line is the control |
+
+Also acted on:
+- The panel's avatar is now the lamp.
+- The voice states were captured in the build.
+
+**Verdict pass 1:** the seed and fixes 1, 2 and 4–8 resolved; fix 3 partial (no 390×844 capture). It also found one regression: "text or voice" made the phone pill 204px wide, and it covered headings and text as you scrolled.
+
+**Second batch (`e6a7936`):**
+- **Fix 3.** A real 390×844 capture, plus tighter phone gaps. The contact links end at y=828, and the test asserts them.
+- **The pill.** On phones its "text or voice" tail folds away 3.5s after it appears: 204px, then 113px. The words stay in its accessible name.
+- **The degraded-answer banner.** The documenter found it used Tailwind amber, which breaks the Lamp Rule. It is now a neutral fog tint.
+
+**Verdict pass 2: ship.** Fix 3 and the regression are resolved. That verdict covers what the captures show; no capture shows the banner change.
+
+**DESIGN.md.** The shipped documenter wrote `cv-ui/DESIGN.md` and `cv-ui/.impeccable/design.json` from the built code, then refreshed both for the pill fold. Space Grotesk and DM Sans are recorded as detector exceptions scoped to `index.css` (for `/ops` only), in both detector configs.
+
+Left as ceiling notes, not fixes:
+- contours on the case studies
+- a scroll-driven dusk
+- a glitter path for the lamp on the sea
+
+### 7.5 New UI copy for Taher's review
+
+None of this makes a claim about Taher; it's questions and labels.
+- **First screen:**
+  - greeting: "I'm TJ, Taher's AI. Ask me anything about his work. Type it, or just say it out loud."
+  - placeholder: "What did Taher build at Apple?"
+  - "You asked", "TJ is thinking…", "See the whole conversation"
+- **Chat panel:**
+  - greeting: "Hi! I'm TJ, Taher's AI. Ask me anything about his work. Type it, or tap the mic and say it out loud."
+  - subtitle: "Taher's AI · text or voice"
+- **Docked pill:** "Ask TJ · text or voice".
+- **"Ask TJ" lines:**
+  - Ask TJ how the pentesting agent decides which model to trust
+  - Ask TJ about his data science work
+  - Ask TJ how this site was built
+  - Ask TJ what he changed in the fork
+  - Ask TJ about the RAG agent
+- **Headings and source badges:**
+  - "Selected projects" and "Skills & stack" (sentence case)
+  - "Taher's CV · <section>" on homepage source badges
+
+### 7.6 Known gaps and follow-ups
+
+- **Phone byline on small phones.** At 375×667 and 360×740 the role and contact line sits just below the first screen (accepted in T9).
+- **The beam.** It is subtler than in the chosen sketch, because it is held to AA contrast (T2).
+- **Bold figures.** The emphasis bolds the number only, so "**24**-case" reads slightly split.
+- **Old sessions.** A visitor's stored conversation from before this change keeps the old greeting. It isn't filtered from the API history until a new session starts.
+- **Unused fork blocks.** `content-types.tsx` still has blocks neither case study uses (InfoCard, Manifesto, the download buttons and others). They are restyled only by the token change.
