@@ -246,7 +246,7 @@ export default function App() {
       <FirstScreen />
 
       {/* Experience */}
-      <section id="experience" className="hs hs-dawn" style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 1400px' }}>
+      <section id="experience" className="hs hs-dawn" style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 1700px' }}>
         <svg className="hs-contours" viewBox="0 0 640 520" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden="true">
           <path d="M640 40 C 520 60, 470 120, 520 190 S 640 260, 640 300" />
           <path d="M640 10 C 480 30, 410 120, 460 200 S 600 300, 640 340" />
@@ -274,7 +274,7 @@ export default function App() {
       </section>
 
       {/* Projects */}
-      <section id="projects" className="hs" style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 1100px' }}>
+      <section id="projects" className="hs" style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 1300px' }}>
         <h2>Selected projects</h2>
         {PROJECTS.map((project, i) => (
           <article key={project.title} className="hs-row hs-project">
@@ -299,7 +299,7 @@ export default function App() {
       </section>
 
       {/* Education */}
-      <section id="education" className="hs hs-tight" style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 300px' }}>
+      <section id="education" className="hs hs-tight" style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 230px' }}>
         <h2>Education</h2>
         <div className="hs-row">
           <div className="hs-side"><b>{EDUCATION.period.replace(/[A-Z][a-z]{2} /g, '')}</b></div>
@@ -310,7 +310,7 @@ export default function App() {
       </section>
 
       {/* Skills */}
-      <section id="tech" className="hs hs-tight" style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 600px' }}>
+      <section id="tech" className="hs hs-tight" style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 650px' }}>
         <h2>Skills &amp; stack</h2>
         {SKILLS.map((group) => (
           <div key={group.category} className="hs-row">

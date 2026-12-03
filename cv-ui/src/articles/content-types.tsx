@@ -742,7 +742,7 @@ export function CodeBlock({ children, segments, highlight = 'code', className, e
                 {highlightCode(seg.code, highlight)}
               </pre>
               {seg.annotations?.map((ann, j) => (
-                <div key={j} className="mx-3 mb-3 bg-primary/5 border-l-2 border-primary/40 rounded-r-md px-3 py-2">
+                <div key={j} className="mx-3 mb-3 bg-primary/10 rounded-md px-3 py-2">
                   <p className="text-xs font-semibold text-primary mb-0.5">{ann.label}</p>
                   <p className="text-xs text-muted-foreground leading-relaxed">{ann.detail}</p>
                 </div>

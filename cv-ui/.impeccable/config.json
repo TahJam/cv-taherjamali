@@ -2,6 +2,16 @@
   "detector": {
     "ignoreRules": [],
     "ignoreFiles": [],
-    "ignoreValues": []
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "space grotesk",
+        "files": [
+          "src/index.css"
+        ],
+        "createdAt": "2026-12-02T22:30:12.367Z",
+        "reason": "phase 9 plan, Step 1: Space Grotesk is self-hosted only for /ops, which keeps its own look and pins it; the site uses Bricolage Grotesque and Hanken Grotesk"
+      }
+    ]
   }
 }
