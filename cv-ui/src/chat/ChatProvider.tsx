@@ -278,7 +278,7 @@ function useChatController() {
 
   return {
     t, isOpen, setIsOpen, messages, isLoading, isStreaming, showPrompts, sessionId,
-    send, retryLast, abort: () => abortRef.current?.abort(),
+    send, retryLast,
     voice, voiceActive, voiceStatus, startVoice, endVoice,
   };
 }
