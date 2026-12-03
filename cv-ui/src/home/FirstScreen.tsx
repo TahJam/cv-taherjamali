@@ -65,6 +65,15 @@ function CopyEmail() {
 
 /** While voice is on, feed the lamp the live mic / voice levels as CSS variables (no React re-render). */
 function useLampLevels(rootRef: React.RefObject<HTMLElement | null>, active: boolean, getIn: () => number, getOut: () => number) {
+  // The getters are new functions on every render, and the caption re-renders this screen almost every
+  // frame while TJ speaks. Read them through refs so the loop (and its smoothing) runs for the whole
+  // session instead of restarting from zero on each render.
+  const getInRef = useRef(getIn)
+  const getOutRef = useRef(getOut)
+  useEffect(() => {
+    getInRef.current = getIn
+    getOutRef.current = getOut
+  })
   useEffect(() => {
     const root = rootRef.current
     if (!active || !root) return
@@ -72,8 +81,8 @@ function useLampLevels(rootRef: React.RefObject<HTMLElement | null>, active: boo
     let si = 0
     let so = 0
     const tick = () => {
-      si += (getIn() - si) * 0.2
-      so += (getOut() - so) * 0.2
+      si += (getInRef.current() - si) * 0.2
+      so += (getOutRef.current() - so) * 0.2
       root.style.setProperty('--in', si.toFixed(3))
       root.style.setProperty('--out', so.toFixed(3))
       raf = requestAnimationFrame(tick)
@@ -84,7 +93,7 @@ function useLampLevels(rootRef: React.RefObject<HTMLElement | null>, active: boo
       root.style.setProperty('--in', '0')
       root.style.setProperty('--out', '0')
     }
-  }, [rootRef, active, getIn, getOut])
+  }, [rootRef, active])
 }
 
 export default function FirstScreen() {
