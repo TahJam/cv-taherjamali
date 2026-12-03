@@ -22,11 +22,12 @@ let cachedColors: { from: string; to: string } | null = null;
 function getThemeColors(): { from: string; to: string } {
   if (cachedColors) return cachedColors;
   const style = getComputedStyle(document.documentElement);
-  const from = style.getPropertyValue('--gradient-from').trim();
-  const to = style.getPropertyValue('--gradient-to').trim();
+  // The orb is TJ's voice, so it is drawn in the lamp's amber (phase 9: amber means TJ and nothing else)
+  const from = style.getPropertyValue('--lamp').trim();
+  const to = style.getPropertyValue('--lamp-soft').trim();
   cachedColors = {
-    from: from ? `hsl(${from})` : '#22d3ee',
-    to: to ? `hsl(${to})` : '#a855f7',
+    from: from || '#ffb547',
+    to: to || '#ffd99a',
   };
   return cachedColors;
 }
@@ -250,7 +251,7 @@ export default function VoiceOrb({
 
       {/* Status text */}
       <p
-        className={`text-sm text-muted-foreground text-center transition-opacity ${
+        className={`text-sm text-moon text-center transition-opacity ${
           status === 'error' ? 'text-red-400' : ''
         }`}
         aria-live="polite"
@@ -261,7 +262,7 @@ export default function VoiceOrb({
       {/* Timer (warning at 15s) */}
       {status !== 'idle' && status !== 'error' && (
         <p className={`text-xs tabular-nums ${
-          remainingSeconds <= 15 ? 'text-red-400' : 'text-muted-foreground'
+          remainingSeconds <= 15 ? 'text-red-400' : 'text-fog'
         }`}>
           {formatTime(remainingSeconds)}
         </p>
@@ -269,7 +270,7 @@ export default function VoiceOrb({
 
       {/* Live subtitles — shows last ~120 chars so user reads what's being spoken now */}
       {transcript && (
-        <p className="text-xs text-muted-foreground text-center max-w-[280px] leading-relaxed">
+        <p className="text-xs text-fog text-center max-w-[280px] leading-relaxed">
           {transcript.length > 120
             ? '…' + transcript.slice(-120).trimStart()
             : transcript}

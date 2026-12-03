@@ -6,6 +6,7 @@ import KpiCard from './components/KpiCard'
 import MetricChart from './components/MetricChart'
 import { useOpsApi } from './hooks/useOpsApi'
 import type { OpsStats, TabProps } from './types'
+import { OPS_THEME_CSS } from './ops-theme'
 
 // Lazy-load tab panels (all except Overview which is inline)
 const ConversationsTab = lazy(() => import('./tabs/ConversationsTab'))
@@ -40,19 +41,7 @@ export default function OpsDashboard() {
     // Force dark mode via CSS variables (works regardless of OS preference)
     const style = document.createElement('style')
     style.id = 'ops-dark-theme'
-    style.textContent = `
-      :root {
-        --background: 240 6% 10% !important;
-        --foreground: 0 0% 98% !important;
-        --card: 240 5% 12% !important;
-        --card-foreground: 0 0% 98% !important;
-        --muted-foreground: 240 5% 65% !important;
-        --primary: 24 94% 53% !important;
-        --primary-foreground: 0 0% 9% !important;
-        --accent: 187 75% 55% !important;
-        color-scheme: dark;
-      }
-    `
+    style.textContent = OPS_THEME_CSS
     document.head.appendChild(style)
     return () => {
       robots.content = 'index, follow'

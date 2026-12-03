@@ -2,6 +2,34 @@
   "detector": {
     "ignoreRules": [],
     "ignoreFiles": [],
-    "ignoreValues": []
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "space grotesk",
+        "files": [
+          "cv-ui/src/index.css"
+        ],
+        "createdAt": "2026-12-03T03:13:01.315Z",
+        "reason": "phase 9 plan, Step 1: Space Grotesk is self-hosted only for /ops, which keeps its own look and pins it; the site uses Bricolage Grotesque and Hanken Grotesk"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "space grotesk",
+        "files": [
+          "cv-ui/src/index.css"
+        ],
+        "createdAt": "2026-12-03T03:25:20.361Z",
+        "reason": "phase 9 plan, Step 1 and DESIGN.md's /ops exception: Space Grotesk and DM Sans are self-hosted only for /ops, which keeps its own look; the site uses Bricolage Grotesque and Hanken Grotesk"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "dm sans",
+        "files": [
+          "cv-ui/src/index.css"
+        ],
+        "createdAt": "2026-12-03T03:25:20.446Z",
+        "reason": "phase 9 plan, Step 1 and DESIGN.md's /ops exception: Space Grotesk and DM Sans are self-hosted only for /ops, which keeps its own look; the site uses Bricolage Grotesque and Hanken Grotesk"
+      }
+    ]
   }
 }

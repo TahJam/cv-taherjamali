@@ -7,6 +7,7 @@ import './index.css'
 import App from './App.tsx'
 import GlobalNav from './GlobalNav.tsx'
 import FloatingChat from './FloatingChat.tsx'
+import { ChatProvider } from './chat/ChatProvider'
 import { articleRegistry } from './articles/registry'
 import { articlePages } from './articles/pages'
 
@@ -126,6 +127,7 @@ const app = (
   <StrictMode>
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
+        <ChatProvider>
         <SkipLink />
         <ConditionalNav />
         <div id="main-content" tabIndex={-1} className="outline-none">
@@ -144,6 +146,7 @@ const app = (
         </div>
         <ConditionalChat />
         <Analytics />
+        </ChatProvider>
       </BrowserRouter>
     </MotionConfig>
   </StrictMode>

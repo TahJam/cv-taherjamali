@@ -24,6 +24,9 @@ export const PROFILE = {
   availability: 'Open to senior software engineering, ML, and AI/agent-focused roles.',
   /** Set to '/resume.pdf' once the file is in public/; the hero and footer links render only when set. */
   resumeUrl: null as string | null,
+  /** Taher's photo, e.g. '/taher.webp' (head and shoulders, at least 800×800; see the phase 9 plan, §4.1).
+   *  Every photo slot (first-screen byline, contact close, case-study byline and footer) renders only when set. */
+  photo: null as string | null,
 } as const
 
 export interface SkillGroup {
@@ -64,12 +67,19 @@ export const SKILLS: SkillGroup[] = [
   },
 ]
 
+/** A question to hand TJ from an entry: the amber "Ask TJ" line under it (UI copy; questions, not claims). */
+export interface AskTJLine {
+  label: string
+  query: string
+}
+
 export interface ExperienceEntry {
   company: string
   role: string
   period: string
   location?: string
   bullets: string[]
+  ask?: AskTJLine
 }
 
 export const EXPERIENCE: ExperienceEntry[] = [
@@ -85,6 +95,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
       'Built a source-code-aware AI scanning pipeline that re-verifies its own findings against live traffic before surfacing them, cutting false-positive security alerts and the operator time spent chasing them.',
       'Automated disaster-recovery failover across two AWS regions (DNS/GSLB-based), including a standalone desktop app so on-call engineers can execute failover without CLI access mid-outage.',
     ],
+    ask: { label: 'Ask TJ how the pentesting agent decides which model to trust', query: "How does Taher's pentesting agent decide which model to use for each scan?" },
   },
   {
     company: 'Chirality Research Inc',
@@ -96,6 +107,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
       'Performed data validation and integrity checks on time-series datasets to ensure reliability of downstream ML systems.',
       'Automated reporting workflows, improving team productivity by 15%.',
     ],
+    ask: { label: 'Ask TJ about his data science work', query: 'What did Taher do as a data scientist at Chirality Research?' },
   },
 ]
 
@@ -105,6 +117,7 @@ export interface ProjectEntry {
   tech: string[]
   /** Internal route to the project's case study, if it has one */
   href?: string
+  ask?: AskTJLine
 }
 
 export const PROJECTS: ProjectEntry[] = [
@@ -114,6 +127,7 @@ export const PROJECTS: ProjectEntry[] = [
       'A production LLM app behind my CV: a two-service architecture, agentic RAG on Supabase pgvector, a 67-case eval suite (93% latest pass rate), six-layer prompt-injection defense, an LLMOps dashboard, and real-time voice on the Gemini Live API. Forked from an open-source portfolio and rebuilt phase by phase.',
     tech: ['React', 'TypeScript', 'Vercel', 'Claude', 'Gemini Live', 'Supabase pgvector', 'Langfuse'],
     href: '/building-this-site',
+    ask: { label: 'Ask TJ how this site was built', query: 'How was this site built?' },
   },
   {
     title: 'career-ops Fork — Making an Open-Source Tool My Own',
@@ -121,12 +135,14 @@ export const PROJECTS: ProjectEntry[] = [
       'A fork of an open-source, Claude Code-driven job-search pipeline, re-engineered for daily use: a zero-dependency Google Sheets sync plugin, two silent data-loss bugs found and fixed, and an updater rebuilt on git merge so the fork keeps pulling upstream without losing its changes.',
     tech: ['Node.js', 'Go', 'Google Sheets API', 'OAuth 2.0', 'git', 'Claude Code'],
     href: '/career-ops-fork',
+    ask: { label: 'Ask TJ what he changed in the fork', query: 'What did Taher change in the career-ops fork?' },
   },
   {
     title: 'LangChain RAG Agent',
     description:
       'A web-based Q&A chatbot with a full RAG pipeline: automated web-content ingestion, query-quality evaluation, document relevance grading, and query rewriting, orchestrated as a LangGraph state machine with persistent conversation memory.',
     tech: ['Python', 'FastAPI', 'LangChain', 'LangGraph', 'React'],
+    ask: { label: 'Ask TJ about the RAG agent', query: "Tell me about Taher's LangChain RAG agent." },
   },
 ]
 

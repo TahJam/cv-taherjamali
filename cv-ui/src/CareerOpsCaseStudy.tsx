@@ -109,7 +109,7 @@ export default function CareerOpsCaseStudy() {
   return (
     <ArticleLayout>
       <FloatingToc />
-      <ArticleHeader {...c.header} />
+      <ArticleHeader {...c.header} ask={{ label: 'Ask TJ what he changed in the fork', query: "What did Taher change in the career-ops fork?" }} />
       <StatusBadge text="In daily use" />
       <MetricsGrid items={c.heroMetrics} columns={4} />
       <Prose variant="hook">{c.tldr}</Prose>

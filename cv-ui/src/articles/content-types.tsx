@@ -81,7 +81,7 @@ export function EditorLabel({ name, id, children }: { name: string; id?: string;
 export function H2({ id, children, className }: { id: string; children: ReactNode; className?: string }) {
   return (
     <EditorLabel name="H2" id={id}>
-      <h2 id={id} className={`group font-display text-2xl md:text-3xl font-semibold tracking-tight text-foreground mt-16 mb-6 scroll-mt-24 ${className ?? ''}`}>
+      <h2 id={id} className={`group font-display text-[1.9rem] md:text-[2.4rem] leading-[1.08] font-bold tracking-[-0.025em] text-foreground mt-20 mb-6 scroll-mt-24 text-balance ${className ?? ''}`}>
         <a href={`#${id}`} className="hover:text-primary transition-colors">
           {children}
           <span className="ml-2 opacity-0 group-hover:opacity-100 text-muted-foreground transition-opacity">#</span>
@@ -148,8 +148,8 @@ interface ProseProps {
 }
 
 const proseVariants = {
-  hook: 'text-lg text-foreground leading-relaxed mb-4',
-  body: 'text-base md:text-lg text-muted-foreground leading-relaxed mb-5',
+  hook: 'text-[1.2rem] text-foreground leading-[1.6] mb-6',
+  body: 'text-[1.06rem] md:text-[1.1rem] text-muted-foreground leading-[1.7] mb-5',
 } as const
 
 export function Prose({ variant = 'body', className, children, editorId }: ProseProps) {
@@ -205,8 +205,8 @@ interface CalloutProps {
 export function Callout({ children, className, editorId }: CalloutProps) {
   return (
     <EditorLabel name="Callout" id={editorId}>
-      <div className={`bg-primary/5 border-l-4 border-primary/40 rounded-r-lg pl-5 pr-4 py-4 mb-6 ${className ?? ''}`}>
-        <p className="text-base text-foreground font-medium leading-relaxed">{children}</p>
+      <div className={`cs-callout ${className ?? ''}`}>
+        <p>{children}</p>
       </div>
     </EditorLabel>
   )
@@ -276,11 +276,11 @@ interface CardStackProps {
 export function CardStack({ items, className, editorId }: CardStackProps) {
   return (
     <EditorLabel name="CardStack" id={editorId}>
-      <div className={`space-y-3 mb-4 ${className ?? ''}`}>
+      <div className={`cs-points ${className ?? ''}`}>
         {items.map((item, i) => (
-          <div key={i} className="bg-card border border-border rounded-lg p-4 hover:border-primary/20 transition-colors">
-            <p className="font-medium text-foreground text-sm mb-1">{item.title}</p>
-            <p className="text-sm text-muted-foreground" dangerouslySetInnerHTML={{ __html: String(item.detail) }} />
+          <div key={i}>
+            <p>{item.title}</p>
+            <p dangerouslySetInnerHTML={{ __html: String(item.detail) }} />
           </div>
         ))}
       </div>
@@ -341,26 +341,22 @@ export function BulletList({ items, marker = 'bullet', variant = 'standalone', c
 // ---------------------------------------------------------------------------
 
 export function StepList({ items, className, editorId }: Omit<BulletListProps, 'marker' | 'variant'>) {
-  const outer = `space-y-3 mb-6 ${className ?? ''}`
   return (
     <EditorLabel name="StepList" id={editorId}>
-      <div className={outer}>
+      <ol className={`cs-steps ${className ?? ''}`}>
         {items.map((item, i) => (
-          <div key={i} className="flex gap-3">
-            <span className="text-primary font-bold shrink-0 w-6 text-center text-lg leading-snug">
-              {i + 1}
-            </span>
+          <li key={i}>
             {isStructured(item) ? (
-              <div>
-                <p className="font-medium text-foreground text-base leading-snug">{item.label}</p>
-                <p className="text-base text-muted-foreground">{item.detail}</p>
-              </div>
+              <>
+                <p>{item.label}</p>
+                <p>{item.detail}</p>
+              </>
             ) : (
-              <p className="text-base text-muted-foreground">{item}</p>
+              <p>{item}</p>
             )}
-          </div>
+          </li>
         ))}
-      </div>
+      </ol>
     </EditorLabel>
   )
 }
@@ -415,17 +411,13 @@ interface StackGridProps {
 }
 
 export function StackGrid({ items, columns = 4, align = 'center', className, editorId }: StackGridProps) {
-  const isLeft = align === 'left'
   return (
     <EditorLabel name="StackGrid" id={editorId}>
-      <div className={`grid grid-cols-2 ${colsMap[columns]} gap-3 mb-8 ${className ?? ''}`}>
+      <div className={`cs-stack ${className ?? ''}`} data-columns={columns} data-align={align}>
         {items.map(s => (
-          <div key={s.name} className={`bg-card border border-border rounded-lg p-5 ${isLeft ? 'flex items-start gap-3' : 'flex flex-col items-center text-center'}`}>
-            <div className={isLeft ? 'shrink-0 mt-0.5' : 'mb-3'}>{s.icon}</div>
-            <div>
-              <p className="font-medium text-foreground text-sm mb-1">{s.name}</p>
-              <p className="text-xs text-muted-foreground leading-relaxed">{s.desc}</p>
-            </div>
+          <div key={s.name}>
+            <p className="cs-stack-name">{s.icon}{s.name}</p>
+            <p>{s.desc}</p>
           </div>
         ))}
       </div>
@@ -750,7 +742,7 @@ export function CodeBlock({ children, segments, highlight = 'code', className, e
                 {highlightCode(seg.code, highlight)}
               </pre>
               {seg.annotations?.map((ann, j) => (
-                <div key={j} className="mx-3 mb-3 bg-primary/5 border-l-2 border-primary/40 rounded-r-md px-3 py-2">
+                <div key={j} className="mx-3 mb-3 bg-primary/10 rounded-md px-3 py-2">
                   <p className="text-xs font-semibold text-primary mb-0.5">{ann.label}</p>
                   <p className="text-xs text-muted-foreground leading-relaxed">{ann.detail}</p>
                 </div>
@@ -1185,6 +1177,16 @@ export function FloatingToc({ ctas }: { ctas?: TocCta[] } = {}) {
     return () => observer.disconnect()
   }, [allIds])
 
+  // The desktop sidebar is daylight text: it waits until the article's night band has scrolled away
+  const [pastBand, setPastBand] = useState(false)
+  useEffect(() => {
+    const band = document.querySelector('[data-article-band]')
+    if (!band) { const id = requestAnimationFrame(() => setPastBand(true)); return () => cancelAnimationFrame(id) }
+    const io = new IntersectionObserver(([e]) => setPastBand(!e.isIntersecting), { rootMargin: '-64px 0px 0px 0px' })
+    io.observe(band)
+    return () => io.disconnect()
+  }, [])
+
   const activeParent = parentMap.get(activeId) ?? activeId
 
   if (sections.length === 0) return null
@@ -1281,13 +1283,14 @@ export function FloatingToc({ ctas }: { ctas?: TocCta[] } = {}) {
   return (
     <>
       {/* Desktop: sticky sidebar */}
-      <div className="hidden xl:block fixed top-24 left-[max(1rem,calc(50%-38rem))] w-52 max-h-[calc(100vh-8rem)] overflow-y-auto scrollbar-thin">
+      <div data-print-hide className={`hidden xl:block fixed top-24 left-[max(1rem,calc(50%-38rem))] w-52 max-h-[calc(100vh-8rem)] overflow-y-auto scrollbar-thin transition-opacity duration-200 ${pastBand ? 'opacity-100' : 'opacity-0 pointer-events-none'}`} inert={!pastBand}>
         {tocNav}
         {ctaBlock}
       </div>
 
       {/* Mobile/Tablet: hamburger in header + slide-down panel */}
       <button
+        data-print-hide
         onClick={() => setTocOpen(o => !o)}
         className="xl:hidden fixed top-[1.05rem] left-4 z-[60] w-9 h-9 rounded-lg bg-card border border-border flex items-center justify-center hover:border-primary/50 transition-colors"
         aria-label="Toggle table of contents"
@@ -1424,9 +1427,8 @@ export function ArchitectureDiagram({ src, thumbnail, alt, label, subtitle, edit
 
   return (
     <EditorLabel name="ArchitectureDiagram" id={editorId}>
-      {/* CTA with gradient border — same style as home "coming soon" cards */}
       <div
-        className="relative rounded-2xl p-[1.5px] bg-gradient-theme mb-8 cursor-pointer group"
+        className="relative rounded-2xl p-[1.5px] bg-border mb-8 cursor-pointer group"
         onClick={() => setOpen(true)}
       >
         <div className="rounded-[calc(1rem-1.5px)] overflow-hidden bg-card">

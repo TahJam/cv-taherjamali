@@ -1,0 +1,765 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T03:24:46.237Z",
+  "title": "Design System: Taher Jamali, digital CV",
+  "extensions": {
+    "colorMeta": {
+      "sky-top": {
+        "role": "neutral",
+        "displayName": "Night Sky (top)",
+        "canonical": "#0e1d33",
+        "cssVar": "--sky-top",
+        "tonalRamp": [
+          "#1f252e",
+          "#333f51",
+          "#3a5783",
+          "#386ebd",
+          "#5b8bd2",
+          "#92acd3",
+          "#c5cfdd",
+          "#f0f2f5"
+        ]
+      },
+      "sky-mid": {
+        "role": "neutral",
+        "displayName": "Night Sky (mid)",
+        "canonical": "#1a3352",
+        "cssVar": "--sky-mid",
+        "tonalRamp": [
+          "#1f262d",
+          "#354150",
+          "#3d5b7f",
+          "#3e74b7",
+          "#6091cd",
+          "#95afd0",
+          "#c6d0dc",
+          "#f0f2f5"
+        ]
+      },
+      "sky-low": {
+        "role": "neutral",
+        "displayName": "Night Sky (low)",
+        "canonical": "#3d5f7a",
+        "cssVar": "--sky-low",
+        "tonalRamp": [
+          "#22272b",
+          "#39434b",
+          "#496174",
+          "#547fa1",
+          "#749ab9",
+          "#9fb5c6",
+          "#cad2d8",
+          "#f1f2f4"
+        ]
+      },
+      "horizon": {
+        "role": "neutral",
+        "displayName": "Horizon",
+        "canonical": "#9fb8c6",
+        "cssVar": "--horizon",
+        "tonalRamp": [
+          "#23272a",
+          "#3c4449",
+          "#4e636f",
+          "#5d8398",
+          "#7c9eb1",
+          "#a4b7c1",
+          "#ccd3d6",
+          "#f1f3f3"
+        ]
+      },
+      "sea-shallow": {
+        "role": "neutral",
+        "displayName": "Shallow Sea",
+        "canonical": "#1b3248",
+        "literalOnly": true,
+        "tonalRamp": [
+          "#20262c",
+          "#36434e",
+          "#415f7b",
+          "#467caf",
+          "#6798c6",
+          "#98b3cd",
+          "#c8d1da",
+          "#f0f2f4"
+        ]
+      },
+      "sea": {
+        "role": "neutral",
+        "displayName": "Deep Sea",
+        "canonical": "#0c1a2b",
+        "cssVar": "--sea",
+        "tonalRamp": [
+          "#1f262e",
+          "#334151",
+          "#3a5b82",
+          "#3974bc",
+          "#5c91d1",
+          "#92afd3",
+          "#c5d0dd",
+          "#f0f2f5"
+        ]
+      },
+      "moon": {
+        "role": "neutral",
+        "displayName": "Moonlight",
+        "canonical": "#eef1ec",
+        "cssVar": "--moon",
+        "tonalRamp": [
+          "#262824",
+          "#41463e",
+          "#5c6855",
+          "#778c69",
+          "#93a687",
+          "#b1bbaa",
+          "#d0d4ce",
+          "#f2f3f2"
+        ]
+      },
+      "night-text": {
+        "role": "neutral",
+        "displayName": "Night Text",
+        "canonical": "#d2dce4",
+        "literalOnly": true,
+        "tonalRamp": [
+          "#23272a",
+          "#3c4349",
+          "#4e606e",
+          "#5d7e97",
+          "#7c99b1",
+          "#a4b4c1",
+          "#ccd2d6",
+          "#f1f2f3"
+        ]
+      },
+      "fog": {
+        "role": "neutral",
+        "displayName": "Sea Fog",
+        "canonical": "#b8c7d3",
+        "cssVar": "--fog",
+        "tonalRamp": [
+          "#232729",
+          "#3c4349",
+          "#4f606d",
+          "#5f7d96",
+          "#7e99af",
+          "#a5b4c0",
+          "#ccd2d6",
+          "#f1f2f3"
+        ]
+      },
+      "fog-dim": {
+        "role": "neutral",
+        "displayName": "Dim Fog",
+        "canonical": "#9fb2c1",
+        "cssVar": "--fog-dim",
+        "tonalRamp": [
+          "#232729",
+          "#3d4348",
+          "#51606c",
+          "#617d93",
+          "#8099ad",
+          "#a6b4bf",
+          "#cdd2d6",
+          "#f1f2f3"
+        ]
+      },
+      "lamp": {
+        "role": "primary",
+        "displayName": "Lamp Amber",
+        "canonical": "#ffb547",
+        "cssVar": "--lamp",
+        "tonalRamp": [
+          "#342919",
+          "#5d4728",
+          "#9e6b1f",
+          "#ef9106",
+          "#ffab2e",
+          "#ecbe79",
+          "#e6d5bc",
+          "#f7f3ee"
+        ]
+      },
+      "lamp-hover": {
+        "role": "primary",
+        "displayName": "Lamp Hover",
+        "canonical": "#ffc46b",
+        "literalOnly": true,
+        "tonalRamp": [
+          "#342919",
+          "#5d4828",
+          "#9e6b1f",
+          "#ef9206",
+          "#ffac2e",
+          "#ecbe79",
+          "#e6d5bc",
+          "#f7f3ee"
+        ]
+      },
+      "lamp-soft": {
+        "role": "primary",
+        "displayName": "Lamp Light",
+        "canonical": "#ffd99a",
+        "cssVar": "--lamp-soft",
+        "tonalRamp": [
+          "#342a19",
+          "#5d4928",
+          "#9e6e1f",
+          "#ef9706",
+          "#ffb02e",
+          "#ecc179",
+          "#e6d6bc",
+          "#f7f3ee"
+        ]
+      },
+      "lamp-caption": {
+        "role": "primary",
+        "displayName": "Lamp Caption",
+        "canonical": "#ffe3b3",
+        "cssVar": "--lamp-caption",
+        "tonalRamp": [
+          "#342a19",
+          "#5d4928",
+          "#9e6f1f",
+          "#ef9906",
+          "#ffb22e",
+          "#ecc279",
+          "#e6d7bc",
+          "#f7f3ee"
+        ]
+      },
+      "lamp-ink": {
+        "role": "primary",
+        "displayName": "Lamp Ink",
+        "canonical": "#2a1600",
+        "cssVar": "--lamp-ink",
+        "tonalRamp": [
+          "#342719",
+          "#5d4428",
+          "#9e611f",
+          "#ef8006",
+          "#ff9b2e",
+          "#ecb579",
+          "#e6d2bc",
+          "#f7f2ee"
+        ]
+      },
+      "lamp-text-day": {
+        "role": "primary",
+        "displayName": "Daylight Lamp Text",
+        "canonical": "#985300",
+        "cssVar": "--lamp-text (light scheme)",
+        "tonalRamp": [
+          "#342719",
+          "#5d4528",
+          "#9e641f",
+          "#ef8506",
+          "#ffa02e",
+          "#ecb879",
+          "#e6d3bc",
+          "#f7f3ee"
+        ]
+      },
+      "day-background": {
+        "role": "neutral",
+        "displayName": "Fog Paper",
+        "canonical": "hsl(195 24% 93%)",
+        "cssVar": "--background",
+        "tonalRamp": [
+          "#232829",
+          "#3c4549",
+          "#4f666e",
+          "#5e8896",
+          "#7da3b0",
+          "#a5b9c0",
+          "#ccd4d6",
+          "#f1f3f3"
+        ]
+      },
+      "day-card": {
+        "role": "neutral",
+        "displayName": "Pale Fog",
+        "canonical": "hsl(195 25% 97%)",
+        "cssVar": "--card",
+        "tonalRamp": [
+          "#23282a",
+          "#3c4649",
+          "#4e666e",
+          "#5d8997",
+          "#7ca4b1",
+          "#a4bac1",
+          "#ccd4d6",
+          "#f1f3f3"
+        ]
+      },
+      "day-muted": {
+        "role": "neutral",
+        "displayName": "Fog Tint",
+        "canonical": "hsl(198 24% 89%)",
+        "cssVar": "--muted",
+        "tonalRamp": [
+          "#232829",
+          "#3c4549",
+          "#4f646e",
+          "#5e8696",
+          "#7da0b0",
+          "#a5b8c0",
+          "#ccd3d6",
+          "#f1f3f3"
+        ]
+      },
+      "day-ink": {
+        "role": "neutral",
+        "displayName": "Deep Blue Ink",
+        "canonical": "hsl(210 56% 14%)",
+        "cssVar": "--foreground",
+        "tonalRamp": [
+          "#1f262e",
+          "#334251",
+          "#3b5e82",
+          "#397abc",
+          "#5c96d1",
+          "#92b3d3",
+          "#c6d1dd",
+          "#f0f2f5"
+        ]
+      },
+      "day-ink-muted": {
+        "role": "neutral",
+        "displayName": "Slate Ink",
+        "canonical": "hsl(208 21% 37%)",
+        "cssVar": "--muted-foreground",
+        "tonalRamp": [
+          "#232629",
+          "#3d4348",
+          "#515f6c",
+          "#627c93",
+          "#8098ac",
+          "#a6b3bf",
+          "#cdd1d5",
+          "#f1f2f3"
+        ]
+      },
+      "day-primary": {
+        "role": "secondary",
+        "displayName": "Harbour Blue",
+        "canonical": "hsl(208 63% 31%)",
+        "cssVar": "--primary",
+        "tonalRamp": [
+          "#1e272f",
+          "#324353",
+          "#366186",
+          "#317fc4",
+          "#559bd8",
+          "#8eb5d7",
+          "#c4d2de",
+          "#eff2f5"
+        ]
+      },
+      "day-border": {
+        "role": "neutral",
+        "displayName": "Fog Line",
+        "canonical": "hsl(201 20% 81%)",
+        "cssVar": "--border",
+        "tonalRamp": [
+          "#242729",
+          "#3d4448",
+          "#52626b",
+          "#638192",
+          "#829dab",
+          "#a7b6be",
+          "#cdd2d5",
+          "#f1f3f3"
+        ]
+      },
+      "day-contour": {
+        "role": "neutral",
+        "displayName": "Depth Contour",
+        "canonical": "#b7c8d1",
+        "cssVar": "--contour",
+        "tonalRamp": [
+          "#232729",
+          "#3c4448",
+          "#50636c",
+          "#618294",
+          "#7f9ead",
+          "#a6b6bf",
+          "#cdd3d6",
+          "#f1f3f3"
+        ]
+      },
+      "dark-background": {
+        "role": "neutral",
+        "displayName": "Night Paper (dark scheme)",
+        "canonical": "hsl(211 52% 12%)",
+        "cssVar": "--background (dark)",
+        "tonalRamp": [
+          "#1f262d",
+          "#354250",
+          "#3d5d7f",
+          "#3e78b7",
+          "#6095cd",
+          "#95b2d0",
+          "#c6d1dc",
+          "#f0f2f5"
+        ]
+      },
+      "dark-card": {
+        "role": "neutral",
+        "displayName": "Night Card (dark scheme)",
+        "canonical": "hsl(212 49% 15%)",
+        "cssVar": "--card (dark)",
+        "tonalRamp": [
+          "#20262d",
+          "#35414f",
+          "#3f5c7e",
+          "#4177b3",
+          "#6393ca",
+          "#96b1cf",
+          "#c7d0db",
+          "#f0f2f4"
+        ]
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink (dark scheme)",
+        "canonical": "hsl(202 28% 92%)",
+        "cssVar": "--foreground (dark)",
+        "tonalRamp": [
+          "#23272a",
+          "#3b444a",
+          "#4d6370",
+          "#5a839b",
+          "#799eb4",
+          "#a2b7c3",
+          "#cbd3d7",
+          "#f1f3f3"
+        ]
+      },
+      "dark-ink-muted": {
+        "role": "neutral",
+        "displayName": "Night Slate (dark scheme)",
+        "canonical": "hsl(207 21% 68%)",
+        "cssVar": "--muted-foreground (dark)",
+        "tonalRamp": [
+          "#232729",
+          "#3d4348",
+          "#51606c",
+          "#627d93",
+          "#8099ac",
+          "#a6b4bf",
+          "#cdd2d5",
+          "#f1f2f3"
+        ]
+      },
+      "dark-primary": {
+        "role": "secondary",
+        "displayName": "Night Harbour (dark scheme)",
+        "canonical": "hsl(206 66% 74%)",
+        "cssVar": "--primary (dark)",
+        "tonalRamp": [
+          "#1d272f",
+          "#314554",
+          "#346488",
+          "#2e85c7",
+          "#51a0db",
+          "#8db8d8",
+          "#c3d3df",
+          "#eff3f5"
+        ]
+      },
+      "dark-border": {
+        "role": "neutral",
+        "displayName": "Night Line (dark scheme)",
+        "canonical": "hsl(210 31% 24%)",
+        "cssVar": "--border (dark)",
+        "tonalRamp": [
+          "#22262a",
+          "#3a424b",
+          "#4b5e72",
+          "#567a9e",
+          "#7696b7",
+          "#a1b3c4",
+          "#cbd1d8",
+          "#f1f2f4"
+        ]
+      },
+      "dark-contour": {
+        "role": "neutral",
+        "displayName": "Night Contour (dark scheme)",
+        "canonical": "#22384d",
+        "cssVar": "--contour (dark)",
+        "tonalRamp": [
+          "#21262b",
+          "#38434d",
+          "#465f77",
+          "#4d7ba7",
+          "#6e97bf",
+          "#9cb3c9",
+          "#c9d1d9",
+          "#f1f2f4"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The tagline in the sky; case-study titles at clamp(2.2rem, 5vw, 3.6rem)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings in daylight and in the night close; compact sections step down to clamp(1.8rem, 3vw, 2.6rem)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "A role or a project title, balanced."
+      },
+      "tj-voice": {
+        "displayName": "TJ's Voice",
+        "purpose": "TJ's greeting on the horizon and the rolling voice caption, always in lamp light. 1.5rem on phones so it counts as large text."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "First paragraph of a role, in Deep Blue Ink."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Paragraphs in Slate Ink, max 66ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Side column, meta and status lines. Sentence case."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Pill buttons and the docked launcher."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 18px 40px -18px rgba(0,0,0,0.6)",
+        "purpose": "The ask field and the cases menu floating on night."
+      },
+      {
+        "name": "docked",
+        "value": "0 14px 36px -12px rgba(14,29,51,0.55)",
+        "purpose": "The docked Ask TJ pill."
+      },
+      {
+        "name": "lamp-lift",
+        "value": "0 8px 24px -8px rgba(255,181,71,0.7)",
+        "purpose": "Amber glow under every lamp-filled button."
+      },
+      {
+        "name": "lamp-glow",
+        "value": "0 0 0 6px rgba(255,181,71,0.18), 0 0 28px 8px rgba(255,181,71,0.45)",
+        "purpose": "The lamp itself; smaller lamps scale both layers down."
+      },
+      {
+        "name": "horizon-glow",
+        "value": "0 0 18px 2px rgba(159,184,198,0.35)",
+        "purpose": "Under the 3px horizon line."
+      },
+      {
+        "name": "hairline-ring",
+        "value": "inset 0 0 0 1px rgba(184,199,211,0.35)",
+        "purpose": "Ghost controls and chips on night, in place of a border; brightens to moon on hover."
+      }
+    ],
+    "motion": [
+      {
+        "name": "beam-sweep",
+        "value": "16s linear infinite rotate(-147deg to 213deg)",
+        "purpose": "The one slow beam from the lamp; paused off screen, frozen at -33deg under reduced motion."
+      },
+      {
+        "name": "lamp-think",
+        "value": "1.6s ease-in-out infinite",
+        "purpose": "The lamp glow breathing while TJ thinks or connects; off under reduced motion."
+      },
+      {
+        "name": "control-transition",
+        "value": "0.15s (background-color, box-shadow)",
+        "purpose": "Hover and focus on pills and chips."
+      },
+      {
+        "name": "dock-enter",
+        "value": "0.25s cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "The docked pill appearing past the first screen."
+      },
+      {
+        "name": "pill-fold",
+        "value": "0.5s ease-in, 3.5s delay (max-width and opacity to 0); 0.01s under reduced motion",
+        "purpose": "On phones (max-width 639px), the docked pill's \"text or voice\" tail folding away after it appears, leaving \"Ask TJ\". Desktop keeps the full pill."
+      },
+      {
+        "name": "panel-open",
+        "value": "spring stiffness 300, damping 30 (desktop); 0.2s ease-out fade (phone)",
+        "purpose": "The chat panel opening."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "720px",
+        "purpose": "At or below: one-column homepage, summary below the fold, full-width Talk to TJ."
+      },
+      {
+        "name": "case-study-phone",
+        "value": "640px"
+      },
+      {
+        "name": "sidebar",
+        "value": "1536px",
+        "purpose": "At or above: section-index sidebar; the gutter widens to clear it."
+      }
+    ],
+    "exceptions": [
+      {
+        "name": "/ops",
+        "purpose": "Out of the world by design: Space Grotesk and DM Sans, forced-dark tokens via src/ops/ops-theme.ts."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Talk to TJ",
+      "kind": "button",
+      "refersTo": "button-talk",
+      "description": "The primary action: lamp-amber pill that starts a voice conversation with TJ. Amber because it is TJ.",
+      "html": "<div class=\"ds-night\"><button class=\"ds-btn-talk\"><span class=\"ds-mic\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"9\" y=\"2\" width=\"6\" height=\"12\" rx=\"3\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"/><line x1=\"12\" x2=\"12\" y1=\"19\" y2=\"22\"/></svg></span>Talk to TJ</button></div>",
+      "css": ":host{--sky-top:#0e1d33;--sky-mid:#1a3352;--sea:#0c1a2b;--moon:#eef1ec;--fog:#b8c7d3;--fog-dim:#9fb2c1;--lamp:#ffb547;--lamp-soft:#ffd99a;--lamp-ink:#2a1600}.ds-night{background:#0c1a2b;padding:24px;border-radius:16px;font-family:\"Hanken Grotesk\",ui-sans-serif,system-ui,sans-serif;}.ds-btn-talk{display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 22px;border-radius:999px;border:0;background:var(--lamp);color:var(--lamp-ink);font:600 16px/1 \"Hanken Grotesk\",ui-sans-serif,system-ui,sans-serif;box-shadow:0 8px 24px -8px rgba(255,181,71,.7);cursor:pointer;transition:background-color .15s,box-shadow .15s}.ds-btn-talk:hover{background:#ffc46b}.ds-btn-talk:focus-visible{outline:2px solid var(--moon);outline-offset:3px}.ds-mic svg{width:19px;height:19px;display:block}"
+    },
+    {
+      "name": "Ask field",
+      "kind": "input",
+      "refersTo": "ask-field",
+      "description": "The pill field on the sea, with the ghost Ask button inside its right end. Lamp-amber caret.",
+      "html": "<div class=\"ds-night\"><label class=\"ds-field\"><input placeholder=\"Ask about his work, a project, or a skill\" aria-label=\"Ask TJ\"><button class=\"ds-btn-ghost\">Ask</button></label></div>",
+      "css": ":host{--sky-top:#0e1d33;--sky-mid:#1a3352;--sea:#0c1a2b;--moon:#eef1ec;--fog:#b8c7d3;--fog-dim:#9fb2c1;--lamp:#ffb547;--lamp-soft:#ffd99a;--lamp-ink:#2a1600}.ds-night{background:#0c1a2b;padding:24px;border-radius:16px;font-family:\"Hanken Grotesk\",ui-sans-serif,system-ui,sans-serif;}.ds-field{display:flex;align-items:center;gap:8px;padding:7px 7px 7px 22px;border-radius:999px;background:rgba(8,18,31,.55);box-shadow:inset 0 0 0 1px rgba(184,199,211,.28),0 18px 40px -18px rgba(0,0,0,.6);max-width:36rem}.ds-field:focus-within{box-shadow:inset 0 0 0 1.5px var(--moon),0 18px 40px -18px rgba(0,0,0,.6)}.ds-field input{flex:1;min-width:0;background:transparent;border:0;outline:0;font:500 18px/1.2 \"Hanken Grotesk\",ui-sans-serif,system-ui,sans-serif;color:var(--moon);padding:12px 0;caret-color:var(--lamp)}.ds-field input::placeholder{color:var(--fog-dim)}.ds-btn-ghost{height:50px;padding:0 22px;border-radius:999px;border:0;background:transparent;color:var(--moon);font:600 16px/1 \"Hanken Grotesk\",ui-sans-serif,system-ui,sans-serif;box-shadow:inset 0 0 0 1px rgba(184,199,211,.35);cursor:pointer;transition:box-shadow .15s}.ds-btn-ghost:hover{box-shadow:inset 0 0 0 1px var(--moon)}.ds-btn-ghost:focus-visible{outline:2px solid var(--moon);outline-offset:3px}"
+    },
+    {
+      "name": "Ghost button on night",
+      "kind": "button",
+      "refersTo": "button-ghost-night",
+      "description": "Secondary control on any night surface: transparent pill with a hairline ring that brightens on hover.",
+      "html": "<div class=\"ds-night\"><button class=\"ds-btn-ghost\">Ask</button></div>",
+      "css": ":host{--sky-top:#0e1d33;--sky-mid:#1a3352;--sea:#0c1a2b;--moon:#eef1ec;--fog:#b8c7d3;--fog-dim:#9fb2c1;--lamp:#ffb547;--lamp-soft:#ffd99a;--lamp-ink:#2a1600}.ds-night{background:#0c1a2b;padding:24px;border-radius:16px;font-family:\"Hanken Grotesk\",ui-sans-serif,system-ui,sans-serif;}.ds-btn-ghost{height:50px;padding:0 22px;border-radius:999px;border:0;background:transparent;color:var(--moon);font:600 16px/1 \"Hanken Grotesk\",ui-sans-serif,system-ui,sans-serif;box-shadow:inset 0 0 0 1px rgba(184,199,211,.35);cursor:pointer;transition:box-shadow .15s}.ds-btn-ghost:hover{box-shadow:inset 0 0 0 1px var(--moon)}.ds-btn-ghost:focus-visible{outline:2px solid var(--moon);outline-offset:3px}"
+    },
+    {
+      "name": "The Lamp with TJ greeting",
+      "kind": "custom",
+      "refersTo": "tj-voice",
+      "description": "TJ on the horizon: the glowing lamp and its first-person greeting in lamp light.",
+      "html": "<div class=\"ds-sky\"><div class=\"ds-tj\"><span class=\"ds-lamp\"></span><p class=\"ds-says\">I'm <b>TJ</b>, Taher's AI. Ask me anything about his work. Type it, or just say it out loud.</p></div></div>",
+      "css": ":host{--sky-top:#0e1d33;--sky-mid:#1a3352;--sea:#0c1a2b;--moon:#eef1ec;--fog:#b8c7d3;--fog-dim:#9fb2c1;--lamp:#ffb547;--lamp-soft:#ffd99a;--lamp-ink:#2a1600}.ds-sky{position:relative;padding:40px 24px 22px;border-radius:16px 16px 0 0;background:linear-gradient(180deg,#0e1d33 0%,#1a3352 52%,#3d5f7a 100%)}.ds-sky::after{content:\"\";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:linear-gradient(180deg,#9fb8c6,#1b3248);box-shadow:0 0 18px 2px rgba(159,184,198,.35)}.ds-tj{display:flex;align-items:flex-end;gap:22px}.ds-lamp{flex:none;width:18px;height:18px;margin-bottom:26px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#fff3dc,var(--lamp) 60%);box-shadow:0 0 0 6px rgba(255,181,71,.18),0 0 28px 8px rgba(255,181,71,.45)}.ds-says{margin:0;font:500 1.7rem/1.18 \"Bricolage Grotesque\",ui-sans-serif,system-ui,sans-serif;letter-spacing:-.015em;color:var(--lamp-soft);max-width:30ch}.ds-says b{color:#fff1d6;font-weight:700}"
+    },
+    {
+      "name": "Docked Ask TJ pill",
+      "kind": "nav",
+      "refersTo": "docked-pill",
+      "description": "Past the first screen, the night pill in the bottom-right corner that opens the chat panel.",
+      "html": "<div style=\"padding:24px;background:#eaf0f2;border-radius:16px\"><button class=\"ds-dock\"><span class=\"ds-dot\"></span><span>Ask TJ</span><small>text or voice</small></button></div>",
+      "css": ":host{--sky-top:#0e1d33;--sky-mid:#1a3352;--sea:#0c1a2b;--moon:#eef1ec;--fog:#b8c7d3;--fog-dim:#9fb2c1;--lamp:#ffb547;--lamp-soft:#ffd99a;--lamp-ink:#2a1600}.ds-dock{display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 20px 0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:var(--sky-top);color:var(--moon);font:600 16px/1 \"Hanken Grotesk\",ui-sans-serif,system-ui,sans-serif;box-shadow:0 14px 36px -12px rgba(14,29,51,.55);cursor:pointer;transition:background-color .15s}.ds-dock:hover{background:var(--sky-mid)}.ds-dock:focus-visible{outline:2px solid #1d5281;outline-offset:3px}.ds-dock small{color:var(--fog);font-weight:500;font-size:14px}.ds-dot{width:12px;height:12px;border-radius:50%;background:var(--lamp);box-shadow:0 0 0 4px rgba(255,181,71,.2),0 0 16px 4px rgba(255,181,71,.4)}"
+    },
+    {
+      "name": "Source chip",
+      "kind": "chip",
+      "refersTo": "source-chip",
+      "description": "Where TJ's answer came from: a hairline-ringed pill on night.",
+      "html": "<div class=\"ds-night\"><button class=\"ds-chip\">Taher's CV · Experience</button> <button class=\"ds-chip\">Building this site</button></div>",
+      "css": ":host{--sky-top:#0e1d33;--sky-mid:#1a3352;--sea:#0c1a2b;--moon:#eef1ec;--fog:#b8c7d3;--fog-dim:#9fb2c1;--lamp:#ffb547;--lamp-soft:#ffd99a;--lamp-ink:#2a1600}.ds-night{background:#0c1a2b;padding:24px;border-radius:16px;font-family:\"Hanken Grotesk\",ui-sans-serif,system-ui,sans-serif;}.ds-chip{border:0;background:transparent;border-radius:999px;padding:5px 12px;font:500 14px/1.3 \"Hanken Grotesk\",ui-sans-serif,system-ui,sans-serif;color:var(--moon);box-shadow:inset 0 0 0 1px rgba(184,199,211,.35);cursor:pointer;transition:box-shadow .15s}.ds-chip:hover{box-shadow:inset 0 0 0 1px var(--moon)}.ds-chip:focus-visible{outline:2px solid var(--moon);outline-offset:3px}"
+    },
+    {
+      "name": "Daylight role row",
+      "kind": "card",
+      "refersTo": "body",
+      "description": "Not a card: the open-text pattern for a role or project, side column plus text column, closed by an Ask TJ line.",
+      "html": "<div class=\"ds-day\"><div class=\"ds-row\"><div class=\"ds-side\"><b>2024 – now</b>Austin, TX</div><div><h3 class=\"ds-h3\">Software Engineer, Platform Security &amp; AI/ML</h3><p class=\"ds-where\">Siri Info Solutions · Client: Apple (SAP BTP team)</p><p class=\"ds-lead\">Built an autonomous multi-agent penetration-testing system reaching <strong>95%</strong> single-pass accuracy on a <strong>24</strong>-case benchmark.</p><button class=\"ds-ask\"><span class=\"ds-ask-dot\"></span><span>Ask TJ how the pentesting agent decides which model to trust</span></button></div></div></div>",
+      "css": ".ds-day{background:#e9eff1;color:#102438;padding:32px;border-radius:16px;font-family:\"Hanken Grotesk\",ui-sans-serif,system-ui,sans-serif}.ds-row{display:grid;grid-template-columns:minmax(120px,180px) minmax(0,44rem);column-gap:40px}.ds-side{padding-top:.55rem;font-size:15px;line-height:1.5;color:#4b6072}.ds-side b{display:block;font-weight:600;font-size:17px;color:#102438;font-variant-numeric:tabular-nums}.ds-h3{margin:0 0 8px;font:650 1.8rem/1.12 \"Bricolage Grotesque\",ui-sans-serif,system-ui,sans-serif;letter-spacing:-.02em}.ds-where{margin:0 0 28px;font-size:16.5px;color:#4b6072}.ds-lead{margin:0;font-size:19.5px;line-height:1.55}.ds-lead strong{font-weight:650}.ds-ask{display:inline-flex;align-items:center;gap:12px;margin-top:22px;border:0;background:none;padding:0;font:600 16px/1.3 \"Hanken Grotesk\",ui-sans-serif,system-ui,sans-serif;color:#985300;text-align:left;cursor:pointer}.ds-ask:hover span:last-child{text-decoration:underline;text-underline-offset:.22em}.ds-ask:focus-visible{outline:2px solid #1d5281;outline-offset:3px}.ds-ask-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#ffb547;box-shadow:0 0 0 4px rgba(255,181,71,.25)}"
+    },
+    {
+      "name": "Chat panel",
+      "kind": "custom",
+      "refersTo": "chat-panel",
+      "description": "TJ's docked conversation: a night panel in both schemes, sky header with the lamp, wash bubbles for TJ, deep blue for the visitor.",
+      "html": "<div class=\"ds-panel\"><div class=\"ds-head\"><span class=\"ds-plamp\"></span><div><strong>TJ</strong><small>Taher's AI · text or voice</small></div></div><div class=\"ds-log\"><p class=\"ds-b ds-tjb\">Hi! I'm <strong>TJ</strong>, Taher's AI. Ask me anything about his work.</p><p class=\"ds-b ds-you\">What did Taher build at Apple?</p></div><div class=\"ds-foot\"><input placeholder=\"Type your question...\" aria-label=\"Message\"></div></div>",
+      "css": ":host{--sky-top:#0e1d33;--sky-mid:#1a3352;--sea:#0c1a2b;--moon:#eef1ec;--fog:#b8c7d3;--fog-dim:#9fb2c1;--lamp:#ffb547;--lamp-soft:#ffd99a;--lamp-ink:#2a1600}.ds-panel{width:340px;border-radius:16px;overflow:hidden;background:var(--sea);color:var(--moon);border:1px solid rgba(255,255,255,.1);box-shadow:0 25px 50px -12px rgba(0,0,0,.25);font:14px/1.6 \"Hanken Grotesk\",ui-sans-serif,system-ui,sans-serif}.ds-head,.ds-foot{background:var(--sky-top);padding:16px;display:flex;align-items:center;gap:14px}.ds-head{border-bottom:1px solid rgba(255,255,255,.1)}.ds-foot{border-top:1px solid rgba(255,255,255,.1)}.ds-head strong{display:block;font-family:\"Bricolage Grotesque\",ui-sans-serif,system-ui,sans-serif;font-weight:600}.ds-head small{color:var(--fog);font-size:13px}.ds-plamp{width:14px;height:14px;margin:0 13px;border-radius:50%;background:var(--lamp);box-shadow:0 0 0 5px rgba(255,181,71,.18),0 0 22px 6px rgba(255,181,71,.4)}.ds-log{padding:16px;display:flex;flex-direction:column;gap:16px}.ds-b{margin:0;max-width:85%;padding:10px 16px;border-radius:16px}.ds-tjb{background:rgba(255,255,255,.06);border-bottom-left-radius:6px}.ds-tjb strong{color:#fff}.ds-you{align-self:flex-end;background:#1d3550;border-bottom-right-radius:6px}.ds-foot input{flex:1;padding:10px 16px;border-radius:999px;background:rgba(8,18,31,.55);border:1px solid rgba(255,255,255,.2);color:var(--moon);caret-color:var(--lamp);font:inherit;outline:0;transition:border-color .15s}.ds-foot input:focus{border-color:var(--moon)}.ds-foot input::placeholder{color:var(--fog-dim)}"
+    },
+    {
+      "name": "Callout",
+      "kind": "card",
+      "refersTo": "callout",
+      "description": "The one tinted content block in daylight: flat fog tint, no border, no shadow.",
+      "html": "<div class=\"ds-callout\"><p>The chatbot is the evidence: it runs on agentic RAG over the real content, measured by a 67-case eval suite.</p></div>",
+      "css": ".ds-callout{padding:18px 22px;border-radius:14px;background:#dce6ea;max-width:40rem}.ds-callout p{margin:0;font:500 17px/1.6 \"Hanken Grotesk\",ui-sans-serif,system-ui,sans-serif;color:#102438}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Automated Light",
+    "overview": "An automated lighthouse replaced its keeper with a light that keeps watch by itself. That is the site's thesis (\"systems that watch themselves\") made into a place, and TJ, the chatbot that answers about Taher's work by text or voice, is the light. Every page opens at night: a deep marine sky over a bright horizon line, with TJ's lamp sitting on that line and speaking in first person. Scrolling down, the night gives way through dusk into daylight sea-fog paper with deep blue ink, where the CV reads as open text on one quiet grid. Every page closes at night again, with the lamp's amber button back in reach.\n\nThe density is generous and calm: large display type, a 66ch reading measure, wide gaps between roles. Atmosphere comes from three materials only: the sky gradient, the horizon line with its soft glow, and lamp light (the lamp itself, its glow, one slow beam). The one drawn motif is a set of faint depth contours. Everything else is type on a field.\n\nThis world was chosen against a ruled, boxed \"report\" CV (tables, bordered cells, condensed caps labels everywhere) and against the cyan-to-purple AI-portfolio look. Both are confirmed rejections.",
+    "keyCharacteristics": [
+      "Night first, daylight below, night at the close: one continuous sheet, not stacked boxes.",
+      "Lamp amber is TJ's colour and appears nowhere else.",
+      "Bricolage Grotesque display set tight and heavy; Hanken Grotesk text set open.",
+      "Pills and soft, low shadows for controls; open text for content.",
+      "One slow beam sweep as the signature motion, frozen under reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The Lamp Rule",
+        "body": "Lamp amber means TJ and nothing else, anywhere on the site. Every amber thing is a way to ask TJ or is TJ speaking; links, status, warnings, charts and code are never amber.",
+        "section": "colors"
+      },
+      {
+        "name": "The Night Holds TJ Rule",
+        "body": "TJ lives at night in both schemes. The first screen, the chat panel, the docked pill and every page's close are night surfaces whatever the colour scheme; only the content between them follows light or dark.",
+        "section": "colors"
+      },
+      {
+        "name": "The Daylight Paper Rule",
+        "body": "Printed, the CV is always daylight: white paper, deep blue ink, the night and the lamp removed, whatever the screen's scheme.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "No uppercase labels and no tracked caps anywhere in the world; hierarchy comes from size, weight and ink.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Dates, metrics and tables use tabular numerals, set semibold in the ink colour, so the numbers are the first thing a scanning eye lands on.",
+        "section": "typography"
+      },
+      {
+        "name": "The Atmosphere-Not-Boxes Rule",
+        "body": "Content never sits in a raised card. Depth belongs to the sky, the sea and the lamp; shadows are for floating controls only.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Lit-Sky Rule",
+        "body": "The beam lights the sky only. It is clipped at the horizon so the sea, where every control sits, stays dark, and its strength is capped where every text run keeps AA.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do reserve lamp amber (#ffb547 and its lamp-soft, lamp-caption, lamp-text-day variants) for TJ: the lamp, TJ's words, and every way to ask TJ.",
+      "Do keep TJ's surfaces at night in both colour schemes: the first screen, the chat panel, the docked pill and every page's close.",
+      "Do move between night and daylight with a gradient through the dusk stops, never a hard edge.",
+      "Do set content as open text on the side-column and 44rem text-column grid, separated by space.",
+      "Do use pills with a Hairline Ring for controls on night, and Lamp Lift only under lamp-filled buttons.",
+      "Do freeze the beam and stop the lamp's swelling and breathing under reduced motion.",
+      "Do check every text run over the sky and beam against AA at the beam's brightest pass; lift the text, never the beam."
+    ],
+    "donts": [
+      "Don't use amber, gold or orange for links, status, warnings or decoration; Harbour Blue carries links and controls.",
+      "Don't put content in bordered cells, ruled tables or raised cards; the callout's flat tint is the only content block.",
+      "Don't use uppercase or tracked-caps labels, or a label line above a heading.",
+      "Don't let the beam or the lamp's glow light the sea or sit behind text at a strength that drops it below AA.",
+      "Don't bring back the cyan-to-purple gradients, orbs, dot grids or glowing headshot ring of the fork's AI-portfolio look.",
+      "Don't set the portrait beside TJ's lamp; the photo belongs beside the byline and in the close.",
+      "Don't apply this world to `/ops`: it keeps Space Grotesk and DM Sans and its own forced-dark tokens (`src/ops/ops-theme.ts`) as a deliberate exception."
+    ]
+  }
+}
