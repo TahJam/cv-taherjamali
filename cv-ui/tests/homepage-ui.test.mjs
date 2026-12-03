@@ -381,13 +381,16 @@ test('the first screen holds together at common sizes: no overlaps, and Talk to 
           const a = box[keys[i]], c = box[keys[j]]
           if (Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 0 && Math.min(a.right, c.right) - Math.max(a.left, c.left) > 0) hits.push(`${keys[i]}/${keys[j]}`)
         }
-        return { hits, talk: document.querySelector('.fs-btn-talk').getBoundingClientRect().bottom, byline: box.byline.bottom, scrollW: document.documentElement.scrollWidth }
+        return { hits, talk: document.querySelector('.fs-btn-talk').getBoundingClientRect().bottom, byline: box.byline.bottom, links: document.querySelector('.fs-links').getBoundingClientRect().bottom, scrollW: document.documentElement.scrollWidth }
       })
       assert.deepEqual(r.hits, [], `${width}x${height}: overlapping blocks`)
       assert.ok(r.talk <= height, `${width}x${height}: Talk to TJ below the fold`)
       assert.ok(r.scrollW <= width, `${width}x${height}: page scrolls sideways`)
       // the byline is allowed below the fold only on the two small phones (plan, T9)
-      if (height >= 768 || width >= 390) assert.ok(r.byline <= height, `${width}x${height}: byline below the fold`)
+      if (height >= 768 || width >= 390) {
+        assert.ok(r.byline <= height, `${width}x${height}: byline below the fold`)
+        assert.ok(r.links <= height, `${width}x${height}: contact links below the fold`) // a recruiter reaches him without scrolling
+      }
     } finally { await ctx.close() }
   }
 })

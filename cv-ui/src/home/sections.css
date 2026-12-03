@@ -8,8 +8,11 @@
   padding: clamp(72px, 10vw, 120px) var(--pad) clamp(56px, 8vw, 96px);
   color: hsl(var(--foreground));
 }
-/* the sky gives way to daylight just below the horizon */
-.hs-dawn { background: linear-gradient(180deg, var(--dawn) 0, hsl(var(--background)) 240px); }
+/* the night gives way to daylight: the first screen's sea fades through dusk into the fog paper, one continuous sheet */
+.hs-dawn {
+  padding-top: clamp(200px, 22vw, 260px);
+  background: linear-gradient(180deg, var(--sea) 0, var(--dusk-1) 70px, var(--dusk-2) 150px, var(--dawn) 200px, hsl(var(--background)) 340px);
+}
 .hs-tight { padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(40px, 6vw, 72px); }
 
 .hs h2, .hs-close h2 {
@@ -67,8 +70,10 @@
 .hs-ask:hover span:last-child { text-decoration: underline; text-underline-offset: 0.22em; }
 .hs-row > div > .hs-ask { margin-top: 22px; }
 
+.hs-intro { display: none; }
+
 /* the one drawn motif: faint depth contours beside the first daylight heading */
-.hs-contours { position: absolute; top: 24px; right: 0; width: min(46vw, 640px); height: 520px; color: var(--contour); pointer-events: none; }
+.hs-contours { position: absolute; top: 190px; right: 0; width: min(46vw, 640px); height: 520px; color: var(--contour); pointer-events: none; }
 
 /* ---------------------------------------------------------------- the close: back to night */
 .hs-close {
@@ -119,12 +124,14 @@
   .hs-text { font-size: 17px; }
   .hs-lead { font-size: 18px; }
   .hs-contours { display: none; }
+  .hs-intro { display: block; font-size: 19px; line-height: 1.55; color: hsl(var(--foreground)); margin-bottom: 56px; max-width: 40ch; }
   .hs-close-body { grid-template-columns: 1fr; row-gap: 20px; }
   .hs-portrait { width: 88px; height: 88px; }
 }
 
 @media print {
-  .hs-dawn { background: none; }
+  .hs-dawn { background: none; padding-top: 32px; }
+  .hs-intro { display: none !important; }
   .hs-contours, .hs-ask, .hs-close-ask { display: none; }
   .hs-close { background: none; color: #000; padding-top: 24px; break-inside: avoid; }
   .hs-copyright { margin-top: 24px; }

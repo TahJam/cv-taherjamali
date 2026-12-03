@@ -3,8 +3,8 @@
 export const CHAT_STRINGS = {
   title: 'TJ',
   launcherLabel: "Ask TJ, Taher's AI, about his work, by text or voice",
-  subtitle: 'Ask me about my experience',
-  greeting: "Hi! I'm **TJ**, the AI version of Taher. Ask me anything: experience, projects, what drives me.",
+  subtitle: "Taher's AI · text or voice",
+  greeting: "Hi! I'm **TJ**, Taher's AI. Ask me anything about his work. Type it, or tap the mic and say it out loud.",
   placeholder: 'Type your question...',
   error: "That message didn't go through.",
   offline: "You're offline, so that message didn't go through. Reconnect and try again.",

@@ -14,11 +14,14 @@ import { useChat } from '../chat/chat-context'
 import { CHAT_STRINGS } from '../chat/chat-strings'
 import MessageMarkdown from '../chat/MessageMarkdown'
 import { goToSource, sourceLabel } from '../chat/sources'
+import { articleRegistry } from '../articles/registry'
 import './first-screen.css'
 
-const NAV = [
+const NAV_BEFORE = [
   { href: '#experience', label: 'Experience' },
   { href: '#projects', label: 'Projects' },
+] as const
+const NAV_AFTER = [
   { href: '#tech', label: 'Skills' },
   { href: '#contact', label: 'Contact' },
 ] as const
@@ -130,7 +133,17 @@ export default function FirstScreen() {
       <nav className="fs-nav" aria-label="Sections">
         <Link className="fs-wordmark" to="/">{PROFILE.name}</Link>
         <ul>
-          {NAV.map((n) => <li key={n.href}><a href={n.href}>{n.label}</a></li>)}
+          {NAV_BEFORE.map((n) => <li key={n.href}><a href={n.href}>{n.label}</a></li>)}
+          <li>
+            {/* the two case studies are the proof: one click from the first screen */}
+            <details className="fs-cases">
+              <summary>Case studies</summary>
+              <ul>
+                {articleRegistry.map((a) => <li key={a.slug}><Link to={`/${a.slug}`}>{a.title}</Link></li>)}
+              </ul>
+            </details>
+          </li>
+          {NAV_AFTER.map((n) => <li key={n.href}><a href={n.href}>{n.label}</a></li>)}
         </ul>
       </nav>
 

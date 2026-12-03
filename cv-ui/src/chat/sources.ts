@@ -2,10 +2,16 @@
 import type { RagSource } from '../types';
 import { getSectionLabels, getPageTitles } from '../articles/registry';
 
+/** The homepage's sections, as the RAG chunks anchor them (cv-chat-service/scripts/export-chunks.ts) */
+const HOME_SECTIONS: Record<string, string> = {
+  experience: 'Experience', projects: 'Projects', education: 'Education', tech: 'Skills', contact: 'Contact',
+};
+
 /** "Article · Section", from the registry's titles and section labels. */
 export function sourceLabel(source: RagSource): string {
   const targetPath = source.page_path;
   const anchorId = source.section_anchor.replace(/^#/, '');
+  if (targetPath === '/') return HOME_SECTIONS[anchorId] ? `Taher's CV · ${HOME_SECTIONS[anchorId]}` : "Taher's CV";
   const sectionName = (getSectionLabels()[targetPath] || {})[anchorId] || '';
   const articleName = getPageTitles()[targetPath]
     || source.article_id.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());

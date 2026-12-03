@@ -45,8 +45,23 @@
   /* clear the fixed theme toggle (GlobalNav, 40px at right 24px) where the side padding is narrower */
   padding-right: max(0px, calc(84px - var(--pad)));
 }
+.fs-nav ul { gap: clamp(18px, 2.2vw, 32px); }
 .fs-nav ul a { text-decoration: none; }
 .fs-nav ul a:hover { color: var(--moon); }
+.fs-cases { position: relative; }
+.fs-cases summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.fs-cases summary::-webkit-details-marker { display: none; }
+.fs-cases summary::after { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+.fs-cases[open] summary::after { transform: translateY(1px) rotate(-135deg); }
+.fs-cases summary:hover, .fs-cases[open] summary { color: var(--moon); }
+.fs-cases ul {
+  position: absolute; right: 0; top: calc(100% + 12px); z-index: 20;
+  display: grid; gap: 4px; min-width: 15rem; padding: 10px;
+  border-radius: 14px; background: var(--sky-top);
+  box-shadow: inset 0 0 0 1px rgba(184, 199, 211, 0.22), 0 18px 40px -14px rgba(0, 0, 0, 0.6);
+}
+.fs-cases ul a { display: block; padding: 8px 10px; border-radius: 8px; color: var(--moon); white-space: nowrap; }
+.fs-cases ul a:hover { background: rgba(184, 199, 211, 0.1); }
 
 /* ---------------------------------------------------------------- sky */
 .fs-sky {
@@ -92,7 +107,7 @@
    its composited layer small (T5); it pauses while the first screen is off screen. */
 .fs-light {
   position: absolute;
-  inset: 0;
+  inset: -160px 0 0 0; /* reaches up under the nav (the .fs root clips the top); the horizon is still the cut */
   overflow: hidden;
   z-index: -1;
   pointer-events: none;

@@ -58,7 +58,7 @@ and a lamp-amber Talk to TJ button (the primary action), and three suggested que
 role, employer, location, availability, email, GitHub, LinkedIn. On a phone, Talk to TJ is a full-width
 button under the field and the summary moves below the fold.
 
-FORM: the Automated Light, position 6 of the ordered grounded list, seed: feb692bdd97a9705. Raised by
+FORM: the Automated Light, position 6 of the ordered grounded list, seed:feb692bdd97a9705. Raised by
 declined challengers: rationed colour (Bauhaus), one horizon line (city-pop), one continuous sheet from
 night to day (crane), one rendered sky field (shader portal). Signature interaction: the lamp is TJ's
 voice orb, and the beam pulses with its output level. Motion grammar: one slow beam sweep, frozen under

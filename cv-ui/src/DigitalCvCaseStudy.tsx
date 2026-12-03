@@ -2,7 +2,7 @@ import { Atom, Triangle, Sparkles, AudioLines, Database, Activity, ScrollText, M
 import { buildJsonLdFromRegistry } from './articles/json-ld'
 import { useArticleSeo } from './articles/use-article-seo'
 import { articleRegistry } from './articles/registry'
-import { ArticleLayout, ArticleHeader, ArticleFooter, MetricsGrid, StatusBadge, LessonsSection } from './articles/components'
+import { ArticleLayout, ArticleHeader, ArticleFooter, MetricsGrid, LessonsSection } from './articles/components'
 import { H2, Prose, Callout, CardStack, StackGrid, FloatingToc } from './articles/content-types'
 import { Box, ArrowMarker } from './articles/diagram'
 import { C } from './articles/diagram-tokens'
@@ -104,7 +104,6 @@ export default function DigitalCvCaseStudy() {
     <ArticleLayout>
       <FloatingToc />
       <ArticleHeader {...c.header} ask={{ label: 'Ask TJ how this site was built', query: 'How was this site built?' }} />
-      <StatusBadge text="Live — open the chat to try it" />
       <MetricsGrid items={c.heroMetrics} columns={4} />
       <Prose variant="hook">{c.tldr}</Prose>
       <Callout>{c.metaCallout}</Callout>

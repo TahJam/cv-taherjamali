@@ -196,7 +196,7 @@ export default function FloatingChat() {
                 aria-hidden="true"
               />
               <span>Ask TJ</span>
-              <span className="hidden sm:inline text-fog font-medium text-sm">text or voice</span>
+              <span className="text-fog font-medium text-sm">text or voice</span>
             </>
           )}
         </motion.button>
@@ -232,11 +232,8 @@ export default function FloatingChat() {
               }
             >
               <div className="flex items-center gap-3">
-                <div
-                  className="w-10 h-10 rounded-full bg-lamp flex items-center justify-center text-lamp-ink font-display font-bold text-sm"
-                  aria-hidden="true"
-                >
-                  TJ
+                <div className="w-10 h-10 flex items-center justify-center" aria-hidden="true">
+                  <span className="w-3.5 h-3.5 rounded-full bg-lamp shadow-[0_0_0_5px_rgba(255,181,71,0.18),0_0_22px_6px_rgba(255,181,71,0.4)]" />
                 </div>
                 <div>
                   <h3 className="font-display font-semibold text-moon">

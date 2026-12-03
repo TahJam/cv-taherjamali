@@ -255,6 +255,7 @@ export default function App() {
           <path d="M640 -50 C 360 -60, 230 90, 280 230 S 480 390, 640 470" opacity=".45" />
           <path d="M640 -70 C 320 -90, 170 80, 220 240 S 440 420, 640 520" opacity=".3" />
         </svg>
+        <p className="hs-intro">{PROFILE.summary}</p>
         <h2>Experience</h2>
         {EXPERIENCE.map((entry, i) => (
           <article key={entry.company} className="hs-row">
