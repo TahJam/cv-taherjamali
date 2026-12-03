@@ -453,6 +453,16 @@ button, a, [role="button"], summary { cursor: pointer; }
 .tj-panel .custom-scrollbar::-webkit-scrollbar-thumb { background-color: rgba(184, 199, 211, 0.3); }
 .tj-panel .streaming-cursor > :last-child::after { color: var(--lamp); }
 
+/* The docked pill says "text or voice" as it arrives; on phones it then folds to "Ask TJ" so it covers less of
+   the page as you scroll (finish review, phase 9). The words stay in its accessible name. */
+@media (max-width: 639px) {
+  .tj-pill-tail { display: inline-block; overflow: hidden; max-width: 7rem; animation: tj-pill-fold 0.5s ease-in 3.5s forwards; }
+  @keyframes tj-pill-fold { to { max-width: 0; margin-left: -0.75rem; opacity: 0; } }
+}
+@media (max-width: 639px) and (prefers-reduced-motion: reduce) {
+  .tj-pill-tail { animation-duration: 0.01s; }
+}
+
 /* Badge - reusable pill label */
 .badge {
   border-radius: 9999px;

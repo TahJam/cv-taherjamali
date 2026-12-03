@@ -362,10 +362,10 @@
   .fs-sky { grid-template-columns: minmax(0, 1fr); grid-template-areas: "h1" "tj"; padding-top: 10px; }
   .fs h1 { font-size: clamp(2.15rem, 10.5vw, 2.55rem); line-height: 1; max-width: 12ch; }
   .fs-summary { display: none; }
-  .fs-tj { gap: 14px; margin-top: 22px; }
+  .fs-tj { gap: 14px; margin-top: 16px; }
   .fs-says { font-size: 1.5rem; }
   .fs-live-words { font-size: 1.5rem; height: calc(3 * 1.18em); }
-  .fs-sea { padding: 20px var(--pad); gap: 20px; }
+  .fs-sea { padding: 18px var(--pad) 16px; gap: 16px; }
   .fs-ask-row { flex-direction: column; align-items: stretch; gap: 10px; }
   .fs-field { padding: 5px 5px 5px 16px; }
   .fs-field input { font-size: 16px; }
@@ -373,7 +373,7 @@
   .fs-btn-talk, .fs-btn-end { height: 50px; font-size: 16px; }
   .fs-btn-send { width: 44px; padding: 0; }
   .fs-btn-send span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* icon only, still named "Ask" */
-  .fs-suggest { margin: 14px 0 0 4px; flex-direction: column; gap: 8px; font-size: 15px; }
+  .fs-suggest { margin: 10px 0 0 4px; flex-direction: column; gap: 6px; font-size: 15px; }
   .fs-suggest li:nth-child(3) { display: none; }
   .fs-voice-error { margin-left: 4px; }
   .fs-byline { font-size: 14px; column-gap: 14px; align-items: start; }

@@ -196,7 +196,7 @@ export default function FloatingChat() {
                 aria-hidden="true"
               />
               <span>Ask TJ</span>
-              <span className="text-fog font-medium text-sm">text or voice</span>
+              <span className="tj-pill-tail text-fog font-medium text-sm whitespace-nowrap">text or voice</span>
             </>
           )}
         </motion.button>
@@ -350,7 +350,7 @@ export default function FloatingChat() {
                     <div className="max-w-[85%]">
                       {/* Degradation banner */}
                       {message.role === 'assistant' && message.ragDegraded && (
-                        <div className={`mb-1 px-3 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 ${isMobile ? 'text-xs' : 'text-[11px]'}`}>
+                        <div className={`mb-1 px-3 py-1 rounded-lg bg-white/5 border border-white/15 text-fog ${isMobile ? 'text-xs' : 'text-[11px]'}`}>
                           Answering without full access to my articles.
                         </div>
                       )}

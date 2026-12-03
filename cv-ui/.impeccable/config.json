@@ -11,6 +11,24 @@
         ],
         "createdAt": "2026-12-02T22:30:12.367Z",
         "reason": "phase 9 plan, Step 1: Space Grotesk is self-hosted only for /ops, which keeps its own look and pins it; the site uses Bricolage Grotesque and Hanken Grotesk"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "space grotesk",
+        "files": [
+          "src/index.css"
+        ],
+        "createdAt": "2026-12-03T03:25:20.318Z",
+        "reason": "phase 9 plan, Step 1 and DESIGN.md's /ops exception: Space Grotesk and DM Sans are self-hosted only for /ops, which keeps its own look; the site uses Bricolage Grotesque and Hanken Grotesk"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "dm sans",
+        "files": [
+          "src/index.css"
+        ],
+        "createdAt": "2026-12-03T03:25:20.339Z",
+        "reason": "phase 9 plan, Step 1 and DESIGN.md's /ops exception: Space Grotesk and DM Sans are self-hosted only for /ops, which keeps its own look; the site uses Bricolage Grotesque and Hanken Grotesk"
       }
     ]
   }
